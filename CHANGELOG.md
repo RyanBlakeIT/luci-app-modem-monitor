@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+- **Fixed: false level dips when the modem loses signal.** While the modem is losing or reacquiring signal (coax unplugged, a tech at work, an outage), it reports placeholder values for channels that aren't locked. An S33 shows -52 dBmV and 0 dB SNR. These went straight into the samples, so the charts showed huge downstream dips, and the level-shift detection and level alerts could react to them. Levels are now taken from locked channels only, and a sample with nothing locked records no levels.
+- **Older samples are cleaned up in the report too.** Samples from earlier versions whose downstream levels are clearly placeholders (SNR 0 or power below -25 dBmV) are shown with no levels instead of as dips. Only the levels are dropped: errors, reboots and re-registrations in those samples still count, and the data files are not changed.
+
 ## 1.9.0
 - **Much faster report rebuilds, less memory.** With 30+ days of data, a rebuild used to re-read every data file and peak at about 200 MB of memory. Now:
   - Downstream channel rows (most of the data) are reduced to their error counts as they are read, instead of being kept whole.

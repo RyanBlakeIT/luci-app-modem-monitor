@@ -84,7 +84,7 @@ def _ascii_idna_fallback():
 
 _ascii_idna_fallback()
 
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1592,10 +1592,16 @@ def poll(cfg):
         row["ok"] = 1
         row["uptime_s"] = uptime if uptime is not None else ""
 
-        sc = [c for c in ds if not _is_ofdm(c["mod"])]
-        dsp = [c["power"] for c in ds if c["power"] is not None]
+        # Levels come from locked channels only. While the modem is losing or
+        # reacquiring signal it reports placeholder values for unlocked channels
+        # (an S33 shows -52 dBmV and 0 dB SNR), which would otherwise show up as
+        # huge false dips in the charts and trip level alerts.
+        dsl = [c for c in ds if _locked(c)]
+        usl = [c for c in us if _locked(c)]
+        sc = [c for c in dsl if not _is_ofdm(c["mod"])]
+        dsp = [c["power"] for c in dsl if c["power"] is not None]
         snr = [c["snr"] for c in sc if c["snr"] is not None]
-        usp = [c["power"] for c in us if c["power"] is not None]
+        usp = [c["power"] for c in usl if c["power"] is not None]
         corr = sum(c["corr"] for c in ds)
         unc = sum(c["uncorr"] for c in ds)
         row.update(ds_count=len(ds), ds_locked=sum(1 for c in ds if c["lock"].lower() == "locked"),
@@ -1991,10 +1997,12 @@ def read_csvs(paths, since):
         e = _file_rows(p, since)
         if e is None:
             continue
+        summary = os.path.basename(p).startswith("summary-")
         for r in e.rows:
             try:
                 if int(r["ts"]) >= since:
-                    rows.append(dict(r) if ROWCACHE is not None else r)
+                    r = dict(r) if ROWCACHE is not None else r
+                    rows.append(scrub_levels(r) if summary else r)
             except (KeyError, ValueError):
                 pass
     rows.sort(key=lambda r: int(r["ts"]))
@@ -2006,6 +2014,32 @@ def files_since(cfg, kind, since):
     return [p for p in sorted(glob.glob(os.path.join(cfg["data_dir"], kind + "-????-??.csv*")))
             if re.search(r"(\d{4}-\d{2})\.csv(\.gz)?$", p) and
             re.search(r"(\d{4}-\d{2})\.csv(\.gz)?$", p).group(1) >= first]
+
+
+def _locked(c):
+    """False only when the modem says the channel is not locked. Drivers whose
+    pages show no lock status (or another word for it) keep every channel."""
+    t = (c.get("lock") or "").strip().lower()
+    return not (t.startswith("not") or "unlock" in t or t in ("no", "false"))
+
+
+# A working modem never reports downstream power this low or SNR of zero; such
+# values are placeholders from unlocked channels. Rows written before 1.9.1 took
+# levels from every channel, so a sample taken mid-disconnect can hold them.
+DS_POWER_FLOOR = -25.0
+LEVEL_KEYS_DS = ("ds_power_min", "ds_power_max", "ds_power_avg", "ds_snr_min", "ds_snr_avg")
+
+
+def scrub_levels(r):
+    """Blank downstream levels in a summary row that come from unlocked channels.
+    Counts (errors, reboots, re-registrations) are left alone."""
+    snr, pmin = fv(r, "ds_snr_min"), fv(r, "ds_power_min")
+    if (snr is not None and snr <= 0) or (pmin is not None and pmin < DS_POWER_FLOOR):
+        for k in LEVEL_KEYS_DS:
+            if r.get(k) not in ("", None):
+                r[k] = ""
+        r["_scrubbed"] = 1
+    return r
 
 
 def fv(r, k):
