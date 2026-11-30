@@ -1346,6 +1346,13 @@ msgid "Grant access to the cable modem monitor"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "%d automatic suggestion to review. Confirm the one that is right, edit it to add detail, or delete false alarms."
+msgid_plural "%d automatic suggestions to review. Confirm the ones that are right, edit them to add detail, or delete false alarms."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
 msgid "Technician visit"
 msgstr ""
 
@@ -1377,6 +1384,22 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "manual"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "router"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "automatic"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "backfill"
+msgstr ""
+
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js root/www/luci-static/resources/view/modem-monitor/report.js
 msgid "Command failed"
 msgstr ""
@@ -1390,7 +1413,8 @@ msgid "Please describe what happened."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-msgid "now"
+#, c-format
+msgid "%s now"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
@@ -1402,19 +1426,19 @@ msgid "Quick:"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-msgid "Internet down. "
+msgid "Internet down."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-msgid "Power went out at home. "
+msgid "Power went out at home."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-msgid "Called the ISP about "
+msgid "Called the ISP about the connection problem."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-msgid "Changed "
+msgid "Changed wiring or attenuation."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
@@ -1498,13 +1522,22 @@ msgid "Entries (%d)"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/maintenance.js
-#, c-format
-msgid "%d automatic suggestion(s) to review. Confirm the ones that are right, edit them to add detail, or delete false alarms."
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
 msgid "Record technician visits, calls with your ISP, reboots and router changes. Each entry shows up as a numbered marker on the Signal Report charts with a 24-hour before/after comparison, and you can filter the report to show only data after any entry. Modem reboots, loss-of-signal events, level shifts and router reboots are suggested automatically."
 msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d automatic maintenance suggestion to review on the %s tab."
+msgid_plural "%d automatic maintenance suggestions to review on the %s tab."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d maintenance log entry. Add or edit it on the %s tab; the report can show only data after any entry (\"Show data since\")."
+msgid_plural "%d maintenance log entries. Add or edit them on the %s tab; the report can show only data after any entry (\"Show data since\")."
+msgstr[0] ""
+msgstr[1] ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
 msgid "No release notes."
@@ -1519,7 +1552,8 @@ msgid "Done."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid "Command failed: "
+#, c-format
+msgid "Command failed: %s"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1540,7 +1574,8 @@ msgid "Downloaded %s (%s). MAC and public IP addresses are masked."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid "Export failed: "
+#, c-format
+msgid "Export failed: %s"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1643,12 +1678,7 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
 #, c-format
-msgid "Update available: version %s"
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/report.js
-#, c-format
-msgid "(installed: %s)"
+msgid "Update available: version %s (installed: %s)"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1666,7 +1696,7 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
 #, c-format
-msgid "Version %s (installed: %s). "
+msgid "Version %s (installed: %s)."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1727,11 +1757,11 @@ msgid "The update was not installed."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid "The download matched GitHub's published checksum and carried a valid project signature. "
+msgid "The download matched GitHub's published checksum and carried a valid project signature."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid "The download matched GitHub's published checksum. "
+msgid "The download matched GitHub's published checksum."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1752,24 +1782,6 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
 msgid "No result after 3 minutes; check System → Software or run: logread -e modem-monitor"
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/report.js
-#, c-format
-msgid "%d automatic maintenance suggestion(s) to review on the "
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid " tab."
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/report.js
-#, c-format
-msgid "%d maintenance log entr%s. Add or edit them on the "
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/report.js
-msgid " tab; the report can show only data after any entry (\"Show data since\")."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
@@ -1810,6 +1822,16 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 #, c-format
+msgid "mtr (%d rounds) to %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "traceroute to %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
 msgid "Version %s; version %s is available (see the Updates tab)."
 msgstr ""
 
@@ -1835,7 +1857,8 @@ msgid "Modem connection test"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
-msgid "Test failed to run: "
+#, c-format
+msgid "Test failed to run: %s"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
@@ -1955,7 +1978,8 @@ msgid "How often the modem is read and the pings are run. Pick from the list or 
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
-msgid "(recommended)"
+#, c-format
+msgid "%s (recommended)"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js

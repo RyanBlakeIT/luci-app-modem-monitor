@@ -1,0 +1,3053 @@
+# Simplified Chinese translations for luci-app-modem-monitor
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-modem-monitor\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-30 00:00+0000\n"
+"PO-Revision-Date: 2026-11-30 00:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d short dropout (longest %d s) in 1-second pings"
+msgid_plural "%d short dropouts (longest %d s) in 1-second pings"
+msgstr[0] "1 秒 ping 探测发现 %d 次短暂掉线（最长 %d 秒）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Router-to-modem Ethernet link (%s) went down %d time"
+msgid_plural "Router-to-modem Ethernet link (%s) went down %d times"
+msgstr[0] "路由器到调制解调器的以太网链路（%s）中断 %d 次"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d Ethernet error on %s (CRC/alignment/collisions)"
+msgid_plural "%d Ethernet errors on %s (CRC/alignment/collisions)"
+msgstr[0] "%1$s 出现 %2$d 个以太网错误（CRC/对齐/冲突）"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] "%d 分钟"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] "%d 小时"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d 天"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "of %d sample"
+msgid_plural "of %d samples"
+msgstr[0] "/ %d 个采样"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d link drop"
+msgid_plural "%d link drops"
+msgstr[0] "%d 次链路中断"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Dashed lines on the charts mark %d maintenance log entry (numbers match the Maintenance log below). Hover a chart for details."
+msgid_plural "Dashed lines on the charts mark %d maintenance log entries (numbers match the Maintenance log below). Hover a chart for details."
+msgstr[0] "图表上的虚线标记 %d 条维护日志记录（编号与下方维护日志一致）。悬停图表查看详情。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Median (%d test)"
+msgid_plural "Median (%d tests)"
+msgstr[0] "中位数（%d 次测试）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>Likely ingress on %d day</b>: most errors were on 3 adjacent channels."
+msgid_plural "<b>Likely ingress on %d days</b>: most errors were on 3 adjacent channels."
+msgstr[0] "<b>%d 天疑似侵入干扰</b>：错误大多集中在 3 个相邻信道。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s outage, ~%s min"
+msgid_plural "%s outages, ~%s min"
+msgstr[0] "%s 次断网，约 %s 分钟"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s T3 timeout"
+msgid_plural "%s T3 timeouts"
+msgstr[0] "%s 次 T3 超时"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s T4 timeout"
+msgid_plural "%s T4 timeouts"
+msgstr[0] "%s 次 T4 超时"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s 天"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "rebooted %s time on its own"
+msgid_plural "rebooted %s times on its own"
+msgstr[0] "自行重启 %s 次"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "lost signal and re-registered %s time without rebooting"
+msgid_plural "lost signal and re-registered %s times without rebooting"
+msgstr[0] "未重启情况下丢失信号并重新注册 %s 次"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(%s planned reboot listed below is not included.)"
+msgid_plural "(%s planned reboots listed below are not included.)"
+msgstr[0] "（下方列出的 %s 次有计划重启不计入。）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s path trace was saved during the loss."
+msgid_plural "%s path traces were saved during the loss."
+msgstr[0] "丢包期间保存了 %s 条路径跟踪。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s sample"
+msgid_plural "%s samples"
+msgstr[0] "%s 个采样"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s path trace was saved during packet loss."
+msgid_plural "%s path traces were saved during packet loss."
+msgstr[0] "丢包期间保存了 %s 条路径跟踪。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s trace"
+msgid_plural "%s traces"
+msgstr[0] "%s 条跟踪记录"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s short dropout"
+msgid_plural "%s short dropouts"
+msgstr[0] "%s 次短暂掉线"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s speed test from the router: median %s Mb/s down and %s Mb/s up"
+msgid_plural "%s speed tests from the router: median %s Mb/s down and %s Mb/s up"
+msgstr[0] "%s 次路由器测速：中位数下行 %s Mb/s、上行 %s Mb/s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s outage (modem unreachable or no internet), about %s minutes in total."
+msgid_plural "%s outages (modem unreachable or no internet), about %s minutes in total."
+msgstr[0] "%s 次断网（调制解调器不可达或无互联网连接），累计约 %s 分钟。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Ch %s"
+msgstr "信道 %s"
+
+#: root/usr/bin/modem-monitor
+msgid "Lowest channel"
+msgstr "最低信道"
+
+#: root/usr/bin/modem-monitor
+msgid "Average"
+msgstr "平均"
+
+#: root/usr/bin/modem-monitor
+msgid "Highest channel"
+msgstr "最高信道"
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords"
+msgstr "不可纠错码字"
+
+#: root/usr/bin/modem-monitor
+msgid "Internet"
+msgstr "互联网"
+
+#: root/usr/bin/modem-monitor
+msgid "ISP gateway (first hop)"
+msgstr "ISP 网关（第一跳）"
+
+#: root/usr/bin/modem-monitor
+msgid "Short dropouts"
+msgstr "短暂掉线"
+
+#: root/usr/bin/modem-monitor
+msgid "Worst 5% latency (p95)"
+msgstr "最差 5% 延迟（p95）"
+
+#: root/usr/bin/modem-monitor
+msgid "Jitter"
+msgstr "抖动"
+
+#: root/usr/bin/modem-monitor
+msgid "Outdoor temperature"
+msgstr "室外温度"
+
+#: root/usr/bin/modem-monitor
+msgid "Link errors"
+msgstr "链路错误"
+
+#: root/usr/bin/modem-monitor
+msgid "Missed packets"
+msgstr "丢失包"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Modem status page didn't answer, but the internet was working (%s%% ping loss): not an outage"
+msgstr "调制解调器状态页未响应，但互联网正常（ping 丢包 %s%%）：不算断网"
+
+#: root/usr/bin/modem-monitor
+msgid "Modem rebooted (uptime reset)"
+msgstr "调制解调器已重启（运行时间清零）"
+
+#: root/usr/bin/modem-monitor
+msgid "Modem lost signal and re-registered (no reboot; uptime kept counting)"
+msgstr "调制解调器丢失信号并重新注册（未重启；运行时间继续累计）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Channels missing: %d of %d downstream, %d of %d upstream locked"
+msgstr "信道缺失：下行 %2$d 个中 %1$d 个缺失，上行 %4$d 个中 %3$d 个锁定"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Link speed on %s changed to %s Mb/s"
+msgstr "%s 的链路速率变为 %s Mb/s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d packets missed by %s (NIC receive overrun: router CPU/buffer, not the cable)"
+msgstr "%2$s 丢失 %1$d 个包（网卡接收溢出：路由器 CPU/缓冲区问题，非线路故障）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Cable modem signal report – %s"
+msgstr "电缆调制解调器信号报告 – %s"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Cable modem signal report"
+msgstr "电缆调制解调器信号报告"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Newest sample %s"
+msgstr "最新采样 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Newest sample %s (modem unreachable: %s)"
+msgstr "最新采样 %s（调制解调器不可达：%s）"
+
+#: root/usr/bin/modem-monitor
+msgid "No samples yet"
+msgstr "暂无采样数据"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "report built %s"
+msgstr "报告生成于 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s firmware %s"
+msgstr "%s 固件 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "a sample every %d min, report rebuilt every %d min"
+msgstr "每 %d 分钟采样一次，每 %d 分钟重建报告"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "a sample every %d min"
+msgstr "每 %d 分钟采样一次"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "No new samples for %s. Check that the modem-monitor service is running."
+msgstr "%s 无新采样。请检查 modem-monitor 服务是否正在运行。"
+
+#: root/usr/bin/modem-monitor
+msgid "Upstream transmit power"
+msgstr "上行发射功率"
+
+#: root/usr/bin/modem-monitor
+msgid "Per channel. Power climbing toward the top of the range usually means signal loss in the line or tap. Above the range means the modem is shouting to be heard."
+msgstr "按信道。功率爬升至范围上限通常意味着线路或分接头信号衰减。超出范围意味着调制解调器需要“大声喊”才能被听到。"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream SNR"
+msgstr "下行 SNR"
+
+#: root/usr/bin/modem-monitor
+msgid "SC-QAM channels. Dips below the line indicate noise on the line."
+msgstr "SC-QAM 信道。低于参考线的下凹表示线路噪声。"
+
+#: root/usr/bin/modem-monitor
+msgid "per interval"
+msgstr "每间隔"
+
+#: root/usr/bin/modem-monitor
+msgid "Data the modem received too damaged to repair. Spikes line up with noise or ingress."
+msgstr "调制解调器收到的损坏到无法修复的数据。尖峰与噪声或侵入干扰同步出现。"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Packet loss"
+msgstr "丢包"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Pings from this router to the internet and to %s’s gateway (the first hop past the modem). Loss to the gateway too means the problem is on the local cable segment; loss only further out is beyond it."
+msgstr "从此路由器到互联网和 %s 网关（调制解调器之后的第一跳）的 ping。网关也丢包说明问题在本地电缆段；只有更远端丢包则问题在其之外。"
+
+#: root/usr/bin/modem-monitor
+msgid "the ISP"
+msgstr "ISP"
+
+#: root/usr/bin/modem-monitor
+msgid "Ping latency"
+msgstr "Ping 延迟"
+
+#: root/usr/bin/modem-monitor
+msgid "Average round-trip time to the internet and to the ISP gateway."
+msgstr "到互联网和 ISP 网关的平均往返时间。"
+
+#: root/usr/bin/modem-monitor
+msgid "Router–modem Ethernet errors"
+msgstr "路由器-调制解调器以太网错误"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "CRC, alignment and collision counters on the router's WAN port. Should stay at zero; errors here point to the router–modem cable or ports, not %s."
+msgstr "路由器 WAN 口的 CRC、对齐和冲突计数器。应保持为零；此处出错指向路由器-调制解调器网线或端口，而非 %s。"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "your ISP"
+msgstr "你的运营商"
+
+#: root/usr/bin/modem-monitor
+msgid "Router NIC missed packets"
+msgstr "路由器网卡丢失包"
+
+#: root/usr/bin/modem-monitor
+msgid "Packets the router's WAN port dropped because its receive buffer filled (router CPU/IRQ load). A router tuning issue, not a line or cable fault."
+msgstr "路由器 WAN 口因接收缓冲区满而丢弃的包（路由器 CPU/IRQ 负载）。属路由器调优问题，非线路故障。"
+
+#: root/usr/bin/modem-monitor
+msgid "count"
+msgstr "次数"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "From one ping per second to %s: runs of lost pings too short for the regular samples to catch (they show up in games and calls as freezes)."
+msgstr "来自对 %s 的每秒一次 ping：常规采样无法捕捉的短时连续丢包（在游戏和通话中表现为卡顿）。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s’s gateway"
+msgstr "%s 的网关"
+
+#: root/usr/bin/modem-monitor
+msgid "Jitter and worst latency"
+msgstr "抖动与最差延迟"
+
+#: root/usr/bin/modem-monitor
+msgid "From the 1-second pings: p95 is the latency the slowest 5% of pings exceeded; jitter is the average change between consecutive pings."
+msgstr "来自 1 秒 ping：p95 为最慢 5% ping 超过的延迟；抖动为相邻 ping 之间的平均变化。"
+
+#: root/usr/bin/modem-monitor
+msgid "From Open-Meteo for the configured location. Compare with upstream power and errors: faults in outdoor cabling often change with temperature or rain."
+msgstr "来自 Open-Meteo 的配置位置天气。与上行功率和错误对比：室外布线故障常随温度或降水变化。"
+
+#: root/usr/bin/modem-monitor
+msgid "No data yet."
+msgstr "暂无数据。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%d min)"
+msgstr "（+%d 分钟）"
+
+#: root/usr/bin/modem-monitor
+msgid "T3 timeouts"
+msgstr "T3 超时"
+
+#: root/usr/bin/modem-monitor
+msgid "upstream ranging failures"
+msgstr "上行测距失败"
+
+#: root/usr/bin/modem-monitor
+msgid "T4 timeouts"
+msgstr "T4 超时"
+
+#: root/usr/bin/modem-monitor
+msgid "modem lost contact, reset"
+msgstr "调制解调器失联，重置"
+
+#: root/usr/bin/modem-monitor
+msgid "Upstream power warnings"
+msgstr "上行功率告警"
+
+#: root/usr/bin/modem-monitor
+msgid "dynamic range window violations"
+msgstr "动态范围窗口违规"
+
+#: root/usr/bin/modem-monitor
+msgid "damaged downstream data"
+msgstr "损坏的下行数据"
+
+#: root/usr/bin/modem-monitor
+msgid "Peak upstream power"
+msgstr "上行功率峰值"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "guideline max %s"
+msgstr "建议上限 %s"
+
+#: root/usr/bin/modem-monitor
+msgid "Modem reboots"
+msgstr "调制解调器重启"
+
+#: root/usr/bin/modem-monitor
+msgid "uptime reset"
+msgstr "运行时间清零"
+
+#: root/usr/bin/modem-monitor
+msgid "Re-registrations"
+msgstr "重新注册"
+
+#: root/usr/bin/modem-monitor
+msgid "lost signal, no reboot"
+msgstr "丢失信号，未重启"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Modem unreachable"
+msgstr "调制解调器不可达"
+
+#: root/usr/bin/modem-monitor
+msgid "Samples with packet loss"
+msgstr "有丢包的采样"
+
+#: root/usr/bin/modem-monitor
+msgid "from 1-second pings"
+msgstr "来自 1 秒 ping"
+
+#: root/usr/bin/modem-monitor
+msgid "Samples with missing channels"
+msgstr "有信道缺失的采样"
+
+#: root/usr/bin/modem-monitor
+msgid "partial service"
+msgstr "部分服务"
+
+#: root/usr/bin/modem-monitor
+msgid "over 100 in one sample: router tuning"
+msgstr "单采样超 100：路由器调优"
+
+#: root/usr/bin/modem-monitor
+msgid "receive-buffer overruns"
+msgstr "接收缓冲区溢出"
+
+#: root/usr/bin/modem-monitor
+msgid "All data"
+msgstr "全部数据"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "after #%d %s – %s (%s)"
+msgstr "#%d %s 之后 – %s（%s）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Showing only data after <b>#%d %s</b> (%s): %s."
+msgstr "仅显示 <b>#%d %s</b>（%s）之后的数据：%s。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (when it ended)."
+msgstr "统计、图表和表格从 <b>%s</b>（结束时间）开始。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the reboot itself isn’t counted)."
+msgstr "统计、图表和表格从 <b>%s</b>（之后的首批干净采样开始，重启本身不计入）。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the work itself isn’t counted)."
+msgstr "统计、图表和表格从 <b>%s</b>（之后的首批干净采样开始，工作本身不计入）。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b>."
+msgstr "统计、图表和表格从 <b>%s</b> 开始。"
+
+#: root/usr/bin/modem-monitor
+msgid "Show all data"
+msgstr "显示全部数据"
+
+#: root/usr/bin/modem-monitor
+msgid "Latest"
+msgstr "最新"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Mb/s down / up · %s"
+msgstr "Mb/s 下行/上行 · %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d%% / %d%% of plan"
+msgstr "套餐的 %d%% / %d%%"
+
+#: root/usr/bin/modem-monitor
+msgid "Latency idle → load"
+msgstr "延迟 空闲→负载"
+
+#: root/usr/bin/modem-monitor
+msgid "ms (median)"
+msgstr "ms（中位数）"
+
+#: root/usr/bin/modem-monitor
+msgid "bufferbloat"
+msgstr "缓冲膨胀"
+
+#: root/usr/bin/modem-monitor
+msgid "no bufferbloat"
+msgstr "无缓冲膨胀"
+
+#: root/usr/bin/modem-monitor
+msgid "Below 80% of plan"
+msgstr "低于套餐 80%"
+
+#: root/usr/bin/modem-monitor
+msgid "Failed tests"
+msgstr "失败测试"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d of %d"
+msgstr "%d/%d"
+
+#: root/usr/bin/modem-monitor
+msgid "of SQM cap where lower"
+msgstr "或 SQM 上限（取较低者）"
+
+#: root/usr/bin/modem-monitor
+msgid "tests"
+msgstr "次测试"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d failed"
+msgstr "%d 次失败"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "of %d"
+msgstr "/ %d"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Measured from this router; the router’s traffic shaping (SQM %s Mb/s) caps these results, so tests are judged against whichever is lower, the plan or the SQM limit."
+msgstr "从本路由器测量；路由器的流量整形（SQM %s Mb/s）会限制这些结果，因此测试按套餐或 SQM 上限中较低者评判。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d down"
+msgstr "%d 次下行"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d up"
+msgstr "%d 次上行"
+
+#: root/usr/bin/modem-monitor
+msgid "Measured from this router; traffic shaping on the router (SQM) caps these results."
+msgstr "从本路由器测量；路由器上的流量整形（SQM）会限制这些结果。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Bars show each test as a percentage of your plan (%s down / %s up Mb/s), so download and upload share one scale."
+msgstr "条形图以套餐百分比显示每次测试（下行 %s / 上行 %s Mb/s），下行上行共用同一刻度。"
+
+#: root/usr/bin/modem-monitor
+msgid "Set your plan speeds under Settings → Speed tests to compare each test with what you pay for."
+msgstr "在设置 → 速度测试中填写套餐速率，即可将每次测试与你购买的速率对比。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Latest error: %s"
+msgstr "最近错误：%s"
+
+#: root/usr/bin/modem-monitor
+msgid "No tests yet."
+msgstr "暂无测试。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: %s down%s / %s up%s Mb/s; latency %s ms idle, %s ms loaded"
+msgstr "%1$s：下行 %2$s%3$s / 上行 %4$s%5$s Mb/s；延迟空闲 %6$s ms、负载 %7$s ms"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Speed tests"
+msgstr "速度测试"
+
+#: root/usr/bin/modem-monitor
+msgid "Download % of plan"
+msgstr "下行占套餐 %"
+
+#: root/usr/bin/modem-monitor
+msgid "Upload % of plan"
+msgstr "上行占套餐 %"
+
+#: root/usr/bin/modem-monitor
+msgid "plan"
+msgstr "套餐"
+
+#: root/usr/bin/modem-monitor
+msgid "Download"
+msgstr "下行"
+
+#: root/usr/bin/modem-monitor
+msgid "Upload"
+msgstr "上行"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Month"
+msgstr "月份"
+
+#: root/usr/bin/modem-monitor
+msgid "Outages"
+msgstr "断网"
+
+#: root/usr/bin/modem-monitor
+msgid "Minutes"
+msgstr "分钟"
+
+#: root/usr/bin/modem-monitor
+msgid "Re-registrations / reboots"
+msgstr "重新注册/重启"
+
+#: root/usr/bin/modem-monitor
+msgid "Days affected"
+msgstr "受影响天数"
+
+#: root/usr/bin/modem-monitor
+msgid "Credit (prorated / per day)"
+msgstr "补偿（按天折算）"
+
+#: root/usr/bin/modem-monitor
+msgid "Outages you logged for times before monitoring; not measured"
+msgstr "你记录的监控开始前的断网；非实测"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%d logged)"
+msgstr "（+%d 条记录）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Last off-router backup: %s (%s)"
+msgstr "最近离线备份：%s（%s）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Off-router backup failed %s: %s"
+msgstr "离线备份于 %s 失败：%s"
+
+#: root/usr/bin/modem-monitor
+msgid "No day in this range had 1,000+ uncorrectables, so there is no error pattern to judge."
+msgstr "此时间段内没有一天不可纠错码字超过 1000，无法判断错误模式。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: <b>%s%%</b> of %s on %s–%s MHz (ch %s)"
+msgstr "%1$s：%4$s–%5$s MHz（信道 %6$s）上占 %3$s 的 <b>%2$s%%</b>"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s on OFDM"
+msgstr "OFDM 上 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>Spread across the band</b> on %s."
+msgstr "<b>遍布频段</b>（%s）。"
+
+#: root/usr/bin/modem-monitor
+msgid "No per-channel data yet."
+msgstr "暂无按信道数据。"
+
+#: root/usr/bin/modem-monitor
+msgid "No data in this period."
+msgstr "该时间段暂无数据。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s per day (log scale)"
+msgstr "%s/天（对数刻度）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s per %s h (log scale)"
+msgstr "%s/%s 小时（对数刻度）"
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per channel and time"
+msgstr "按信道和时间的不可纠错码字"
+
+#: root/usr/bin/modem-monitor
+msgid "(+1 day)"
+msgstr "（+1 天）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%s h)"
+msgstr "（+%s 小时）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s</b> uncorrectables"
+msgstr "<b>%s</b> 个不可纠错"
+
+#: root/usr/bin/modem-monitor
+msgid "Daily summary (since the selected entry)"
+msgstr "每日摘要（自所选记录起）"
+
+#: root/usr/bin/modem-monitor
+msgid "Daily summary (last 30 days)"
+msgstr "每日摘要（最近 30 天）"
+
+#: root/usr/bin/modem-monitor
+msgid "Day"
+msgstr "日期"
+
+#: root/usr/bin/modem-monitor
+msgid "Sync loss"
+msgstr "同步丢失"
+
+#: root/usr/bin/modem-monitor
+msgid "DHCP/provisioning fail"
+msgstr "DHCP/配置失败"
+
+#: root/usr/bin/modem-monitor
+msgid "Power range (DRW)"
+msgstr "功率范围（DRW）"
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectables"
+msgstr "不可纠错"
+
+#: root/usr/bin/modem-monitor
+msgid "Peak US power"
+msgstr "上行功率峰值"
+
+#: root/usr/bin/modem-monitor
+msgid "Reboots"
+msgstr "重启"
+
+#: root/usr/bin/modem-monitor
+msgid "Re-reg."
+msgstr "重注册"
+
+#: root/usr/bin/modem-monitor
+msgid "Unreachable"
+msgstr "不可达"
+
+#: root/usr/bin/modem-monitor
+msgid "Loss samples"
+msgstr "丢包采样"
+
+#: root/usr/bin/modem-monitor
+msgid "Link drops"
+msgstr "链路中断"
+
+#: root/usr/bin/modem-monitor
+msgid "NIC missed"
+msgstr "网卡丢失"
+
+#: root/usr/bin/modem-monitor
+msgid "Samples"
+msgstr "采样"
+
+#: root/usr/bin/modem-monitor
+msgid "No samples in this period yet."
+msgstr "该时间段暂无采样。"
+
+#: root/usr/bin/modem-monitor
+msgid "Start"
+msgstr "开始"
+
+#: root/usr/bin/modem-monitor
+msgid "End"
+msgstr "结束"
+
+#: root/usr/bin/modem-monitor
+msgid "About (min)"
+msgstr "时长（分钟）"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "What happened"
+msgstr "发生了什么"
+
+#: root/usr/bin/modem-monitor
+msgid "No incidents recorded since the selected entry."
+msgstr "自所选记录起未记录到事件。"
+
+#: root/usr/bin/modem-monitor
+msgid "No incidents recorded."
+msgstr "未记录到事件。"
+
+#: root/usr/bin/modem-monitor
+msgid "Time"
+msgstr "时间"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Type"
+msgstr "类型"
+
+#: root/usr/bin/modem-monitor
+msgid "Message"
+msgstr "消息"
+
+#: root/usr/bin/modem-monitor
+msgid "No event log entries since the selected entry."
+msgstr "自所选记录起无事件日志条目。"
+
+#: root/usr/bin/modem-monitor
+msgid "No event log entries collected yet."
+msgstr "尚未收集到事件日志条目。"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "loss starts at hop %d (%s)"
+msgstr "丢包从第 %d 跳开始（%s）"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "no loss reached the destination"
+msgstr "丢包未到达目标"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Hop"
+msgstr "跳"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host"
+msgstr "主机"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Loss"
+msgstr "丢包"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sent"
+msgstr "已发送"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Avg ms"
+msgstr "平均毫秒"
+
+#: root/usr/bin/modem-monitor
+msgid "Best"
+msgstr "最佳"
+
+#: root/usr/bin/modem-monitor
+msgid "Worst"
+msgstr "最差"
+
+#: root/usr/bin/modem-monitor
+msgid "uncorr/day"
+msgstr "不可纠错/天"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s h"
+msgstr "%s 小时"
+
+#: root/usr/bin/modem-monitor
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "When"
+msgstr "时间"
+
+#: root/usr/bin/modem-monitor
+msgid "24 h before"
+msgstr "前 24 小时"
+
+#: root/usr/bin/modem-monitor
+msgid "24 h after"
+msgstr "后 24 小时"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "to %s"
+msgstr "到 %s"
+
+#: root/usr/bin/modem-monitor
+msgid "suggested"
+msgstr "建议"
+
+#: root/usr/bin/modem-monitor
+msgid "show data after this"
+msgstr "显示此后的数据"
+
+#: root/usr/bin/modem-monitor
+msgid "No maintenance entries yet."
+msgstr "暂无维护记录。"
+
+#: root/usr/bin/modem-monitor
+msgid "No data files yet."
+msgstr "暂无数据文件。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream power rose as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable."
+msgstr "上行功率随室外温度升高而升高（%d 小时内相关系数 %s，%s 至 %s %s）。随温度变化的水平指向室外温度敏感型故障，如连接器腐蚀/松动或线缆损坏。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream power fell as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable."
+msgstr "上行功率随室外温度升高而下降（%d 小时内相关系数 %s，%s 至 %s %s）。随温度变化的水平指向室外温度敏感型故障，如连接器腐蚀/松动或线缆损坏。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Downstream power rose with temperature (correlation %s)."
+msgstr "下行功率随温度升高（相关系数 %s）。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Downstream power fell with temperature (correlation %s)."
+msgstr "下行功率随温度下降（相关系数 %s）。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "During %d hours with precipitation the modem saw %s uncorrectables per hour, against %s in dry hours, which suggests water getting into the outdoor cabling or tap."
+msgstr "在 %d 小时有降水期间，调制解调器每小时出现 %s 个不可纠错码字，而干燥时段为 %s 个，说明可能有水渗入室外线缆或分接头。"
+
+#: root/usr/bin/modem-monitor
+msgid "Copied"
+msgstr "已复制"
+
+#: root/usr/bin/modem-monitor
+msgid "100% packet loss"
+msgstr "100% 丢包"
+
+#: root/usr/bin/modem-monitor
+msgid "Cable internet service problems: summary"
+msgstr "有线宽带服务问题：摘要"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s to %s"
+msgstr "%s 至 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Period: <b>%s</b> to <b>%s</b>"
+msgstr "时间段：<b>%s</b> 至 <b>%s</b>"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of %s days with data"
+msgstr "%2$s 天中 %1$s 天有数据"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(data begins %s)"
+msgstr "（数据始于 %s）"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "generated %s"
+msgstr "生成于 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "modem %s firmware %s"
+msgstr "调制解调器 %s 固件 %s"
+
+#: root/usr/bin/modem-monitor
+msgid "Days with problems"
+msgstr "有问题天数"
+
+#: root/usr/bin/modem-monitor
+msgid "Unexplained modem reboots"
+msgstr "原因不明的调制解调器重启"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Service problems were recorded on <b>%s of the %s days</b> with data."
+msgstr "在有数据的 <b>%2$s 天中的 %1$s 天</b>记录到服务问题。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem logged <b>%s</b> and <b>%s</b>. T3 means the modem's upstream ranging requests went unanswered; T4 means the %s network stopped answering and the modem had to reset its connection. Both point to the cable plant (line, tap, node), not to the equipment in the home."
+msgstr "调制解调器记录了 <b>%1$s</b> 和 <b>%2$s</b>。T3 表示调制解调器的上行测距请求未获应答；T4 表示 %3$s 网络停止应答，调制解调器不得不重置连接。两者都指向电缆设施（线路、分接头、节点），而非家中设备。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair, worst on %s (%s)."
+msgstr "<b>%s 个不可纠错码字</b>：下行数据损坏到无法修复，%s（%s）最严重。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair."
+msgstr "<b>%s 个不可纠错码字</b>：下行数据损坏到无法修复。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "On <b>%s</b> the errors were concentrated on a few adjacent channels (%s). Errors confined to a narrow band are typical of <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or faulty tap."
+msgstr "在 <b>%1$s</b>，错误集中在少数相邻信道（%2$s）。局限于窄带的错误是典型的<b>射频侵入</b>：外部信号通过损坏的线路、松动的连接器或故障分接头泄漏进电缆。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: %s%% on %s–%s MHz"
+msgstr "%1$s：%3$s–%4$s MHz 上 %2$s%%"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream transmit power reached <b>%s dBmV</b>, above the %s dBmV guideline, on %s: the modem had to transmit at or near its maximum to be heard, which suggests loss in the line or tap."
+msgstr "上行发射功率在 %3$s 达到 <b>%1$s dBmV</b>，超过 %2$s dBmV 建议值：调制解调器不得不以接近最大功率发射才能被听到，说明线路或分接头存在衰减。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem %s and %s."
+msgstr "调制解调器%s和%s。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem %s."
+msgstr "调制解调器%s。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "In %s with packet loss, pings to %s’s own gateway (the first hop past the modem) failed too, so the loss starts on the local cable segment, not further out on the internet."
+msgstr "在 %1$s 次丢包中，到 %2$s 自身网关（调制解调器之后的第一跳）的 ping 也失败，因此丢包始于本地电缆段，而非更远的互联网。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Path traces (MTR) during packet loss: in %s of %s the loss began at <b>hop %s</b> (%s) and carried through to the destination"
+msgstr "丢包期间的路径跟踪（MTR）：在 %2$s 次中的 %1$s 次，丢包始于<b>第 %3$s 跳</b>（%4$s）并一直延续到目的地"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "that hop is inside %s’s network, right after the modem"
+msgstr "该跳在 %s 的网络内，紧接调制解调器之后"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Other starting points: %s"
+msgstr "其他起始点：%s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "hop %s (%s) ×%s"
+msgstr "第 %s 跳（%s）×%s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "One ping per second to %s’s gateway recorded <b>%s</b> (2 or more seconds with no reply, longest %s s) on %s. Interruptions this short are missed by ordinary checks but freeze calls, video and online games."
+msgstr "每秒一次到 %1$s 网关的 ping 在 %4$s 记录了 <b>%2$s</b>（连续 2 秒以上无应答，最长 %3$s 秒）。这种短时中断普通检查无法发现，但会冻结通话、视频和网络游戏。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "In %s the modem was running on only part of its bonded channels (channels it normally holds had dropped), which lowers speed and reliability."
+msgstr "在 %s，调制解调器仅运行在部分绑定信道上（通常持有的信道已掉落），降低了速度和可靠性。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s down"
+msgstr "下行 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s up"
+msgstr "上行 %s"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of them below 80%% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"
+msgstr "其中 %1$s 次低于套餐速率（%2$s Mb/s，或路由器自身流量整形上限，取较低者）的 80%%"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of them below 80%% of the plan speed (%s Mb/s)"
+msgstr "其中 %1$s 次低于套餐速率（%2$s Mb/s）的 80%%"
+
+#: root/usr/bin/modem-monitor
+msgid "The router's own traffic shaping can cap these, so a low result is a lead rather than proof."
+msgstr "路由器自身的流量整形可能限制这些结果，因此低结果是线索而非证据。"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The router recorded %s Ethernet errors on its connection to the modem."
+msgstr "路由器在其到调制解调器的连接上记录了 %s 个以太网错误。"
+
+#: root/usr/bin/modem-monitor
+msgid "The router’s Ethernet connection to the modem recorded <b>no errors</b>, which rules out the home router and the router–modem cable."
+msgstr "路由器到调制解调器的以太网连接<b>没有错误</b>，排除了家用路由器和路由器-调制解调器网线的嫌疑。"
+
+#: root/usr/bin/modem-monitor
+msgid "No problems were recorded in this period."
+msgstr "该时间段未记录到问题。"
+
+#: root/usr/bin/modem-monitor
+msgid "Findings"
+msgstr "分析结论"
+
+#: root/usr/bin/modem-monitor
+msgid "Day by day"
+msgstr "逐日"
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per day"
+msgstr "每日不可纠错码字"
+
+#: root/usr/bin/modem-monitor
+msgid "T3 + T4 timeouts per day"
+msgstr "每日 T3+T4 超时"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Only days with problems are listed (%s)."
+msgstr "仅列出有问题的天数（%s）。"
+
+#: root/usr/bin/modem-monitor
+msgid "Re-reg. events"
+msgstr "重注册事件"
+
+#: root/usr/bin/modem-monitor
+msgid "Peak US dBmV"
+msgstr "上行峰值 dBmV"
+
+#: root/usr/bin/modem-monitor
+msgid "Unreachable samples"
+msgstr "不可达采样"
+
+#: root/usr/bin/modem-monitor
+msgid "Pattern"
+msgstr "模式"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "ingress? %s%% on %s–%s MHz"
+msgstr "疑似侵入？%2$s–%3$s MHz 上 %1$s%%"
+
+#: root/usr/bin/modem-monitor
+msgid "spread across band"
+msgstr "遍布频段"
+
+#: root/usr/bin/modem-monitor
+msgid "modem log only"
+msgstr "仅调制解调器日志"
+
+#: root/usr/bin/modem-monitor
+msgid "no data"
+msgstr "无数据"
+
+#: root/usr/bin/modem-monitor
+msgid "Repairs, calls and changes"
+msgstr "维修、通话和变更"
+
+#: root/usr/bin/modem-monitor
+msgid "(auto-detected)"
+msgstr "（自动检测）"
+
+#: root/usr/bin/modem-monitor
+msgid "Left out of the counts"
+msgstr "不计入统计"
+
+#: root/usr/bin/modem-monitor
+msgid "Disruption caused by planned work (technician visits, reboots I started, changes to my own router or wiring) or by power failures at my home is not counted above, from the start of the work until the line settled. What those windows contained:"
+msgstr "有计划的工作（技术人员上门、我主动发起的重启、对自己路由器或布线的改动）或家中停电造成的中断不计入上述统计，从工作开始到线路稳定为止。这些时段包含的内容："
+
+#: root/usr/bin/modem-monitor
+msgid "Window"
+msgstr "时间窗"
+
+#: root/usr/bin/modem-monitor
+msgid "Work"
+msgstr "工作"
+
+#: root/usr/bin/modem-monitor
+msgid "T3/T4"
+msgstr "T3/T4"
+
+#: root/usr/bin/modem-monitor
+msgid "Reboots / re-reg."
+msgstr "重启/重注册"
+
+#: root/usr/bin/modem-monitor
+msgid "All recorded data is counted, including any disruption caused by planned work."
+msgstr "所有记录的数据均计入，包括有计划的工作造成的任何中断。"
+
+#: root/usr/bin/modem-monitor
+msgid "Detail"
+msgstr "详情"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Timeouts logged by the modem (latest %s)"
+msgstr "调制解调器记录的超时（最近 %s 条）"
+
+#: root/usr/bin/modem-monitor
+msgid "Timeouts logged by the modem"
+msgstr "调制解调器记录的超时"
+
+#: root/usr/bin/modem-monitor
+msgid "Modem log message"
+msgstr "调制解调器日志消息"
+
+#: root/usr/bin/modem-monitor
+msgid "How this was measured"
+msgstr "测量方法"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The router polled the cable modem's status page every %s minutes, recording downstream and upstream signal levels, error counters and the modem's own event log, and pinged the internet each time. Timeouts are counted from the modem's event log. Guidelines used: upstream power %s–%s dBmV, downstream power %s to +%s dBmV, SNR at least %s dB. The full raw data (CSV) is available on request. Generated by luci-app-modem-monitor."
+msgstr "路由器每 %1$s 分钟轮询一次电缆调制解调器的状态页，记录下行和上行信号电平、错误计数器和调制解调器自身的事件日志，并每次 ping 互联网。超时从调制解调器的事件日志统计。使用的参考标准：上行功率 %2$s–%3$s dBmV，下行功率 %4$s 至 +%5$s dBmV，SNR 至少 %6$s dB。完整原始数据（CSV）可应要求提供。由 luci-app-modem-monitor 生成。"
+
+#: root/usr/bin/modem-monitor
+msgid "Time range"
+msgstr "时间范围"
+
+#: root/usr/bin/modem-monitor
+msgid "Show data since"
+msgstr "显示自此的数据"
+
+#: root/usr/bin/modem-monitor
+msgid "Downstream errors by channel"
+msgstr "按信道的下行错误"
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per downstream channel (rows, by frequency) over time (columns). Darker = more errors. Errors confined to a few adjacent rows usually mean <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or bad tap. Errors across every row point to wideband noise or weak signal."
+msgstr "各下行信道（行，按频率）随时间（列）的不可纠错码字。颜色越深错误越多。局限于少数相邻行的错误通常意味着<b>射频侵入</b>：外部信号通过损坏的线路、松动的连接器或故障分接头泄漏进电缆。所有行都有错误则指向宽带噪声或弱信号。"
+
+#: root/usr/bin/modem-monitor
+msgid "Maintenance log"
+msgstr "维护日志"
+
+#: root/usr/bin/modem-monitor
+msgid "Repairs, calls, reboots and router changes, numbered to match the dashed markers on the charts. \"Before\" and \"after\" are the 24 hours on each side (median power range, uncorrectables per day, T3/T4 timeouts, upstream power warnings). Add or edit entries on the router's <b>Maintenance Log</b> tab or with <code>modem-monitor mark</code>."
+msgstr "维修、通话、重启和路由器变更，编号与图表上的虚线标记一致。“前”和“后”是两侧各 24 小时（功率范围中位数、每日不可纠错、T3/T4 超时、上行功率告警）。在路由器的<b>维护日志</b>页或使用 <code>modem-monitor mark</code> 添加或编辑记录。"
+
+#: root/usr/bin/modem-monitor
+msgid "Counts from the modem event log and from this router's polls. Rows with trouble are marked."
+msgstr "来自调制解调器事件日志和本路由器轮询的统计。有问题的行已标记。"
+
+#: root/usr/bin/modem-monitor
+msgid "Incidents"
+msgstr "事件"
+
+#: root/usr/bin/modem-monitor
+msgid "Times the modem couldn't be reached, pings failed completely, or the modem rebooted."
+msgstr "调制解调器无法到达、ping 完全失败或调制解调器重启的时刻。"
+
+#: root/usr/bin/modem-monitor
+msgid "Outages by month"
+msgstr "按月断网统计"
+
+#: root/usr/bin/modem-monitor
+msgid "Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter."
+msgstr "断网（调制解调器不可达或无流量通过）和调制解调器重新注册，不含有计划的工作：技术人员上门、你主动发起的重启以及路由器或布线改动。使用路由器电缆调制解调器页面上的<b>补偿申请信</b>生成申请信。"
+
+#: root/usr/bin/modem-monitor
+msgid "Path traces during packet loss"
+msgstr "丢包期间的路径跟踪"
+
+#: root/usr/bin/modem-monitor
+msgid "Saved automatically when pings lose packets (at most every 15 minutes), with MTR when the <code>mtr</code> package is installed (loss and latency per hop over several rounds), otherwise traceroute. The first hops after this router belong to the ISP. Loss that starts at one hop and carries through to the destination is real; loss at a single middle hop with clean hops after it is usually that router deprioritizing pings to itself."
+msgstr "ping 丢包时自动保存（最多每 15 分钟一次），安装 <code>mtr</code> 包时使用 MTR（多轮逐跳丢包和延迟），否则使用 traceroute。此路由器之后的前几跳属于 ISP。从某一跳开始并一直延续到目的地的丢包是真实的；单个中间跳丢包而后续跳正常通常只是该路由器降低了自身 ping 响应优先级。"
+
+#: root/usr/bin/modem-monitor
+msgid "Modem event log"
+msgstr "调制解调器事件日志"
+
+#: root/usr/bin/modem-monitor
+msgid "New log entries collected since monitoring began. Login entries from this monitor are hidden."
+msgstr "自监控开始收集的新日志条目。本监控器的登录条目已隐藏。"
+
+#: root/usr/bin/modem-monitor
+msgid "Raw data (CSV)"
+msgstr "原始数据（CSV）"
+
+#: root/usr/bin/modem-monitor
+msgid "Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>."
+msgstr "下载这些文件并附到投诉或工单中。要获取完整打包，使用路由器电缆调制解调器页面上的<b>下载全部数据</b>，或运行 <code>modem-monitor export</code>。"
+
+#: root/usr/bin/modem-monitor
+msgid "Click the letter to edit it before printing or copying."
+msgstr "点击信件即可在打印或复制前编辑。"
+
+#: root/usr/bin/modem-monitor
+msgid "Copy text"
+msgstr "复制文本"
+
+#: root/usr/bin/modem-monitor
+msgid "Print / Save as PDF"
+msgstr "打印 / 另存为 PDF"
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Cable Modem"
+msgstr "电缆调制解调器"
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+msgid "Signal Report"
+msgstr "信号报告"
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+msgid "Settings"
+msgstr "设置"
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Maintenance Log"
+msgstr "维护日志"
+
+#: root/usr/share/rpcd/acl.d/luci-app-modem-monitor.json
+msgid "Grant access to the cable modem monitor"
+msgstr "授予访问电缆调制解调器监控的权限"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "%d automatic suggestion to review. Confirm the one that is right, edit it to add detail, or delete false alarms."
+msgid_plural "%d automatic suggestions to review. Confirm the ones that are right, edit them to add detail, or delete false alarms."
+msgstr[0] "%d 条自动建议待审核。确认正确的，编辑补充细节，或删除误报。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Technician visit"
+msgstr "技术人员上门"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Call with ISP"
+msgstr "致电运营商"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Outage"
+msgstr "断网"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Modem reboot"
+msgstr "调制解调器重启"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Router change"
+msgstr "路由器更换"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Wiring / attenuation change"
+msgstr "线路/衰减变更"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Power outage (home)"
+msgstr "家中停电"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Other"
+msgstr "其他"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "manual"
+msgstr "手动"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "router"
+msgstr "路由器"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "automatic"
+msgstr "自动"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "backfill"
+msgstr "回填"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Command failed"
+msgstr "命令失败"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "What happened, e.g. \"Technician replaced the outside splitter and drop connector, job #12345\""
+msgstr "发生了什么，例如“技术人员更换了室外分线器和入户接头，工单 #12345”"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Please describe what happened."
+msgstr "请描述发生了什么。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "%s now"
+msgstr "%s（现在）"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Add an entry"
+msgstr "添加记录"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Quick:"
+msgstr "快捷："
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Internet down."
+msgstr "互联网中断。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Power went out at home."
+msgstr "家中停电。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Called the ISP about the connection problem."
+msgstr "就连接问题致电了运营商。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Changed wiring or attenuation."
+msgstr "更改了线路或衰减。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Defaults to now. Use the time the work started."
+msgstr "默认为现在。请填写工作开始的时间。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Ended"
+msgstr "结束时间"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Optional. Shown as a shaded span on the charts; the \"after\" comparison starts here."
+msgstr "可选。在图表中显示为阴影区间；“之后”的比较从这里开始。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Add entry"
+msgstr "添加记录"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Clear"
+msgstr "清空"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Edit entry from %s"
+msgstr "编辑 %s 的记录"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Leave empty for a single point in time."
+msgstr "留空表示单个时间点。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Cancel"
+msgstr "取消"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Save"
+msgstr "保存"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Entries"
+msgstr "记录"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "No entries yet."
+msgstr "暂无记录。"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Stored ID %s (used by the modem-monitor maint-* commands)"
+msgstr "存储 ID %s（供 modem-monitor maint-* 命令使用）"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "suggested automatically"
+msgstr "自动建议"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Keep this automatic entry"
+msgstr "保留此自动记录"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Confirm"
+msgstr "确认"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Edit"
+msgstr "编辑"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Delete entry #%s (%s)?"
+msgstr "删除记录 #%s（%s）？"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Delete"
+msgstr "删除"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Entries (%d)"
+msgstr "记录（%d）"
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Record technician visits, calls with your ISP, reboots and router changes. Each entry shows up as a numbered marker on the Signal Report charts with a 24-hour before/after comparison, and you can filter the report to show only data after any entry. Modem reboots, loss-of-signal events, level shifts and router reboots are suggested automatically."
+msgstr "记录技术人员上门、致电运营商、重启和路由器更换。每条记录都会作为编号标记显示在信号报告图表中，并提供前后 24 小时对比；还可以筛选报告，只显示任一记录之后的数据。调制解调器重启、信号丢失事件、电平变化和路由器重启会自动建议。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d automatic maintenance suggestion to review on the %s tab."
+msgid_plural "%d automatic maintenance suggestions to review on the %s tab."
+msgstr[0] "%d 条自动维护建议待审核，见%s标签页。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d maintenance log entry. Add or edit it on the %s tab; the report can show only data after any entry (\"Show data since\")."
+msgid_plural "%d maintenance log entries. Add or edit them on the %s tab; the report can show only data after any entry (\"Show data since\")."
+msgstr[0] "%d 条维护日志记录。请在%s标签页添加或编辑；报告可以只显示任意记录之后的数据（“显示自此的数据”）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No release notes."
+msgstr "没有发行说明。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Working… this can take up to a minute."
+msgstr "正在处理…最长可能需要一分钟。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Done."
+msgstr "完成。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Command failed: %s"
+msgstr "命令失败：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Preparing download"
+msgstr "正在准备下载"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Packaging all data…"
+msgstr "正在打包所有数据…"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Export failed."
+msgstr "导出失败。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Downloaded %s (%s). MAC and public IP addresses are masked."
+msgstr "已下载 %s（%s）。MAC 和公网 IP 地址已掩码。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Export failed: %s"
+msgstr "导出失败：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Complaint summary"
+msgstr "投诉摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "A one-page, printable summary for a date range: findings in plain language, day-by-day counts, repairs and calls from the maintenance log, outages and the timeouts the modem logged. Print it or save it as a PDF for your ISP or a regulator."
+msgstr "按日期范围生成一页可打印摘要：用通俗语言列出调查结果、逐日统计、维护日志中的维修和通话、断网以及调制解调器记录的超时。可将其打印或保存为 PDF，提交给运营商或监管机构。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "From"
+msgstr "从"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "To"
+msgstr "到"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Leave out disruption caused by planned work (tech visits, reboots I started, router and wiring changes). The summary lists what was left out."
+msgstr "排除计划内工作造成的中断（技术人员上门、我主动重启、路由器和线路变更）。摘要会列出被排除的内容。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Building the summary…"
+msgstr "正在生成摘要…"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Complaint summary ready"
+msgstr "投诉摘要已就绪"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%s to %s. It opens in a new tab; use its \"Print / Save as PDF\" button."
+msgstr "%s 至 %s。它会在新标签页中打开；请使用其中的“打印 / 保存为 PDF”按钮。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Close"
+msgstr "关闭"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open summary"
+msgstr "打开摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Build summary"
+msgstr "生成摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit request letter"
+msgstr "补偿申请信"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Drafts a letter asking your ISP for a credit for the outages recorded in a month, leaving out planned work. Your name, account number, address and monthly price come from Settings → Outage credits. You can edit the letter before printing or copying it."
+msgstr "根据某个月记录的断网情况起草一封向运营商申请费用补偿的信件，并排除计划内工作。你的姓名、账号、地址和月费来自“设置 → 断网补偿”。打印或复制前可以编辑信件。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit letter ready"
+msgstr "补偿申请信已就绪"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Opens in a new tab. Click the text to edit it, then use Print / Save as PDF or Copy text."
+msgstr "将在新标签页中打开。点击文本即可编辑，然后使用“打印 / 保存为 PDF”或“复制文本”。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open letter"
+msgstr "打开信件"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Draft letter"
+msgstr "起草信件"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Optional: why (e.g. fresh baseline after tech visit)"
+msgstr "可选：原因（例如技术人员上门后的全新基准）"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reboot the cable modem?"
+msgstr "重启电缆调制解调器？"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Internet access drops for about 2 to 4 minutes while the modem restarts and re-registers. The reboot is recorded in the maintenance log with the exact time."
+msgstr "调制解调器重启并重新注册期间，互联网访问会中断约 2 到 4 分钟。重启会连同准确时间记录在维护日志中。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Rebooting modem"
+msgstr "正在重启调制解调器"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Sending the reboot command…"
+msgstr "正在发送重启命令…"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Reboot sent: %s. Samples will fail for a few minutes while the modem restarts."
+msgstr "已发送重启：%s。调制解调器重启期间，采样会失败几分钟。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reboot modem"
+msgstr "重启调制解调器"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Update available: version %s (installed: %s)"
+msgstr "可用更新：版本 %s（已安装：%s）"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "What's new"
+msgstr "更新内容"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Install update"
+msgstr "安装更新"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s (installed: %s). This update includes %d releases; changes in each are listed below, newest first."
+msgstr "版本 %s（已安装：%s）。此更新包含 %d 个版本；下面按从新到旧列出各版本变更。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s (installed: %s)."
+msgstr "版本 %s（已安装：%s）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open the release on GitHub"
+msgstr "在 GitHub 上打开此版本"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The package is downloaded from GitHub, checked against the size and SHA-256 checksum GitHub publishes, then installed with the package manager. Your settings and data are kept. Monitoring pauses for a few seconds while the service restarts."
+msgstr "软件包会从 GitHub 下载，并根据 GitHub 公布的大小和 SHA-256 校验和进行验证，然后由软件包管理器安装。你的设置和数据会保留。服务重启期间监控会暂停几秒。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Install %s"
+msgstr "安装 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "What's new since %s"
+msgstr "自 %s 以来的更新内容"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "What's new in %s"
+msgstr "%s 的更新内容"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Downloading…"
+msgstr "正在下载…"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Installing version %s"
+msgstr "正在安装版本 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Downloading, verifying and installing. Please keep this page open; it takes about half a minute."
+msgstr "正在下载、验证并安装。请保持此页面打开；大约需要半分钟。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Show progress"
+msgstr "显示进度"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Update installed"
+msgstr "更新已安装"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Update failed"
+msgstr "更新失败"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s is installed."
+msgstr "版本 %s 已安装。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The update was not installed."
+msgstr "更新未安装。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The download matched GitHub's published checksum and carried a valid project signature."
+msgstr "下载内容与 GitHub 公布的校验和一致，并带有有效的项目签名。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The download matched GitHub's published checksum."
+msgstr "下载内容与 GitHub 公布的校验和一致。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Your settings and data are unchanged. Reload the page to use the new version; if a tab looks out of date, log out of LuCI and back in."
+msgstr "你的设置和数据未改变。重新加载页面以使用新版本；如果某个标签页看起来过期，请退出 LuCI 后重新登录。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Nothing was changed if the download or signature check failed. The log below says why. You can also install manually from the release page."
+msgstr "如果下载或签名验证失败，则不会有任何更改。下面的日志说明了原因。你也可以从版本发布页手动安装。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Installation log"
+msgstr "安装日志"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reload"
+msgstr "重新加载"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No result after 3 minutes; check System → Software or run: logread -e modem-monitor"
+msgstr "3 分钟后仍无结果；请检查“系统 → 软件”或运行：logread -e modem-monitor"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Taking a sample"
+msgstr "正在采样"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Take a sample now"
+msgstr "立即采样"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Rebuilding report"
+msgstr "正在重建报告"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Rebuild report"
+msgstr "重建报告"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Download all data"
+msgstr "下载所有数据"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit letter"
+msgstr "补偿申请信"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open in new tab"
+msgstr "在新标签页打开"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No report yet. Set the modem password under Settings, then click \"Take a sample now\". The report fills in as samples accumulate (one every 5 minutes by default)."
+msgstr "还没有报告。请在“设置”中填写调制解调器密码，然后点击“立即采样”。随着采样积累，报告会逐渐完整（默认每 5 分钟一次）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Signal levels, error counters and event log from the cable modem, sampled by this router. Use \"Download all data\" or the CSV files at the bottom of the report as evidence for your ISP or a regulator."
+msgstr "由路由器采样的电缆调制解调器信号电平、错误计数器和事件日志。使用“下载所有数据”或报告底部的 CSV 文件，作为提交给运营商或监管机构的证据。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "mtr (%d rounds) to %s"
+msgstr "mtr（%d 轮）到 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "traceroute to %s"
+msgstr "traceroute 到 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Version %s; version %s is available (see the Updates tab)."
+msgstr "版本 %s；版本 %s 可用（见“更新”标签页）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Version %s."
+msgstr "版本 %s。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Up to date."
+msgstr "已是最新。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Testing modem connection"
+msgstr "正在测试调制解调器连接"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Logging in to the modem…"
+msgstr "正在登录调制解调器…"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem connection test"
+msgstr "调制解调器连接测试"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Test failed to run: %s"
+msgstr "测试运行失败：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Cable Modem Monitor"
+msgstr "电缆调制解调器监控"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Polls the cable modem (tested with the Arris SURFboard S33) for signal levels, error counters and its event log, and pings the internet, every few minutes. Save & Apply, then use \"Test connection\" on the Modem tab."
+msgstr "每隔几分钟轮询电缆调制解调器（已用 Arris SURFboard S33 测试）的信号电平、错误计数器和事件日志，并 ping 互联网。保存并应用后，在“调制解调器”标签页使用“测试连接”。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem"
+msgstr "调制解调器"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Test connection"
+msgstr "测试连接"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Logs in to the modem with the saved settings and shows what it returns. Save & Apply first."
+msgstr "使用已保存的设置登录调制解调器并显示返回内容。请先保存并应用。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Enable monitoring"
+msgstr "启用监控"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "ISP name"
+msgstr "运营商名称"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Shown in the report title and text, e.g. \"Comcast\" or \"Spectrum\"."
+msgstr "可选。显示在报告标题和正文中，例如“Comcast”或“Spectrum”。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Tile on Status → Overview"
+msgstr "在“状态 → 概览”显示磁贴"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Shows current levels and today's errors on the router's main status page."
+msgstr "在路由器主状态页显示当前电平和今日错误。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report title"
+msgstr "报告标题"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Replaces \"Cable modem signal report\"."
+msgstr "可选。替换“电缆调制解调器信号报告”。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report note"
+msgstr "报告备注"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional line shown under the report title, e.g. \"Account 12345 · Complaint 67890 · 123 Main St\"."
+msgstr "显示在报告标题下方的可选行，例如 \"Account 12345 · Complaint 67890 · 123 Main St\"。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report language"
+msgstr "报告语言"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "For the report and the complaint summary. Auto follows the LuCI language (System → Language). Text without a translation stays in English. The credit letter is always in English."
+msgstr "用于报告和投诉摘要。自动模式跟随 LuCI 语言（系统 → 语言）。无翻译的文本保持英文。补偿申请信始终为英文。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto (same as LuCI)"
+msgstr "自动（与 LuCI 一致）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem type"
+msgstr "调制解调器类型"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto-detect works for most modems. Tested: Arris S33. Also supported, from published page layouts (please report how it goes): S34, SB8200, SB6183, SB6190 and Netgear CM600 to CM3000. Rebooting from the router works on S33/S34 only; the Netgear event log isn't read yet."
+msgstr "自动检测适用于大多数调制解调器。已测试：Arris S33。根据已公开的页面布局还支持（请反馈使用情况）：S34、SB8200、SB6183、SB6190 以及 Netgear CM600 至 CM3000。只有 S33/S34 支持从路由器重启；尚不会读取 Netgear 事件日志。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto-detect"
+msgstr "自动检测"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Arris S33 / S34 (HNAP)"
+msgstr "Arris S33 / S34（HNAP）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Arris SB8200 / SB6183 / SB6190 (HTML pages)"
+msgstr "Arris SB8200 / SB6183 / SB6190（HTML 页面）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Netgear CM series"
+msgstr "Netgear CM 系列"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem address"
+msgstr "调制解调器地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Username"
+msgstr "用户名"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Password"
+msgstr "密码"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The modem web UI password. On the S33 the default is usually the last 8 characters of the serial number on the label (case-sensitive), unless you changed it."
+msgstr "调制解调器 Web 界面密码。在 S33 上，除非修改过，否则默认密码通常是标签上序列号的最后 8 个字符（区分大小写）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sample every"
+msgstr "采样间隔"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How often the modem is read and the pings are run. Pick from the list or type a number of seconds (60 to 3600). Shorter catches brief problems in more detail; 5 minutes is plenty for a complaint record."
+msgstr "读取调制解调器并运行 ping 的频率。可从列表选择，或输入秒数（60 到 3600）。间隔越短，越能详细捕捉短暂问题；用于投诉记录时 5 分钟已经足够。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%s (recommended)"
+msgstr "%s（推荐）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How often the report page is refreshed with new samples. Samples are recorded either way. \"After every sample\" always follows the sample rate, even if you change it later. Or type a number of seconds, no shorter than the sample rate."
+msgstr "报告页面使用新采样刷新的频率。无论如何都会记录采样。“每次采样后”始终跟随采样率，即使之后更改采样率。也可以输入秒数，但不得短于采样间隔。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "After every sample"
+msgstr "每次采样后"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Every %s"
+msgstr "每 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Can't be more often than the sample rate (%s). Choose \"After every sample\" or a longer interval."
+msgstr "不能比采样率（%s）更频繁。请选择“每次采样后”或更长的间隔。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How the router reaches the modem"
+msgstr "路由器访问调制解调器的方式"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host route (recommended): adds a route to the modem address over the WAN port and no extra address. Alias: adds a 192.168.100.x address to the WAN port (labelled <em>wan-device</em>:mm); DDNS clients set to read the WAN interface (ip_source=interface) can mistake it for your public IP. Off: you set up access yourself."
+msgstr "主机路由（推荐）：添加一条经 WAN 端口到调制解调器地址的路由，不添加额外地址。别名：在 WAN 端口添加一个 192.168.100.x 地址（标记为 <em>wan-device</em>:mm）；设置为读取 WAN 接口（ip_source=interface）的 DDNS 客户端可能将其误认为你的公网 IP。关闭：由你自行配置访问。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host route (recommended)"
+msgstr "主机路由（推荐）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alias address on the WAN port"
+msgstr "WAN 端口上的别名地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Off"
+msgstr "关闭"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alias address"
+msgstr "别名地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Reboot: EEE setting to keep"
+msgstr "重启：保留的 EEE 设置"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The modem's reboot command also re-sends its Energy-Efficient Ethernet and LED settings. They are read live from the modem first; these are only used if that read fails. Match what the modem's Configuration page shows."
+msgstr "调制解调器的重启命令还会重新发送其节能以太网（EEE）和 LED 设置。这些值会先实时从调制解调器读取；只有读取失败时才使用这里的设置。请与调制解调器配置页面显示的值一致。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "0 (EEE off)"
+msgstr "0（关闭 EEE）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1 (EEE on)"
+msgstr "1（开启 EEE）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Reboot: LED setting to keep"
+msgstr "重启：保留的 LED 设置"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1 (LEDs on)"
+msgstr "1（开启 LED）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "0 (LEDs off)"
+msgstr "0（关闭 LED）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alerts"
+msgstr "警报"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Phone or email notifications when the line misbehaves. Turn alerts on under General, pick what to be told about, then fill in one or more services (ntfy is the easiest: free, no account). Alerts raised while the internet is down are sent once it is back."
+msgstr "线路异常时通过手机或电子邮件通知。先在“常规”中启用警报，选择要通知的事件，然后填写一个或多个服务（ntfy 最简单：免费且无需账号）。互联网中断期间触发的警报会在恢复后发送。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "General"
+msgstr "常规"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "ntfy"
+msgstr "ntfy"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Pushover"
+msgstr "Pushover"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Telegram"
+msgstr "Telegram"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Webhook"
+msgstr "Webhook"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Email"
+msgstr "电子邮件"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Daily summary"
+msgstr "每日摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send alerts"
+msgstr "发送警报"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alert on"
+msgstr "警报事件"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem unreachable / back online"
+msgstr "调制解调器不可达 / 恢复在线"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem rebooted on its own"
+msgstr "调制解调器自行重启"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem re-registered (lost signal)"
+msgstr "调制解调器重新注册（信号丢失）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "T3/T4 timeouts"
+msgstr "T3/T4 超时"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Uncorrectable error spike"
+msgstr "不可纠错错误激增"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power above the guideline"
+msgstr "上行功率超过指导值"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem lost bonded channels"
+msgstr "调制解调器丢失绑定信道"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Short dropouts (needs the 1-second probe)"
+msgstr "短暂中断（需要 1 秒探测）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "T3/T4 timeouts within an hour"
+msgstr "一小时内 T3/T4 超时次数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Uncorrectables in one sample"
+msgstr "单次采样中的不可纠错数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Packet loss in one sample (%)"
+msgstr "单次采样丢包率（%）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Failed samples in a row before \"unreachable\""
+msgstr "判定“不可达”前连续失败的采样数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Short dropouts in one sample"
+msgstr "单次采样中的短暂中断数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Repeat the same alert at most every (minutes)"
+msgstr "同一警报最多重复间隔（分钟）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Test"
+msgstr "测试"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sends a test to every service that is filled in and shows which worked. Uses the saved settings, so Save & Apply first."
+msgstr "向每个已填写的服务发送测试，并显示哪些成功。使用已保存的设置，因此请先保存并应用。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send a test alert"
+msgstr "发送测试警报"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No answer."
+msgstr "无回应。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Topic or URL"
+msgstr "主题或 URL"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Install the free <a href=\"https://ntfy.sh\" target=\"_blank\" rel=\"noopener\">ntfy</a> app and subscribe to a topic name. Enter the same name here (sent to ntfy.sh), or a full URL such as https://ntfy.example.com/modem for a self-hosted server. Anyone who knows a public topic name can read it, so pick something long and random."
+msgstr "å®è£åè´¹ç <a href=\"https://ntfy.sh\" target=\"_blank\" rel=\"noopener\">ntfy</a> åºç¨å¹¶è®¢éä¸ä¸ªä¸»é¢åç§°ãå¨è¿éè¾å¥ç¸ååç§°ï¼åéå° ntfy.shï¼ï¼æè¾å¥èªæç®¡æå¡å¨çå®æ´ URLï¼ä¾å¦ https://ntfy.example.com/modemãä»»ä½ç¥éå¬å±ä¸»é¢åç§°çäººé½è½è¯»åå®ï¼å æ­¤è¯·éæ©è¶³å¤é¿ä¸éæºçåç§°ã"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Access token"
+msgstr "访问令牌"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Only for protected topics."
+msgstr "仅用于受保护的主题。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "User key"
+msgstr "用户密钥"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "From your <a href=\"https://pushover.net\" target=\"_blank\" rel=\"noopener\">Pushover</a> dashboard."
+msgstr "æ¥èªä½ ç <a href=\"https://pushover.net\" target=\"_blank\" rel=\"noopener\">Pushover</a> æ§å¶é¢æ¿ã"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "App token"
+msgstr "应用令牌"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Create an application in Pushover and paste its API token."
+msgstr "在 Pushover 中创建一个应用并粘贴其 API 令牌。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Bot token"
+msgstr "机器人令牌"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Create a bot by messaging @BotFather in Telegram; it replies with the token."
+msgstr "在 Telegram 中向 @BotFather 发消息创建机器人；它会回复令牌。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Chat ID"
+msgstr "聊天 ID"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send your bot a message, then open https://api.telegram.org/bot&lt;token&gt;/getUpdates and copy the number after \"chat\":{\"id\":"
+msgstr "åç»ä½ çæºå¨äººåéä¸æ¡æ¶æ¯ï¼ç¶åæå¼ https://api.telegram.org/bot&lt;token&gt;/getUpdatesï¼å¤å¶ \"chat\":{\"id\": åé¢çæ°å­"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Webhook URL"
+msgstr "Webhook URL"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Receives a JSON POST: {\"title\", \"message\", \"kind\", \"priority\", \"ts\", \"host\"}. Works with Home Assistant automations, n8n, Node-RED and similar."
+msgstr "æ¥æ¶ JSON POSTï¼{\"title\", \"message\", \"kind\", \"priority\", \"ts\", \"host\"}ãå¯ä¸ Home Assistant èªå¨åãn8nãNode-RED åç±»ä¼¼å·¥å·éåä½¿ç¨ã"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send to"
+msgstr "发送至"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Needs a working sendmail on the router: install the msmtp package and set it up with your mail provider (for Gmail, use an app password)."
+msgstr "需要路由器上有可用的 sendmail：安装 msmtp 软件包并按你的邮件提供商完成设置（Gmail 请使用应用密码）。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "From address"
+msgstr "发件地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional."
+msgstr "可选。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send a daily summary"
+msgstr "发送每日摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Each morning, one notification summarizing yesterday (timeouts, errors, levels, outages, dropouts), sent to the services on the other tabs. Quiet days are worth having on record too."
+msgstr "每天早晨发送一条总结前一天情况的通知（超时、错误、电平、断网、短暂中断），发送到其他标签页配置的服务。平静无事的日子同样值得留档。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send at"
+msgstr "发送时间"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Try it"
+msgstr "试一下"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send yesterday's summary now"
+msgstr "立即发送昨日摘要"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Line quality"
+msgstr "线路质量"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1-second latency probe"
+msgstr "1 秒延迟探测"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sends one small ping per second (about 1 KB/s) to catch jitter and short dropouts of a few seconds that the regular samples miss. Shown on the report, in alerts, the daily summary and the complaint summary."
+msgstr "每秒发送一个小 ping（约 1 KB/s），用于捕捉常规采样会遗漏的抖动和数秒级短暂中断。结果会显示在报告、警报、每日摘要和投诉摘要中。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Probe target"
+msgstr "探测目标"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "\"gateway\" = the ISP's first hop past the modem (recommended: it measures your cable segment). Or an address such as 1.1.1.1. Some ISP gateways answer pings at low priority, which can add occasional latency spikes of their own."
+msgstr "“gateway”表示调制解调器之后运营商的第一跳（推荐：它测量你的有线电缆区段）。也可以填写 1.1.1.1 等地址。有些运营商网关以低优先级响应 ping，可能偶尔引入自身的延迟尖峰。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Seconds without reply that count as a dropout"
+msgstr "判定为中断的无回复秒数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Watch for missing channels"
+msgstr "监视丢失的信道"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Flags samples where the modem holds fewer bonded channels than it did in the last 24 hours (partial service), on the report and in alerts."
+msgstr "当调制解调器持有的绑定信道少于过去 24 小时（部分服务异常）时，在报告和警报中标记这些采样。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Network & weather"
+msgstr "网络与天气"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Ping the ISP gateway"
+msgstr "ping 运营商网关"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Also pings the first hop past the modem (the WAN default gateway). If it loses packets too, the problem is on the local cable segment rather than further out on the internet."
+msgstr "同时 ping 调制解调器之后的第一跳（WAN 默认网关）。如果它也丢包，问题更可能位于本地有线电缆区段，而不是更远的互联网。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Gateway address"
+msgstr "网关地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Leave empty to use the WAN default gateway."
+msgstr "留空使用 WAN 默认网关。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "auto"
+msgstr "自动"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "In use now"
+msgstr "当前使用"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "ISP gateway: %s"
+msgstr "运营商网关：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "not detected"
+msgstr "未检测到"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "1-second probe: %s (%s)"
+msgstr "1 秒探测：%s（%s）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "tried: %s"
+msgstr "已尝试：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Trace the path during packet loss"
+msgstr "丢包时跟踪路径"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Saves a path trace to the first ping target when packets are lost (at most every 15 minutes), shown on the report and summarized in the complaint summary. With the <code>mtr</code> package installed (<code>apk add mtr-json</code>, or <code>mtr-nojson</code>), MTR measures loss and latency at every hop over several rounds and shows where the loss starts; otherwise a plain traceroute is saved."
+msgstr "丢包时保存到第一个 ping 目标的路径跟踪（最多每 15 分钟一次），显示在报告中，并在投诉摘要中汇总。安装 <code>mtr</code> 软件包后（<code>apk add mtr-json</code> 或 <code>mtr-nojson</code>），MTR 会通过多轮测量每一跳的丢包和延迟，并显示丢包从哪里开始；否则保存普通 traceroute。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MTR rounds"
+msgstr "MTR 轮数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Probes per hop; each round takes about a second."
+msgstr "每一跳的探测次数；每轮约需一秒。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Path trace tool"
+msgstr "路径跟踪工具"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "unknown"
+msgstr "未知"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "MTR is installed%s and is used for path traces."
+msgstr "已安装 MTR%s，并用于路径跟踪。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MTR is not installed, so path traces use traceroute (no per-hop loss). Install it with <code>apk add mtr-json</code>, then reload this page."
+msgstr "未安装 MTR，因此路径跟踪使用 traceroute（没有逐跳丢包）。请用 <code>apk add mtr-json</code> 安装，然后重新加载此页面。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Traces the path to the first ping target now (takes about %d seconds) and saves it with the others on the report."
+msgstr "立即跟踪到第一个 ping 目标的路径（约需 %d 秒），并与报告中的其他记录一起保存。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run a path trace now"
+msgstr "立即运行路径跟踪"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Path trace"
+msgstr "路径跟踪"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Tracing the path…"
+msgstr "正在跟踪路径…"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Worst ms"
+msgstr "最差毫秒"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Weather: latitude"
+msgstr "天气：纬度"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Records outdoor temperature and precipitation from <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo</a> (free, no account) so the report can show whether levels or errors follow the weather. Two decimals (about 1 km) is plenty. Find yours by right-clicking a spot in Google Maps."
+msgstr "å¯éãä» <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo</a>ï¼åè´¹ä¸æ éè´¦å·ï¼è®°å½å®¤å¤æ¸©åº¦åéæ°´éï¼ä»¥ä¾¿æ¥åæ¾ç¤ºçµå¹³æéè¯¯æ¯å¦éå¤©æ°ååãä¸¤ä½å°æ°ï¼çº¦ 1 å¬éï¼å·²ç»è¶³å¤ãå¯å¨ Google å°å¾ä¸­å³é®ç¹å»ä½ç½®è·åã"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Weather: longitude"
+msgstr "天气：经度"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Temperature unit"
+msgstr "温度单位"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No location set yet. Enter a latitude and longitude, then Save & Apply."
+msgstr "尚未设置位置。请输入纬度和经度，然后保存并应用。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "precipitation %s %s"
+msgstr "降水量 %s %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "fetched %s; Open-Meteo observation %s"
+msgstr "获取于 %s；Open-Meteo 观测时间 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No reading yet."
+msgstr "暂无读数。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Last attempt failed: %s"
+msgstr "上次尝试失败：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Latest reading"
+msgstr "最新读数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetched with each sample, at most every 30 minutes. \"Fetch now\" uses the saved location, so Save & Apply after changing it."
+msgstr "随每次采样获取，最多每 30 分钟一次。“立即获取”使用已保存的位置，因此修改后请先保存并应用。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetch now"
+msgstr "立即获取"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetching…"
+msgstr "正在获取…"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No answer from the monitor."
+msgstr "监控服务无回应。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Outage credits"
+msgstr "断网补偿"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Totals outages per month on the report (leaving out planned work) and drafts a credit-request letter from the Cable Modem page."
+msgstr "在报告中按月汇总断网（排除计划内工作），并从“电缆调制解调器”页面起草补偿申请信。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Track outage credits"
+msgstr "跟踪断网补偿"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Monthly price ($)"
+msgstr "月费（$）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Used to estimate the credit."
+msgstr "可选。用于估算补偿金额。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Your name"
+msgstr "你的姓名"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Account number"
+msgstr "账号"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Service address"
+msgstr "安装地址"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional daily download and upload test from the router (default server: Cloudflare), with latency measured while idle and under load. Each test uses up to the data limit below in each direction, so mind any data cap. Traffic shaping (SQM) on the router caps the results."
+msgstr "可选的每日路由器下载和上传测试（默认服务器：Cloudflare），并分别测量空闲和负载下的延迟。每次测试每个方向最多使用下方数据限制对应的流量，请注意流量套餐上限。路由器上的流量整形（SQM）会限制测试结果。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Daily speed test"
+msgstr "每日速度测试"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run at (hour)"
+msgstr "运行时间（小时）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A random minute within the hour is used."
+msgstr "会使用该小时内的随机分钟。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Seconds per direction"
+msgstr "每个方向秒数"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data limit per direction (MB)"
+msgstr "每个方向数据上限（MB）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The test stops at this much data or at the time limit, whichever comes first. Unlimited uses only the time limit: at gigabit speed that is about 1.2 GB per direction for a 10-second test. Pick from the list or type a number."
+msgstr "测试会在达到此数据量或时间限制时停止，以先到者为准。无限制则只使用时间限制：千兆速度下，10 秒测试每个方向约使用 1.2 GB。可从列表选择或输入数字。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Unlimited (time limit only)"
+msgstr "无限制（仅时间限制）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Plan download (Mb/s)"
+msgstr "套餐下载速率（Mb/s）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional, in megabits per second (e.g. 1000 for a gigabit plan). Shown on the chart; the complaint summary counts tests below 80% of it."
+msgstr "可选，单位为兆比特每秒（例如千兆套餐填 1000）。显示在图表中；投诉摘要会统计低于其 80% 的测试。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Plan upload (Mb/s)"
+msgstr "套餐上传速率（Mb/s）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "In megabits per second, e.g. 50."
+msgstr "单位为兆比特每秒，例如 50。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Server"
+msgstr "服务器"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Any server with Cloudflare-style /__down and /__up endpoints."
+msgstr "任何具有 Cloudflare 风格 /__down 和 /__up 端点的服务器。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No results yet."
+msgstr "暂无结果。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Last run: %s"
+msgstr "上次运行：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "never"
+msgstr "从未"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "a test is running now…"
+msgstr "正在运行测试…"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "next scheduled: %s"
+msgstr "下次计划：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "daily tests are off"
+msgstr "每日测试已关闭"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Down Mb/s"
+msgstr "下载 Mb/s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Up Mb/s"
+msgstr "上传 Mb/s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Latency idle / load (ms)"
+msgstr "延迟 空闲/负载（ms）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data down / up (MB)"
+msgstr "数据量 下载/上传（MB）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Recent results"
+msgstr "最近结果"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run a speed test now"
+msgstr "立即运行速度测试"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Running: about %d seconds…"
+msgstr "正在运行：约 %d 秒…"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Backup"
+msgstr "备份"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Copies the data files off the router once a night, so a failed SD card or USB drive doesn't take your history with it. Nothing is deleted at the destination."
+msgstr "每晚将数据文件复制到路由器之外，避免 SD 卡或 USB 驱动器故障时丢失历史记录。目标位置不会删除任何内容。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Nightly backup"
+msgstr "夜间备份"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Destination"
+msgstr "目标位置"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A mounted folder (for example a NAS share at /mnt/nas/modem-monitor), or <code>user@host:/path</code> over SSH. For SSH, install <code>rsync</code> (or <code>openssh-client</code>) and add this router's public key (<code>dropbearkey -y -f /root/.ssh/id_dropbear</code>) to the other machine's authorized_keys."
+msgstr "一个已挂载的文件夹（例如 NAS 共享 /mnt/nas/modem-monitor），或通过 SSH 使用 <code>user@host:/path</code>。使用 SSH 时，请安装 <code>rsync</code>（或 <code>openssh-client</code>），并将此路由器的公钥（<code>dropbearkey -y -f /root/.ssh/id_dropbear</code>）添加到另一台机器的 authorized_keys。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "SSH key"
+msgstr "SSH 密钥"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Only for user@host destinations."
+msgstr "仅用于 user@host 目标。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Back up at"
+msgstr "备份时间"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Back up now"
+msgstr "立即备份"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "(uses the saved settings)"
+msgstr "（使用已保存的设置）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Integrations"
+msgstr "集成"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "<b>Prometheus:</b> scrape <code>http://&lt;router&gt;/modem-monitor/metrics.txt</code> (updated every sample). <b>Zabbix:</b> import <code>examples/zabbix/modem_monitor_by_http.yaml</code> from the GitHub repository and link it to the router host; it reads <code>/modem-monitor/latest.json</code>. <b>Home Assistant:</b> fill in MQTT below; sensors appear automatically through MQTT discovery."
+msgstr "<b>Prometheus：</b>抓取 <code>http://&lt;router&gt;/modem-monitor/metrics.txt</code>（每次采样更新）。<b>Zabbix：</b>从 GitHub 仓库导入 <code>examples/zabbix/modem_monitor_by_http.yaml</code> 并关联到路由器主机；它读取 <code>/modem-monitor/latest.json</code>。<b>Home Assistant：</b>填写下方 MQTT；传感器会通过 MQTT 发现自动出现。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Extra metrics file"
+msgstr "额外指标文件"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional: also write the Prometheus metrics to this path, for a node-exporter textfile collector."
+msgstr "可选：同时将 Prometheus 指标写入此路径，供 node-exporter 文本文件收集器使用。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT broker"
+msgstr "MQTT 服务器"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host name or IP. Needs the <code>mosquitto-client-ssl</code> (or <code>-nossl</code>) package. Leave empty to turn MQTT off. Alerts are also published to <em>topic</em>/alert."
+msgstr "主机名或 IP。需要 <code>mosquitto-client-ssl</code>（或 <code>-nossl</code>）软件包。留空关闭 MQTT。警报也会发布到 <em>topic</em>/alert。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT port"
+msgstr "MQTT 端口"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT user"
+msgstr "MQTT 用户"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT password"
+msgstr "MQTT 密码"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Use TLS"
+msgstr "使用 TLS"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Usually port 8883; needs mosquitto-client-ssl."
+msgstr "通常为端口 8883；需要 mosquitto-client-ssl。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT base topic"
+msgstr "MQTT 基础主题"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Home Assistant discovery"
+msgstr "Home Assistant 发现"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Storage & pings"
+msgstr "存储与 ping"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data directory"
+msgstr "数据目录"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "CSV history is kept here (a few MB per month). Chosen automatically on first install: the largest persistent mount with 512 MB or more free (/data, /mnt/*, /srv/*, /opt/*), otherwise /root. /tmp is lost on reboot."
+msgstr "CSV 历史记录保存在这里（每月数 MB）。首次安装时自动选择：剩余空间至少 512 MB 的最大持久挂载点（/data、/mnt/*、/srv/*、/opt/*），否则使用 /root。/tmp 会在重启后丢失。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Keep history (days)"
+msgstr "保留历史（天）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Compress old months"
+msgstr "压缩旧月份"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "gzip monthly data files older than last month (about 10x smaller). Reports, summaries and exports read them as usual."
+msgstr "gzip 压缩早于上个月的月度数据文件（约缩小 10 倍）。报告、摘要和导出仍可正常读取。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Full"
+msgstr "完整"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lite"
+msgstr "轻量"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Resource profile"
+msgstr "资源档位"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "How much memory the monitor uses to save time. <strong>Full</strong> keeps this month's and last month's data in memory, so a report rebuild only reads what is new: several times faster, using a few tens of MB more RAM. <strong>Lite</strong> keeps nothing between rebuilds and builds the report in a short-lived helper, so the always-running service stays small; rebuilds take longer. Every feature works the same and the reports are identical either way. Auto picks Full with at least %d MB of RAM and 2 CPU cores."
+msgstr "监控服务用多少内存换取速度。<strong>完整</strong>将本月和上月的数据保留在内存中，因此重建报告只需读取新增内容：速度快数倍，但多占用几十 MB 内存。<strong>轻量</strong>在两次重建之间不保留数据，并由短生命周期辅助进程生成报告，因此常驻服务保持小巧；重建会更慢。两种方式的功能和报告完全相同。自动模式会在内存至少 %d MB 且有 2 个 CPU 核心时选择“完整”。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Auto (%s on this router)"
+msgstr "自动（此路由器为%s）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto"
+msgstr "自动"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Full: faster, uses more memory"
+msgstr "完整：更快，占用更多内存"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lite: smaller, slower rebuilds"
+msgstr "轻量：更小，重建较慢"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "This router"
+msgstr "此路由器"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%s of RAM, %d CPU cores"
+msgstr "%s 内存，%d 个 CPU 核心"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "detected profile: %s"
+msgstr "检测到的档位：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "using: %s"
+msgstr "正在使用：%s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "CPU priority"
+msgstr "CPU 优先级"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How the monitor (and the pings, path traces and speed tests it starts) shares the CPU with routing. Low means anything else on the router always goes first."
+msgstr "监控服务（以及它启动的 ping、路径跟踪和速度测试）如何与路由功能共享 CPU。较低优先级表示路由器上的其他任务始终优先。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Normal"
+msgstr "正常"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lower"
+msgstr "较低"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Low (recommended)"
+msgstr "低（推荐）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lowest"
+msgstr "最低"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run on CPU cores"
+msgstr "运行的 CPU 核心"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Keeps the monitor on these cores only, for example <code>2 3</code> on a 4-core router whose cores 0 and 1 handle network traffic (see which cores your network interrupts use in <code>/proc/interrupts</code>). Empty: any core. Takes effect when the service restarts (Save & Apply)."
+msgstr "可选。将监控服务限制在这些核心上，例如在 4 核路由器上填写 <code>2 3</code>，让处理网络流量的核心 0 和 1 保持空闲（可在 <code>/proc/interrupts</code> 中查看网络中断使用哪些核心）。留空：任意核心。服务重启（保存并应用）后生效。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "any"
+msgstr "任意"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Core numbers separated by spaces, e.g. 2 3"
+msgstr "用空格分隔核心编号，例如 2 3"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem-facing network port"
+msgstr "面向调制解调器的网络端口"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Error and link-drop counters are recorded for this port. Leave empty to use the device of the \"wan\" interface."
+msgstr "记录此端口的错误和链路断开计数器。留空使用“wan”接口的设备。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "auto (wan interface)"
+msgstr "自动（wan 接口）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Ping targets"
+msgstr "ping 目标"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Space-separated."
+msgstr "以空格分隔。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Guideline ranges"
+msgstr "指导范围"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Shaded \"healthy\" bands on the charts. These are common DOCSIS 3.1 guidelines, not your ISP's official specs."
+msgstr "图表中的阴影“健康”区间。这些是常见的 DOCSIS 3.1 指导值，并非运营商的官方规格。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power min (dBmV)"
+msgstr "上行功率下限（dBmV）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power max (dBmV)"
+msgstr "上行功率上限（dBmV）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream power min (dBmV)"
+msgstr "下行功率下限（dBmV）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream power max (dBmV)"
+msgstr "下行功率上限（dBmV）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream SNR min (dB)"
+msgstr "下行 SNR 下限（dB）"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Updates"
+msgstr "更新"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Checks the GitHub repository for a newer release every 6 hours. When one exists, the Signal Report page offers to install it; nothing is installed without your click."
+msgstr "每 6 小时检查 GitHub 仓库是否有新版本。发现新版本时，“信号报告”页面会提供安装选项；未经点击不会安装任何内容。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Version"
+msgstr "版本"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "version %s is available"
+msgstr "版本 %s 可用"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "install it from the Signal Report page"
+msgstr "从“信号报告”页面安装"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "up to date"
+msgstr "已是最新"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "last checked %s"
+msgstr "上次检查 %s"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Check for updates automatically"
+msgstr "自动检查更新"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "GitHub repository"
+msgstr "GitHub 仓库"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "owner/name; change this if you use a fork."
+msgstr "所有者/名称；如果你使用 fork，请修改此项。"
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Check now"
+msgstr "立即检查"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d s ago"
+msgstr "%d 秒前"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d min ago"
+msgstr "%d 分钟前"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d h ago"
+msgstr "%d 小时前"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream power"
+msgstr "下行功率"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s ch"
+msgstr "%s 信道"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "guide %s…%s"
+msgstr "指导 %s…%s"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s channels locked; guideline range %s to %s dBmV"
+msgstr "已锁定 %s 个信道；指导范围 %s 至 %s dBmV"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "lowest channel"
+msgstr "最低信道"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "min %s"
+msgstr "最低 %s"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Upstream power"
+msgstr "上行功率"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Timeouts today"
+msgstr "今日超时"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "T3 %d · T4 %d"
+msgstr "T3 %d · T4 %d"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Uncorrectables today"
+msgstr "今日不可纠错"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "damaged data"
+msgstr "受损数据"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream codewords too damaged to repair, since midnight"
+msgstr "自午夜以来损坏到无法修复的下行码字"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "ISP gateway %s%%"
+msgstr "运营商网关 %s%%"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "last sample"
+msgstr "上次采样"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Speed test"
+msgstr "速度测试"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "failed"
+msgstr "失败"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s→%s ms"
+msgstr "%s→%s ms"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Download / upload; latency idle → under load"
+msgstr "下载/上传；延迟 空闲 → 负载"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Jitter / dropouts"
+msgstr "抖动/短暂中断"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d short dropouts today"
+msgstr "今日 %d 次短暂中断"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online – channels missing"
+msgstr "在线 – 信道缺失"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online – problems today"
+msgstr "在线 – 今日有问题"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online"
+msgstr "在线"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "missing: %s"
+msgstr "缺失：%s"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "Last sample %s"
+msgstr "上次采样 %s"
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Open the signal report"
+msgstr "打开信号报告"
+
+#~ msgid "text"
+#~ msgstr "文本"
+
+#~ msgid "ISP gateway"
+#~ msgstr "运营商网关"
+
+#~ msgid "first hop past the gateway that answers pings"
+#~ msgstr "网关之后第一个响应 ping 的跳点"
+
+#~ msgid "no hop near you answers pings; using the first ping target"
+#~ msgstr "附近没有响应 ping 的跳点；改用第一个 ping 目标"
