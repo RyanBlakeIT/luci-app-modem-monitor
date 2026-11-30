@@ -247,7 +247,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.2"
+VERSION = "1.9.3"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -2416,6 +2416,9 @@ def build_report(cfg):
     data["traces"] = read_traces(cfg, now - 30 * 86400)
     data["hires_on"] = cfg.get("hires_ping", "0") == "1" or any(fv(r, "hr_sent") for r in summ)
     data["probe"] = load_state(cfg).get("probe") if data["hires_on"] else None
+    if data["probe"] and data["probe"].get("why"):
+        # stored in English; the three reasons are in the catalog (Settings shows them too)
+        data["probe"] = dict(data["probe"], why=_t(data["probe"]["why"]))
     sp = speed_rows(cfg, now - 90 * 86400)
     data["speed"] = [[int(r["ts"]), fv(r, "down_mbps"), fv(r, "up_mbps"), fv(r, "idle_ms"), fv(r, "loaded_ms"), r.get("error", "")]
                      for r in sp]
@@ -3263,6 +3266,15 @@ def trace_cmd(cfg):
     return None
 
 
+def trace_fields(what):
+    """Splits a trace title ("mtr (10 rounds) to X" / "traceroute to X") into
+    {"tool", "rounds", "target"} so pages can word it in their own language."""
+    m = re.match(r"^(mtr|traceroute)(?: \((\d+) rounds\))? to (.+)$", what or "")
+    if not m:
+        return {}
+    return {"tool": m.group(1), "rounds": int(m.group(2)) if m.group(2) else None, "target": m.group(3)}
+
+
 def _trace_head(now, why, label, target):
     return "### %d %s | %s | %s to %s" % (int(now), time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), why,
                                           label, target)
@@ -3313,6 +3325,7 @@ def trace_now(cfg):
     os.chmod(path, 0o644)
     hops = parse_hops(body)
     return {"ts": int(now), "what": "%s to %s" % (label, target), "hops": hops, "start": loss_start(hops),
+            "fields": trace_fields("%s to %s" % (label, target)),
             "out": body.strip()[:4000]}
 
 
@@ -3377,6 +3390,7 @@ def read_traces(cfg, since, limit=30):
             if m and int(m.group(1)) >= since:
                 hops = parse_hops(body)
                 res.append({"ts": int(m.group(1)), "time": m.group(2), "why": m.group(3), "what": m.group(4),
+                            "fields": trace_fields(m.group(4)),
                             "out": body.strip()[:3000], "hops": hops, "start": loss_start(hops)})
     return res[-limit:]
 
@@ -4680,7 +4694,7 @@ if(T.speed&&T.speed.length){const S=T.speed,md=a=>{const v=a.filter(x=>x!=null).
  const low=S.filter(r=>(ed&&r[0]!=null&&r[0]<0.8*ed)||(eu&&r[1]!=null&&r[1]<0.8*eu)).length;
  const plan=(pd?F_(_("%s down"),pd):"")+(pd&&pu?" / ":"")+(pu?F_(_("%s up"),pu):"");
  F.push(F_(N_(S.length,"%s speed test from the router: median %s Mb/s down and %s Mb/s up","%s speed tests from the router: median %s Mb/s down and %s Mb/s up"),f(S.length),md(S.map(r=>r[0])),md(S.map(r=>r[1])))+
-  (pd||pu?"; "+((ed!==pd||eu!==pu)?F_(_("%s of them below 80% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"),low,plan):F_(_("%s of them below 80% of the plan speed (%s Mb/s)"),low,plan)):"")+". "+_("The router's own traffic shaping can cap these, so a low result is a lead rather than proof."))}
+  (pd||pu?"; "+((ed!==pd||eu!==pu)?F_(_("%s of them below 80%% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"),low,plan):F_(_("%s of them below 80%% of the plan speed (%s Mb/s)"),low,plan)):"")+". "+_("The router's own traffic shaping can cap these, so a low result is a lead rather than proof."))}
 (D.weather||[]).forEach(w=>F.push(esc(w)));
 if(T.outages)F.push(F_(N_(T.outages,"%s outage (modem unreachable or no internet), about %s minutes in total.","%s outages (modem unreachable or no internet), about %s minutes in total."),f(T.outages),f(T.down_min)));
 if(T.link_on)F.push(T.link_err?F_(_("The router recorded %s Ethernet errors on its connection to the modem."),f(T.link_err)):_("The router’s Ethernet connection to the modem recorded <b>no errors</b>, which rules out the home router and the router–modem cable."));

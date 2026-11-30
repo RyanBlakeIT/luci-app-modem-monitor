@@ -2,6 +2,7 @@
 complaint summary in that language from the CI data, and checks the static text,
 the embedded catalog and the Python-side strings. Run after the smoke test."""
 import json, os, re, subprocess, sys, tempfile
+import importlib.util
 from importlib.machinery import SourceFileLoader
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -10,7 +11,10 @@ d = tempfile.mkdtemp()
 subprocess.check_call([sys.executable, os.path.join(root, "tools", "i18n.py"), "json",
                        os.path.join(here, "i18n", "test.po"), os.path.join(d, "xx.json")])
 os.environ["MODEM_MONITOR_I18N_DIR"] = d
-m = SourceFileLoader("mm", os.path.join(root, "root", "usr", "bin", "modem-monitor")).load_module()
+_ld = SourceFileLoader("mm", os.path.join(root, "root", "usr", "bin", "modem-monitor"))
+_sp = importlib.util.spec_from_loader("mm", _ld)
+m = importlib.util.module_from_spec(_sp)
+_ld.exec_module(m)
 cfg = m.load_config()
 cfg = dict(cfg, language="xx", web_dir=os.path.join(d, "www"))
 os.makedirs(cfg["web_dir"])

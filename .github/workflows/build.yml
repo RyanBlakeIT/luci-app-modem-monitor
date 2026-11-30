@@ -21,6 +21,7 @@ jobs:
           python3 -m py_compile root/usr/bin/modem-monitor
           for f in root/etc/init.d/modem-monitor root/etc/uci-defaults/* scripts/* build.sh; do sh -n "$f"; done
           for f in root/www/luci-static/resources/view/modem-monitor/*.js; do node --check "$f"; done
+          python3 test/check_views.py
           for f in root/usr/share/luci/menu.d/*.json root/usr/share/rpcd/acl.d/*.json; do python3 -m json.tool "$f" >/dev/null; done
           python3 -c "import yaml; yaml.safe_load(open('examples/zabbix/modem_monitor_by_http.yaml'))"
           # the translation template must match the strings in the code

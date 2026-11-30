@@ -1104,12 +1104,12 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 #, c-format
-msgid "%s of them below 80% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"
+msgid "%s of them below 80%% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"
 msgstr ""
 
 #: root/usr/bin/modem-monitor
 #, c-format
-msgid "%s of them below 80% of the plan speed (%s Mb/s)"
+msgid "%s of them below 80%% of the plan speed (%s Mb/s)"
 msgstr ""
 
 #: root/usr/bin/modem-monitor
@@ -1246,10 +1246,6 @@ msgid "The router polled the cable modem's status page every %s minutes, recordi
 msgstr ""
 
 #: root/usr/bin/modem-monitor
-msgid "text"
-msgstr ""
-
-#: root/usr/bin/modem-monitor
 msgid "Time range"
 msgstr ""
 
@@ -1315,15 +1311,6 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 msgid "Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>."
-msgstr ""
-
-#: root/usr/bin/modem-monitor
-#, c-format
-msgid " value_json.%s "
-msgstr ""
-
-#: root/usr/bin/modem-monitor
-msgid " value_json.online "
 msgstr ""
 
 #: root/usr/bin/modem-monitor

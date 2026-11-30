@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.9.3
+- **Translations, follow-up to 1.9.2:**
+  - The string scanner no longer picks up Home Assistant's `{{ value_json.… }}` templates as text to translate. It only reads `{{…}}` inside the page templates.
+  - "below 80% of the plan speed" now writes its literal percent sign as `%%`, so gettext's format check passes for the translated catalogs.
+  - The 1-second probe's reason (for example "ISP gateway") is shown translated in the report.
+  - Path traces now carry their tool, rounds and target as separate fields, so pages can word "mtr (10 rounds) to …" in any language without parsing English.
+  - Tests load the monitor with `exec_module` instead of the deprecated `load_module`.
+- **New build check:** it fails if a LuCI view has code above its `'require …'` lines. LuCI silently ignores requires after the first piece of code, which breaks the page.
+
 ## 1.9.2
 - **Translations: groundwork for other languages.**
   - One gettext catalog per language (`po/<lang>/modem-monitor.po`) now covers the LuCI pages and the report and complaint summary the monitor builds itself. The package build compiles each catalog for LuCI and for the generated pages, and includes them.

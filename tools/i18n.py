@@ -136,8 +136,11 @@ def scan():
         for m in RE_ONE.finditer(text):
             add(unquote(m.group(1)), None, "%s:%d" % (rel, line(m.start())))
         if rel.endswith("modem-monitor"):
-            for m in RE_TPL.finditer(text):
-                add(m.group(1), None, "%s:%d" % (rel, line(m.start())))
+            # {{...}} only in the HTML page templates (r"""<!DOCTYPE html>...""");
+            # elsewhere it is other syntax, e.g. Home Assistant's {{ value_json.x }}
+            for tm in re.finditer(r'r"""\s*<!DOCTYPE html>.*?"""', text, re.S):
+                for m in RE_TPL.finditer(tm.group(0)):
+                    add(m.group(1), None, "%s:%d" % (rel, line(tm.start() + m.start())))
     return [(k[0], k[1], found[k]) for k in order]
 
 

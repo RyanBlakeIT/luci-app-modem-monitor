@@ -2,10 +2,14 @@
 after new lines are appended, is identical to one built from scratch (lite).
 Usage: MODEM_MONITOR_CONF=... python3 test/cache_equiv.py"""
 import os, re, sys, time
+import importlib.util
 from importlib.machinery import SourceFileLoader
 
 here = os.path.dirname(os.path.abspath(__file__))
-m = SourceFileLoader("mm", os.path.join(here, "..", "root", "usr", "bin", "modem-monitor")).load_module()
+_ld = SourceFileLoader("mm", os.path.join(here, "..", "root", "usr", "bin", "modem-monitor"))
+_sp = importlib.util.spec_from_loader("mm", _ld)
+m = importlib.util.module_from_spec(_sp)
+_ld.exec_module(m)
 cfg = m.load_config()
 fix = int(time.time())
 m.time.time = lambda: fix
