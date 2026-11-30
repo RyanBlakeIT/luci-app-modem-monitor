@@ -164,6 +164,21 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 - **Releases:** bump `VERSION` in `root/usr/bin/modem-monitor` (and `PKG_VERSION` in `Makefile`) and push to `main`. GitHub Actions lints, smoke-tests against the mock modem, builds the `.apk`, creates the `v<VERSION>` tag and publishes the release. Pushing a matching `v*` tag does the same. Notes come from `.github/release-notes/<tag>.md`, or otherwise from the matching `CHANGELOG.md` section. Every push to `main` also uploads the `.apk` as a build artifact.
 - **Without a modem:** `test/mock_s33.py` emulates the S33 API; see `test/README.md`.
 
+## Translations
+
+All text, in the LuCI pages and in the pages the monitor generates (report and complaint summary), is in one catalog per language: `po/<lang>/modem-monitor.po`, in standard gettext format. The package includes every language in `po/`. LuCI shows its pages in the language chosen under System → Language. The report follows that too, or the **Report language** setting.
+
+To add or update a language:
+
+1. `python3 tools/i18n.py scan` refreshes `po/templates/modem-monitor.pot` from the code. CI fails if it is out of date.
+2. Copy the template to `po/<lang>/modem-monitor.po` (LuCI's folder names, e.g. `zh_Hans`, `de`, `pt_BR`), or run `python3 tools/i18n.py update` to merge new strings into existing catalogs. That needs gettext's `msgmerge`.
+3. Translate with any PO editor (Poedit, Weblate, Lokalize). Keep placeholders such as `%s`, `%d` and HTML tags like `<b>`. To change the word order, number them: `%2$s … %1$s`.
+4. `python3 tools/i18n.py check` shows how much of each language is done.
+
+Strings that are new or changed show in English until they are translated. Nothing is matched or replaced after a page is built. The credit letter is left in English on purpose, because its wording matters.
+
+For developers: mark text where it is written. In the LuCI views, use `_('…')` and `N_(n, '…', '…')`. In the generated pages' scripts, use `_("…")`, `N_(n, "…", "…")` and `F_(format, args…)`, and `{{…}}` for static text in their HTML. In Python, use `_t("…")`, `_nt(n, "…", "…")` and `_f(format, args…)`. Write whole sentences with placeholders rather than gluing fragments together.
+
 ## Disclaimer
 
 Not affiliated with Arris, CommScope or any ISP. The reboot button sends the same request as the modem's own web page; use it at your own risk. The healthy ranges are general guidelines, and your ISP's specifications may differ.

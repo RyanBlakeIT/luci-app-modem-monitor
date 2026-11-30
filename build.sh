@@ -27,6 +27,30 @@ INC="$STAGE/www/luci-static/resources/view/status/include"
 sed -i "s#\"modem-monitor/\(report\|maintenance\|settings\)\"#\"modem-monitor/$VT/\1\"#" \
 	"$STAGE/usr/share/luci/menu.d/luci-app-modem-monitor.json"
 grep -q "modem-monitor/$VT/report" "$STAGE/usr/share/luci/menu.d/luci-app-modem-monitor.json"
+# Translations: po/<lang>/modem-monitor.po -> a LuCI catalog (.lmo, needs po2lmo
+# from luci-base; PO2LMO=/path/to/po2lmo) and the JSON table the monitor uses for
+# the pages it generates. Language codes follow LuCI (zh_Hans -> zh-cn).
+lcode() {
+	case "$1" in
+	zh_Hans) echo zh-cn ;; zh_Hant) echo zh-tw ;; pt_BR) echo pt-br ;; nb_NO) echo no ;; bn_BD) echo bn ;;
+	*) echo "$1" | tr 'A-Z_' 'a-z-' ;;
+	esac
+}
+PO2LMO=${PO2LMO:-$(command -v po2lmo || true)}
+for po in po/*/modem-monitor.po; do
+	[ -f "$po" ] || continue
+	lang=$(basename "$(dirname "$po")"); [ "$lang" = templates ] && continue
+	lc=$(lcode "$lang")
+	mkdir -p "$STAGE/usr/share/modem-monitor/i18n" "$STAGE/usr/lib/lua/luci/i18n"
+	python3 tools/i18n.py json "$po" "$STAGE/usr/share/modem-monitor/i18n/$lc.json"
+	if [ -n "$PO2LMO" ]; then
+		"$PO2LMO" "$po" "$STAGE/usr/lib/lua/luci/i18n/modem-monitor.$lc.lmo"
+	elif [ -n "$CI" ]; then
+		echo "po2lmo not found: the LuCI pages can't be translated" >&2; exit 1
+	else
+		echo "warning: po2lmo not found, $lang LuCI catalog skipped (set PO2LMO)" >&2
+	fi
+done
 rm -rf "$STAGE/lib/apk"
 mkdir -p "$STAGE/lib/apk/packages"
 echo /etc/config/modem_monitor > "$STAGE/lib/apk/packages/luci-app-modem-monitor.conffiles"

@@ -84,7 +84,170 @@ def _ascii_idna_fallback():
 
 _ascii_idna_fallback()
 
-VERSION = "1.9.1"
+
+# ---- translations -----------------------------------------------------------
+# Catalogs are compiled from po/<lang>/modem-monitor.po at build time (see
+# tools/i18n.py) into JSON tables: {msgid: text | [plural forms], "": {...}}.
+# Missing strings fall back to English. Placeholders: %s / %d in order, or
+# %1$s, %2$s ... so a translation can reorder them.
+
+I18N_DIR = os.environ.get("MODEM_MONITOR_I18N_DIR", "/usr/share/modem-monitor/i18n")
+_I18N = {"lang": "en", "t": {}, "plural": None}
+
+
+def _plural_fn(expr):
+    """Compiles a gettext Plural-Forms C expression (n % 10 == 1 && ... ? 0 : 1) safely."""
+    toks = re.findall(r"\d+|n|&&|\|\||==|!=|<=|>=|[-+*/%<>!?:()]", expr)
+    pos = [0]
+
+    def peek():
+        return toks[pos[0]] if pos[0] < len(toks) else None
+
+    def take():
+        pos[0] += 1
+        return toks[pos[0] - 1]
+
+    def primary():
+        t = take()
+        if t == "(":
+            v = ternary()
+            take()
+            return v
+        if t == "!":
+            a = primary()
+            return lambda n: int(not a(n))
+        if t == "-":
+            a = primary()
+            return lambda n: -a(n)
+        if t == "n":
+            return lambda n: n
+        k = int(t)
+        return lambda n: k
+
+    ops = [("||",), ("&&",), ("==", "!="), ("<", ">", "<=", ">="), ("+", "-"), ("*", "/", "%")]
+    impl = {"||": lambda a, b: int(bool(a or b)), "&&": lambda a, b: int(bool(a and b)),
+            "==": lambda a, b: int(a == b), "!=": lambda a, b: int(a != b), "<": lambda a, b: int(a < b),
+            ">": lambda a, b: int(a > b), "<=": lambda a, b: int(a <= b), ">=": lambda a, b: int(a >= b),
+            "+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b,
+            "/": lambda a, b: a // b if b else 0, "%": lambda a, b: a % b if b else 0}
+
+    def level(i):
+        if i == len(ops):
+            return primary()
+        left = level(i + 1)
+        while peek() in ops[i]:
+            f, right, l0 = impl[take()], level(i + 1), left
+            left = (lambda f, l0, right: lambda n: f(l0(n), right(n)))(f, l0, right)
+        return left
+
+    def ternary():
+        c = level(0)
+        if peek() == "?":
+            take()
+            a = ternary()
+            take()  # ':'
+            b = ternary()
+            return lambda n: a(n) if c(n) else b(n)
+        return c
+
+    try:
+        fn = ternary()
+        fn(1)
+        return fn
+    except Exception:
+        return lambda n: int(n != 1)
+
+
+def i18n_lang(cfg):
+    """Language code for generated text: the "language" setting, or LuCI's language
+    when that is auto. Returns e.g. "en", "zh-cn", "de"."""
+    want = (cfg.get("language") or "auto").strip()
+    if want == "auto":
+        try:
+            want = subprocess.run(["uci", "-q", "get", "luci.main.lang"], capture_output=True,
+                                  text=True, timeout=5).stdout.strip() or "auto"
+        except (OSError, subprocess.SubprocessError):
+            want = "auto"
+    lc = want.lower().replace("_", "-")
+    return "en" if lc in ("", "auto", "en", "en-us") else lc
+
+
+def i18n_langs():
+    """Installed catalogs: {code: msgcount}."""
+    out = {}
+    try:
+        for f in sorted(os.listdir(I18N_DIR)):
+            if f.endswith(".json"):
+                out[f[:-5]] = 0
+    except OSError:
+        pass
+    return out
+
+
+def i18n_init(cfg):
+    lc = i18n_lang(cfg)
+    if lc == _I18N["lang"] and (_I18N["t"] or lc == "en"):
+        return
+    table = {}
+    for cand in (lc, lc.split("-")[0]):
+        try:
+            with open(os.path.join(I18N_DIR, cand + ".json"), encoding="utf-8") as f:
+                table = json.load(f)
+            break
+        except (OSError, ValueError):
+            continue
+    meta = table.pop("", {}) if table else {}
+    _I18N.update(lang=lc, t=table, rule=meta.get("plural", "(n != 1)"),
+                 plural=_plural_fn(meta.get("plural", "(n != 1)")))
+
+
+def fmt(s, *args):
+    """%s/%d placeholders in order, or %1$s style to reorder; %% for a literal %."""
+    it = iter(range(len(args)))
+
+    def sub(m):
+        if m.group(0) == "%%":
+            return "%"
+        i = int(m.group(1)) - 1 if m.group(1) else next(it, None)
+        return "" if i is None or i >= len(args) else str(args[i])
+
+    return re.sub(r"%(?:(\d+)\$)?[sdf%]", sub, s)
+
+
+def _t(s):
+    v = _I18N["t"].get(s)
+    return v if isinstance(v, str) and v else s
+
+
+def _nt(n, one, many):
+    v = _I18N["t"].get(one)
+    if isinstance(v, list) and v:
+        try:
+            i = int(_I18N["plural"](int(n)))
+        except Exception:
+            i = 0
+        return v[min(max(i, 0), len(v) - 1)]
+    return one if n == 1 else many
+
+
+def _f(s, *args):
+    return fmt(_t(s), *args)
+
+
+def i18n_page(html, msgids_from=None):
+    """Translates a generated page: {{text}} markers in its static HTML, the
+    <html lang>, and embeds the catalog entries its script uses (/*__I18N__*/)."""
+    tr = _I18N["t"]
+    page = re.sub(r"\{\{(.+?)\}\}", lambda m: _t(m.group(1)), html, flags=re.S)
+    if _I18N["lang"] != "en":
+        page = page.replace('<html lang="en">', '<html lang="%s">' % _I18N["lang"], 1)
+    src = msgids_from if msgids_from is not None else html
+    sub = {k: v for k, v in tr.items() if k and k in src}
+    blob = json.dumps({"t": sub, "plural": _I18N.get("rule", "(n != 1)")}, ensure_ascii=False,
+                      separators=(",", ":")).replace("</", "<\\/")
+    return page.replace("/*__I18N__*/null", blob)
+
+VERSION = "1.9.2"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -109,7 +272,8 @@ DEFAULTS = {
     "timeout": "15",
     "compress_old": "1",
     "nice": "10",               # CPU priority of the monitor (0 normal .. 19 lowest): routing comes first
-    "resource_profile": "auto",  # auto / full / lite: how much memory to trade for speed
+    "resource_profile": "auto",
+    "language": "auto",  # generated pages and alerts: auto (follow LuCI), en, or a language code  # auto / full / lite: how much memory to trade for speed
     "cpu_affinity": "",         # optional cores to run on, e.g. "2 3" to stay off the networking cores
     "hires_ping": "0",          # 1 ping per second for jitter / short dropouts
     "hires_target": "gateway",  # "gateway" (ISP first hop) or an address
@@ -199,6 +363,12 @@ def log(msg):
 # --------------------------------------------------------------------------
 
 def load_config():
+    cfg = _load_config()
+    i18n_init(cfg)
+    return cfg
+
+
+def _load_config():
     cfg = dict(DEFAULTS)
     alt = os.environ.get("MODEM_MONITOR_CONF")
     if alt:  # simple key=value file, used for testing off-router
@@ -2131,24 +2301,24 @@ def build_report(cfg):
         lk = [r for r in links if int(r["ts"]) >= lo]
         b = bucket
         series = {
-            "us_power": [{"name": "Ch %s" % ch, "pts": bucketize(
+            "us_power": [{"name": _f("Ch %s", ch), "pts": bucketize(
                 [(r[0], r[2]) for r in c if r[1] == ch], b, "max")} for ch in us_ids],
-            "ds_snr": [{"name": "Lowest channel", "pts": bucketize([(int(r["ts"]), fv(r, "ds_snr_min")) for r in s], b, "min")},
-                       {"name": "Average", "pts": bucketize([(int(r["ts"]), fv(r, "ds_snr_avg")) for r in s], b, "avg")}],
-            "ds_power": [{"name": "Highest channel", "pts": bucketize([(int(r["ts"]), fv(r, "ds_power_max")) for r in s], b, "max")},
-                         {"name": "Lowest channel", "pts": bucketize([(int(r["ts"]), fv(r, "ds_power_min")) for r in s], b, "min")}],
-            "uncorr": [{"name": "Uncorrectable codewords", "pts": bucketize([(int(r["ts"]), fv(r, "uncorr_delta")) for r in s], b, "sum")}],
-            "loss": [{"name": "Internet", "pts": bucketize([(int(r["ts"]), fv(r, "ping_loss")) for r in s], b, "max")},
-                     {"name": "ISP gateway (first hop)", "pts": bucketize([(int(r["ts"]), fv(r, "gw_loss")) for r in s], b, "max")}],
-            "latency": [{"name": "Internet", "pts": bucketize([(int(r["ts"]), fv(r, "ping_avg_ms")) for r in s], b, "avg")},
-                        {"name": "ISP gateway (first hop)", "pts": bucketize([(int(r["ts"]), fv(r, "gw_avg_ms")) for r in s], b, "avg")}],
-            "drops": [{"name": "Short dropouts", "pts": bucketize([(int(r["ts"]), fv(r, "hr_drops")) for r in s], b, "sum")}],
-            "jitter": [{"name": "Worst 5% latency (p95)", "pts": bucketize([(int(r["ts"]), fv(r, "hr_p95")) for r in s], b, "max")},
-                       {"name": "Jitter", "pts": bucketize([(int(r["ts"]), fv(r, "hr_jitter")) for r in s], b, "max")}],
-            "temp": [{"name": "Outdoor temperature", "step": max(b, 1800),
+            "ds_snr": [{"name": _t("Lowest channel"), "pts": bucketize([(int(r["ts"]), fv(r, "ds_snr_min")) for r in s], b, "min")},
+                       {"name": _t("Average"), "pts": bucketize([(int(r["ts"]), fv(r, "ds_snr_avg")) for r in s], b, "avg")}],
+            "ds_power": [{"name": _t("Highest channel"), "pts": bucketize([(int(r["ts"]), fv(r, "ds_power_max")) for r in s], b, "max")},
+                         {"name": _t("Lowest channel"), "pts": bucketize([(int(r["ts"]), fv(r, "ds_power_min")) for r in s], b, "min")}],
+            "uncorr": [{"name": _t("Uncorrectable codewords"), "pts": bucketize([(int(r["ts"]), fv(r, "uncorr_delta")) for r in s], b, "sum")}],
+            "loss": [{"name": _t("Internet"), "pts": bucketize([(int(r["ts"]), fv(r, "ping_loss")) for r in s], b, "max")},
+                     {"name": _t("ISP gateway (first hop)"), "pts": bucketize([(int(r["ts"]), fv(r, "gw_loss")) for r in s], b, "max")}],
+            "latency": [{"name": _t("Internet"), "pts": bucketize([(int(r["ts"]), fv(r, "ping_avg_ms")) for r in s], b, "avg")},
+                        {"name": _t("ISP gateway (first hop)"), "pts": bucketize([(int(r["ts"]), fv(r, "gw_avg_ms")) for r in s], b, "avg")}],
+            "drops": [{"name": _t("Short dropouts"), "pts": bucketize([(int(r["ts"]), fv(r, "hr_drops")) for r in s], b, "sum")}],
+            "jitter": [{"name": _t("Worst 5% latency (p95)"), "pts": bucketize([(int(r["ts"]), fv(r, "hr_p95")) for r in s], b, "max")},
+                       {"name": _t("Jitter"), "pts": bucketize([(int(r["ts"]), fv(r, "hr_jitter")) for r in s], b, "max")}],
+            "temp": [{"name": _t("Outdoor temperature"), "step": max(b, 1800),
                       "pts": bucketize([(int(r["ts"]), fv(r, "temp")) for r in s], max(b, 1800), "avg")}],
-            "link_err": [{"name": "Link errors", "pts": bucketize([(int(r["ts"]), r["_err"]) for r in lk], b, "sum")}],
-            "missed": [{"name": "Missed packets", "pts": bucketize([(int(r["ts"]), r["_missed"]) for r in lk], b, "sum")}],
+            "link_err": [{"name": _t("Link errors"), "pts": bucketize([(int(r["ts"]), r["_err"]) for r in lk], b, "sum")}],
+            "missed": [{"name": _t("Missed packets"), "pts": bucketize([(int(r["ts"]), r["_missed"]) for r in lk], b, "sum")}],
         }
         failed = [r for r in s if modem_down(r)]
         reboots = [r for r in s if r["_reb"]]
@@ -2267,42 +2437,44 @@ def build_report(cfg):
     for r in summ:
         if modem_down(r) and not is_outage(r) and "password" not in (r.get("error") or ""):
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "Modem status page didn't answer, but the internet was working (%s%% ping loss): not an outage"
-                                % (r.get("ping_loss") or 0)})
+                         "why": _f("Modem status page didn't answer, but the internet was working (%s%% ping loss): not an outage",
+                                   r.get("ping_loss") or 0)})
     for r in summ:
         if r["_reb"]:
-            outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0, "why": "Modem rebooted (uptime reset)"})
+            outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0, "why": _t("Modem rebooted (uptime reset)")})
         elif r["_rel"]:
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "Modem lost signal and re-registered (no reboot; uptime kept counting)"})
+                         "why": _t("Modem lost signal and re-registered (no reboot; uptime kept counting)")})
     for r in summ:
         if fv(r, "ds_base") is not None and r.get("ok") == "1":
             dl, db = int(fv(r, "ds_locked") or 0), int(fv(r, "ds_base"))
             ul, ub = int(fv(r, "us_locked") or 0), int(fv(r, "us_base") or 0)
             if dl < db or ul < ub:
                 outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                             "why": "Channels missing: %d of %d downstream, %d of %d upstream locked" % (dl, db, ul, ub)})
+                             "why": _f("Channels missing: %d of %d downstream, %d of %d upstream locked", dl, db, ul, ub)})
         if (fv(r, "hr_drops") or 0) > 0:
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "%d short dropout%s (longest %d s) in 1-second pings" % (
-                             int(fv(r, "hr_drops")), "" if int(fv(r, "hr_drops")) == 1 else "s", int(fv(r, "hr_longest") or 0))})
+                         "why": fmt(_nt(int(fv(r, "hr_drops")), "%d short dropout (longest %d s) in 1-second pings",
+                                         "%d short dropouts (longest %d s) in 1-second pings"),
+                                     int(fv(r, "hr_drops")), int(fv(r, "hr_longest") or 0))})
     for r in links:
         n = int(fv(r, "link_drops") or 0)
         if n:
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "Router-to-modem Ethernet link (%s) went down %d time%s"
-                                % (r["dev"], n, "" if n == 1 else "s")})
+                         "why": fmt(_nt(n, "Router-to-modem Ethernet link (%s) went down %d time",
+                                         "Router-to-modem Ethernet link (%s) went down %d times"), r["dev"], n)})
         if r.get("speed_changed") == "1":
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "Link speed on %s changed to %s Mb/s" % (r["dev"], r.get("speed") or "?")})
+                         "why": _f("Link speed on %s changed to %s Mb/s", r["dev"], r.get("speed") or "?")})
         e = r["_err"]
         if e:
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "%d Ethernet error%s on %s (CRC/alignment/collisions)" % (e, "" if e == 1 else "s", r["dev"])})
+                         "why": fmt(_nt(e, "%d Ethernet error on %s (CRC/alignment/collisions)",
+                                         "%d Ethernet errors on %s (CRC/alignment/collisions)"), e, r["dev"])})
         if r["_missed"] > 100:
             outs.append({"start": int(r["ts"]), "end": int(r["ts"]), "polls": 0,
-                         "why": "%d packets missed by %s (NIC receive overrun: router CPU/buffer, not the cable)"
-                                % (r["_missed"], r["dev"])})
+                         "why": _f("%d packets missed by %s (NIC receive overrun: router CPU/buffer, not the cable)",
+                                   r["_missed"], r["dev"])})
     outs.sort(key=lambda o: o["start"], reverse=True)
     data["incidents"] = [{"ts": o["start"], "start": time.strftime("%Y-%m-%d %H:%M", time.localtime(o["start"])),
                           "end": time.strftime("%Y-%m-%d %H:%M", time.localtime(o["end"])),
@@ -2382,7 +2554,7 @@ def build_report(cfg):
         files.append({"name": n, "kb": round(os.path.getsize(p) / 1024)})
     data["files"] = files
 
-    page = HTML.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+    page = i18n_page(HTML).replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     tmp = os.path.join(web, "index.html.tmp")
     with open(tmp, "w") as f:
         f.write(page)
@@ -2394,7 +2566,7 @@ def build_report(cfg):
 HTML = r"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cable modem signal report</title>
+<title>{{Cable modem signal report}}</title>
 <style>
 .viz-root{color-scheme:light;--surface-0:#f4f4f2;--surface-1:#fcfcfb;--border:#e3e2de;--grid:#ecebe7;
 --text-primary:#0b0b0b;--text-secondary:#52514e;--text-muted:#77766f;--band:rgba(12,163,12,.08);--band-line:rgba(12,163,12,.45);
@@ -2447,24 +2619,29 @@ a{color:var(--s1)}
 details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin:4px 0}
 </style></head>
 <body><div class="viz-root">
-<h1 id="h1">Cable modem signal report</h1>
+<h1 id="h1">{{Cable modem signal report}}</h1>
 <div class="sub" id="gen"></div>
-<div class="bar"><span class="sub">Time range</span><div class="seg" id="rng"></div><span class="sub" style="margin-left:12px">Show data since</span><select id="since"></select></div>
+<div class="bar"><span class="sub">{{Time range}}</span><div class="seg" id="rng"></div><span class="sub" style="margin-left:12px">{{Show data since}}</span><select id="since"></select></div>
 <div class="since" id="sinceBanner"></div>
 <div class="tiles" id="tiles"></div>
 <div class="mk" id="mk"></div>
 <div class="grid" id="charts"></div>
-<div class="card section" id="heatCard"><h2>Downstream errors by channel</h2><div class="sub">Uncorrectable codewords per downstream channel (rows, by frequency) over time (columns). Darker = more errors. Errors confined to a few adjacent rows usually mean <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or bad tap. Errors across every row point to wideband noise or weak signal.</div><div id="ingress"></div><div id="heat"></div></div>
-<div class="card section"><h2>Maintenance log</h2><div class="sub">Repairs, calls, reboots and router changes, numbered to match the dashed markers on the charts. "Before" and "after" are the 24 hours on each side (median power range, uncorrectables per day, T3/T4 timeouts, upstream power warnings). Add or edit entries on the router's <b>Maintenance Log</b> tab or with <code>modem-monitor mark</code>.</div><div class="scroll"><table id="maint"></table></div></div>
-<div class="card section"><h2 id="daysTitle">Daily summary (last 30 days)</h2><div class="sub">Counts from the modem event log and from this router's polls. Rows with trouble are marked.</div><div class="scroll"><table id="days"></table></div></div>
-<div class="card section"><h2>Incidents</h2><div class="sub">Times the modem couldn't be reached, pings failed completely, or the modem rebooted.</div><div class="scroll"><table id="inc"></table></div></div>
-<div class="card section" id="speedCard" style="display:none"><h2>Speed tests</h2><div class="sub" id="speedNote"></div><div id="speed"></div></div>
-<div class="card section" id="creditCard" style="display:none"><h2>Outages by month</h2><div class="sub">Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter.</div><div class="scroll"><table id="credit"></table></div><div class="sub" id="backupNote" style="margin-top:6px"></div></div>
-<div class="card section" id="traceCard" style="display:none"><h2>Path traces during packet loss</h2><div class="sub">Saved automatically when pings lose packets (at most every 15 minutes), with MTR when the <code>mtr</code> package is installed (loss and latency per hop over several rounds), otherwise traceroute. The first hops after this router belong to the ISP. Loss that starts at one hop and carries through to the destination is real; loss at a single middle hop with clean hops after it is usually that router deprioritizing pings to itself.</div><div id="traces"></div></div>
-<div class="card section"><h2>Modem event log</h2><div class="sub">New log entries collected since monitoring began. Login entries from this monitor are hidden.</div><div class="scroll"><table id="ev"></table></div></div>
-<div class="card section"><h2>Raw data (CSV)</h2><div class="sub">Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>.</div><div id="files"></div></div>
+<div class="card section" id="heatCard"><h2>{{Downstream errors by channel}}</h2><div class="sub">{{Uncorrectable codewords per downstream channel (rows, by frequency) over time (columns). Darker = more errors. Errors confined to a few adjacent rows usually mean <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or bad tap. Errors across every row point to wideband noise or weak signal.}}</div><div id="ingress"></div><div id="heat"></div></div>
+<div class="card section"><h2>{{Maintenance log}}</h2><div class="sub">{{Repairs, calls, reboots and router changes, numbered to match the dashed markers on the charts. "Before" and "after" are the 24 hours on each side (median power range, uncorrectables per day, T3/T4 timeouts, upstream power warnings). Add or edit entries on the router's <b>Maintenance Log</b> tab or with <code>modem-monitor mark</code>.}}</div><div class="scroll"><table id="maint"></table></div></div>
+<div class="card section"><h2 id="daysTitle">{{Daily summary (last 30 days)}}</h2><div class="sub">{{Counts from the modem event log and from this router's polls. Rows with trouble are marked.}}</div><div class="scroll"><table id="days"></table></div></div>
+<div class="card section"><h2>{{Incidents}}</h2><div class="sub">{{Times the modem couldn't be reached, pings failed completely, or the modem rebooted.}}</div><div class="scroll"><table id="inc"></table></div></div>
+<div class="card section" id="speedCard" style="display:none"><h2>{{Speed tests}}</h2><div class="sub" id="speedNote"></div><div id="speed"></div></div>
+<div class="card section" id="creditCard" style="display:none"><h2>{{Outages by month}}</h2><div class="sub">{{Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter.}}</div><div class="scroll"><table id="credit"></table></div><div class="sub" id="backupNote" style="margin-top:6px"></div></div>
+<div class="card section" id="traceCard" style="display:none"><h2>{{Path traces during packet loss}}</h2><div class="sub">{{Saved automatically when pings lose packets (at most every 15 minutes), with MTR when the <code>mtr</code> package is installed (loss and latency per hop over several rounds), otherwise traceroute. The first hops after this router belong to the ISP. Loss that starts at one hop and carries through to the destination is real; loss at a single middle hop with clean hops after it is usually that router deprioritizing pings to itself.}}</div><div id="traces"></div></div>
+<div class="card section"><h2>{{Modem event log}}</h2><div class="sub">{{New log entries collected since monitoring began. Login entries from this monitor are hidden.}}</div><div class="scroll"><table id="ev"></table></div></div>
+<div class="card section"><h2>{{Raw data (CSV)}}</h2><div class="sub">{{Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>.}}</div><div id="files"></div></div>
 </div>
 <script>
+const I18=/*__I18N__*/null||{t:{}};const _=s=>{const v=I18.t[s];return typeof v==="string"&&v?v:s};
+const PLU=(()=>{try{return new Function("n","return +("+(I18.plural||"(n != 1)")+")")}catch(e){return n=>+(n!=1)}})();
+const N_=(n,a,b)=>{const v=I18.t[a];return Array.isArray(v)&&v.length?v[Math.min(Math.max(PLU(n)|0,0),v.length-1)]:(n==1?a:b)};
+const F_=(s,...a)=>{let i=0;return s.replace(/%(?:(\d+)\$)?[sdf%]/g,(m,p)=>m==="%%"?"%":String((p?a[p-1]:a[i++])??""))};
+
 const D=/*__DATA__*/null;
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const T=D.thresholds;let R=localStorage&&(()=>{try{return localStorage.getItem("mm-range")}catch(e){return null}})()||"7d";
@@ -2474,27 +2651,27 @@ const startOfEntry=m=>m.since||m.end||m.ts;
 const hm=t=>new Date(t*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 let SID=ls("mm-since-id")||"";const ENT=()=>(D.maint||[]).find(m=>String(m.id)===SID);if(!ENT())SID="";
 let SINCE=ENT()?startOfEntry(ENT()):0;
-{const t=D.title||("Cable modem signal report"+(D.isp?" \u2013 "+D.isp:""));document.title=t;$("#h1").textContent=t;
+{const t=D.title||(D.isp?F_(_("Cable modem signal report \u2013 %s"),D.isp):_("Cable modem signal report"));document.title=t;$("#h1").textContent=t;
  if(D.note){const n=document.createElement("div");n.className="sub";n.style.marginBottom="2px";n.textContent=D.note;$("#h1").after(n)}}
 (()=>{const L=D.latest||{},mins=v=>Math.round(v/60),fmt=t=>new Date(t*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
- const parts=[];if(L.ts){parts.push("Newest sample "+fmt(+L.ts)+(L.ok==="1"?"":" (modem unreachable: "+(L.error||"?")+")"))}else{parts.push("No samples yet")}
- parts.push("report built "+fmt(D.now));
- const MI=D.modem_info||{};if(MI.model)parts.push(MI.model+" firmware "+(MI.firmware||"?"));
- parts.push(D.report_interval>D.interval?"a sample every "+mins(D.interval)+" min, report rebuilt every "+mins(D.report_interval)+" min":"a sample every "+mins(D.interval)+" min");
+ const parts=[];if(L.ts){parts.push(L.ok==="1"?F_(_("Newest sample %s"),fmt(+L.ts)):F_(_("Newest sample %s (modem unreachable: %s)"),fmt(+L.ts),L.error||"?"))}else{parts.push(_("No samples yet"))}
+ parts.push(F_(_("report built %s"),fmt(D.now)));
+ const MI=D.modem_info||{};if(MI.model)parts.push(F_(_("%s firmware %s"),MI.model,MI.firmware||"?"));
+ parts.push(D.report_interval>D.interval?F_(_("a sample every %d min, report rebuilt every %d min"),mins(D.interval),mins(D.report_interval)):F_(_("a sample every %d min"),mins(D.interval)));
  $("#gen").textContent=parts.join(" \u00b7 ");
- if(L.ts){const age=Date.now()/1000-(+L.ts),lim=Math.max(D.interval,D.report_interval)*2+120;if(age>lim){const w=document.createElement("div");w.className="stale";const ago=age<5400?mins(age)+" minutes":age<172800?Math.round(age/3600)+" hours":Math.round(age/86400)+" days";w.textContent="\u25B2 No new samples for "+ago+". Check that the modem-monitor service is running.";$("#gen").after(w)}}})();
+ if(L.ts){const age=Date.now()/1000-(+L.ts),lim=Math.max(D.interval,D.report_interval)*2+120;if(age>lim){const w=document.createElement("div");w.className="stale";const ago=age<5400?F_(N_(mins(age),"%d minute","%d minutes"),mins(age)):age<172800?F_(N_(Math.round(age/3600),"%d hour","%d hours"),Math.round(age/3600)):F_(N_(Math.round(age/86400),"%d day","%d days"),Math.round(age/86400));w.textContent="\u25B2 "+F_(_("No new samples for %s. Check that the modem-monitor service is running."),ago);$("#gen").after(w)}}})();
 const CH=[
- {id:"us_power",title:"Upstream transmit power",unit:"dBmV",band:[T.us_power_min,T.us_power_max],note:"Per channel. Power climbing toward the top of the range usually means signal loss in the line or tap. Above the range means the modem is shouting to be heard.",how:"max"},
- {id:"ds_snr",title:"Downstream SNR",unit:"dB",band:[T.ds_snr_min,null],note:"SC-QAM channels. Dips below the line indicate noise on the line.",how:"min"},
+ {id:"us_power",title:_("Upstream transmit power"),unit:"dBmV",band:[T.us_power_min,T.us_power_max],note:_("Per channel. Power climbing toward the top of the range usually means signal loss in the line or tap. Above the range means the modem is shouting to be heard."),how:"max"},
+ {id:"ds_snr",title:_("Downstream SNR"),unit:"dB",band:[T.ds_snr_min,null],note:_("SC-QAM channels. Dips below the line indicate noise on the line."),how:"min"},
  {id:"ds_power",title:"Downstream receive power",unit:"dBmV",band:[T.ds_power_min,T.ds_power_max],note:"Highest and lowest channel.",how:""},
- {id:"uncorr",title:"Uncorrectable codewords",unit:"per interval",bars:true,note:"Data the modem received too damaged to repair. Spikes line up with noise or ingress."},
- {id:"loss",title:"Packet loss",unit:"%",bars:true,note:"Pings from this router to the internet and to "+(D.isp||"the ISP")+"\u2019s gateway (the first hop past the modem). Loss to the gateway too means the problem is on the local cable segment; loss only further out is beyond it."},
- {id:"latency",title:"Ping latency",unit:"ms",note:"Average round-trip time to the internet and to the ISP gateway."},
- {id:"link_err",title:"Router\u2013modem Ethernet errors",unit:"per interval",bars:true,note:"CRC, alignment and collision counters on the router's WAN port. Should stay at zero; errors here point to the router\u2013modem cable or ports, not "+(D.isp||"your ISP")+"."},
- {id:"missed",title:"Router NIC missed packets",unit:"per interval",bars:true,note:"Packets the router's WAN port dropped because its receive buffer filled (router CPU/IRQ load). A router tuning issue, not a line or cable fault."}];
-if(D.hires_on){CH.push({id:"drops",title:"Short dropouts",unit:"count",bars:true,note:"From one ping per second to "+(D.probe?D.probe.target+" ("+D.probe.why+")":(D.isp||"the ISP")+"\u2019s gateway")+": runs of lost pings too short for the regular samples to catch (they show up in games and calls as freezes)."});
- CH.push({id:"jitter",title:"Jitter and worst latency",unit:"ms",note:"From the 1-second pings: p95 is the latency the slowest 5% of pings exceeded; jitter is the average change between consecutive pings."})}
-if(D.weather_on)CH.push({id:"temp",title:"Outdoor temperature",unit:D.temp_unit,note:(D.weather_notes&&D.weather_notes.length?D.weather_notes.join(" "):"From Open-Meteo for the configured location. Compare with upstream power and errors: faults in outdoor cabling often change with temperature or rain.")});
+ {id:"uncorr",title:_("Uncorrectable codewords"),unit:_("per interval"),bars:true,note:_("Data the modem received too damaged to repair. Spikes line up with noise or ingress.")},
+ {id:"loss",title:_("Packet loss"),unit:"%",bars:true,note:F_(_("Pings from this router to the internet and to %s\u2019s gateway (the first hop past the modem). Loss to the gateway too means the problem is on the local cable segment; loss only further out is beyond it."),D.isp||_("the ISP"))},
+ {id:"latency",title:_("Ping latency"),unit:"ms",note:_("Average round-trip time to the internet and to the ISP gateway.")},
+ {id:"link_err",title:_("Router\u2013modem Ethernet errors"),unit:_("per interval"),bars:true,note:F_(_("CRC, alignment and collision counters on the router's WAN port. Should stay at zero; errors here point to the router\u2013modem cable or ports, not %s."),D.isp||_("your ISP"))},
+ {id:"missed",title:_("Router NIC missed packets"),unit:_("per interval"),bars:true,note:_("Packets the router's WAN port dropped because its receive buffer filled (router CPU/IRQ load). A router tuning issue, not a line or cable fault.")}];
+if(D.hires_on){CH.push({id:"drops",title:_("Short dropouts"),unit:_("count"),bars:true,note:F_(_("From one ping per second to %s: runs of lost pings too short for the regular samples to catch (they show up in games and calls as freezes)."),D.probe?D.probe.target+" ("+D.probe.why+")":F_(_("%s\u2019s gateway"),D.isp||_("the ISP")))});
+ CH.push({id:"jitter",title:_("Jitter and worst latency"),unit:"ms",note:_("From the 1-second pings: p95 is the latency the slowest 5% of pings exceeded; jitter is the average change between consecutive pings.")})}
+if(D.weather_on)CH.push({id:"temp",title:_("Outdoor temperature"),unit:D.temp_unit,note:(D.weather_notes&&D.weather_notes.length?D.weather_notes.join(" "):_("From Open-Meteo for the configured location. Compare with upstream power and errors: faults in outdoor cabling often change with temperature or rain."))});
 const fmtT=(t,span)=>{const d=new Date(t*1000);return span<=86400*1.2?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):span<=86400*4?d.toLocaleDateString([], {month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric"}):d.toLocaleDateString([], {month:"short",day:"numeric"})};
 const fmtFull=t=>new Date(t*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 function nice(lo,hi,n){if(lo===hi){lo-=1;hi+=1}const s=Math.pow(10,Math.floor(Math.log10((hi-lo)/n)));const st=[1,2,2.5,5,10].map(m=>m*s).find(x=>(hi-lo)/x<=n)||s*10;const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(6));return t}
@@ -2503,7 +2680,7 @@ function chart(c,rg){
  const X0=Math.max(D.now-rg.span,SINCE||0);
  const ser=rg.series[c.id].map((s,i)=>({name:s.name,ci:i+1,step:s.step||0,pts:s.pts.filter(p=>p[0]>=X0)})).filter(s=>s.pts.length);
  card.innerHTML="<h2>"+esc(c.title)+" <span class=sub>("+esc(c.unit)+")</span></h2><div class=sub>"+esc(c.note)+"</div>";
- if(!ser.length){card.innerHTML+="<div class=empty>No data yet.</div>";return card}
+ if(!ser.length){card.innerHTML+="<div class=empty>"+_("No data yet.")+"</div>";return card}
  if(ser.length>1)card.innerHTML+="<div class=legend>"+ser.map(s=>"<span><i style='background:var(--s"+s.ci+")'></i>"+esc(s.name)+"</span>").join("")+"</div>";
  const W=520,H=200,L=40,Rr=10,Tp=8,B=22,x0=X0,x1=D.now,span=x1-x0;
  let vals=ser.flatMap(s=>s.pts.map(p=>p[1]));if(c.band){c.band.forEach(v=>{if(v!=null)vals.push(v)})}
@@ -2534,10 +2711,10 @@ function chart(c,rg){
  const svg=card.querySelector("svg"),tip=card.querySelector(".tip"),xh=card.querySelector(".xh");
  svg.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)*W/r.width;const t=x0+(sx-L)/(W-L-Rr)*(x1-x0);
   let best=null;ser.forEach(s=>s.pts.forEach(p=>{const d=Math.abs(p[0]-t);if(!best||d<best)best=d}));if(best===null||best>step*2){tip.style.display="none";xh.style.display="none";return}
-  let rows=[],tt=null;ser.forEach(s=>{let q=null;s.pts.forEach(p=>{if(!q||Math.abs(p[0]-t)<Math.abs(q[0]-t))q=p});if(q&&Math.abs(q[0]-t)<=step*2){tt=tt??q[0];rows.push("<div><i style='background:var(--s"+s.ci+")'></i>"+esc(s.name)+": <b>"+q[1]+"</b> "+esc(c.unit==="per interval"?"":c.unit)+"</div>")}});
+  let rows=[],tt=null;ser.forEach(s=>{let q=null;s.pts.forEach(p=>{if(!q||Math.abs(p[0]-t)<Math.abs(q[0]-t))q=p});if(q&&Math.abs(q[0]-t)<=step*2){tt=tt??q[0];rows.push("<div><i style='background:var(--s"+s.ci+")'></i>"+esc(s.name)+": <b>"+q[1]+"</b> "+esc(c.unit===_("per interval")?"":c.unit)+"</div>")}});
   MK.filter(m=>Math.abs(m.ts-t)<=(x1-x0)/60||(m.end&&t>=m.ts&&t<=m.end)).forEach(m=>rows.push("<div class=sub>#"+m.n+" "+esc(m.type)+": "+esc(m.note.length>70?m.note.slice(0,70)+"\u2026":m.note)+"</div>"));
   xh.setAttribute("x1",X(tt));xh.setAttribute("x2",X(tt));xh.style.display="";
-  tip.innerHTML="<div class=sub>"+fmtFull(tt)+(rg.bucket?" (+"+Math.round(rg.bucket/60)+" min)":"")+"</div>"+rows.join("");tip.style.display="block";
+  tip.innerHTML="<div class=sub>"+fmtFull(tt)+(rg.bucket?" "+F_(_("(+%d min)"),Math.round(rg.bucket/60)):"")+"</div>"+rows.join("");tip.style.display="block";
   const cr=card.getBoundingClientRect();let lx=e.clientX-cr.left+12;if(lx+tip.offsetWidth>cr.width)lx=e.clientX-cr.left-tip.offsetWidth-12;tip.style.left=lx+"px";tip.style.top=(e.clientY-cr.top+12)+"px"});
  svg.addEventListener("mouseleave",()=>{tip.style.display="none";xh.style.display="none"});
  return card}
@@ -2548,23 +2725,24 @@ function count(lo){
  (D.lk||[]).forEach(r=>{if(r[0]<lo)return;t.link_err+=r[1];t.missed+=r[2];t.link_drops+=r[3];if(r[2]>100)t.missed_flag=true});
  return t}
 function tiles(rg){const t=count(Math.max(D.now-rg.span,SINCE||0)),u=T.us_power_max,li=D.link_info||{};
- const items=[["T3 timeouts",t.T3,"upstream ranging failures",t.T3>0],["T4 timeouts",t.T4,"modem lost contact, reset",t.T4>0],["Upstream power warnings",t.DRW,"dynamic range window violations",t.DRW>0],["Uncorrectable codewords",t.uncorr.toLocaleString(),"damaged downstream data",t.uncorr>0],
-  ["Peak upstream power",t.us_max==null?"\u2013":t.us_max+" dBmV","guideline max "+u,t.us_max!=null&&t.us_max>u],["Modem reboots",t.reboots,"uptime reset",t.reboots>0],["Re-registrations",t.relocks,"lost signal, no reboot",t.relocks>0],
-  ["Modem unreachable",t.failed,"of "+t.polls+" samples",t.failed>0],["Samples with packet loss",t.loss_polls,"of "+t.polls+" samples",t.loss_polls>0]];
- if(D.hires_on)items.push(["Short dropouts",t.drops,"from 1-second pings",t.drops>0]);
- items.push(["Samples with missing channels",t.lostch,"partial service",t.lostch>0]);
- if((D.lk||[]).length)items.push(["Router\u2013modem Ethernet errors",t.link_err,t.link_drops+" link drop"+(t.link_drops===1?"":"s")+" \u00b7 "+(li.dev||"WAN")+(li.speed?" "+li.speed+" Mb/s":""),t.link_err>0||t.link_drops>0]);
- if((D.lk||[]).length&&t.missed)items.push(["Router NIC missed packets",t.missed.toLocaleString(),t.missed_flag?"over 100 in one sample: router tuning":"receive-buffer overruns",t.missed_flag]);
+ const ofS=F_(N_(t.polls,"of %d sample","of %d samples"),t.polls);
+ const items=[[_("T3 timeouts"),t.T3,_("upstream ranging failures"),t.T3>0],[_("T4 timeouts"),t.T4,_("modem lost contact, reset"),t.T4>0],[_("Upstream power warnings"),t.DRW,_("dynamic range window violations"),t.DRW>0],[_("Uncorrectable codewords"),t.uncorr.toLocaleString(),_("damaged downstream data"),t.uncorr>0],
+  [_("Peak upstream power"),t.us_max==null?"\u2013":t.us_max+" dBmV",F_(_("guideline max %s"),u),t.us_max!=null&&t.us_max>u],[_("Modem reboots"),t.reboots,_("uptime reset"),t.reboots>0],[_("Re-registrations"),t.relocks,_("lost signal, no reboot"),t.relocks>0],
+  [_("Modem unreachable"),t.failed,ofS,t.failed>0],[_("Samples with packet loss"),t.loss_polls,ofS,t.loss_polls>0]];
+ if(D.hires_on)items.push([_("Short dropouts"),t.drops,_("from 1-second pings"),t.drops>0]);
+ items.push([_("Samples with missing channels"),t.lostch,_("partial service"),t.lostch>0]);
+ if((D.lk||[]).length)items.push([_("Router\u2013modem Ethernet errors"),t.link_err,F_(N_(t.link_drops,"%d link drop","%d link drops"),t.link_drops)+" \u00b7 "+(li.dev||"WAN")+(li.speed?" "+li.speed+" Mb/s":""),t.link_err>0||t.link_drops>0]);
+ if((D.lk||[]).length&&t.missed)items.push([_("Router NIC missed packets"),t.missed.toLocaleString(),t.missed_flag?_("over 100 in one sample: router tuning"):_("receive-buffer overruns"),t.missed_flag]);
  $("#tiles").innerHTML=items.map(i=>"<div class='tile"+(i[3]?" bad":"")+"'><div class=k>"+esc(i[0])+"</div><div class=v>"+esc(i[1])+"</div><div class=n>"+esc(i[2])+"</div></div>").join("")}
 function sinceUI(){const M=(D.maint||[]).slice().reverse();
- $("#since").innerHTML="<option value=''>All data</option>"+M.map(m=>"<option value='"+esc(m.id)+"'"+(String(m.id)===SID?" selected":"")+">after #"+m.n+" "+esc(m.type)+" \u2013 "+esc(m.note.length>48?m.note.slice(0,48)+"\u2026":m.note)+" ("+esc((m.end_time||m.time).slice(5,16))+")</option>").join("");
+ $("#since").innerHTML="<option value=''>"+esc(_("All data"))+"</option>"+M.map(m=>"<option value='"+esc(m.id)+"'"+(String(m.id)===SID?" selected":"")+">"+esc(F_(_("after #%d %s \u2013 %s (%s)"),m.n,m.type,m.note.length>48?m.note.slice(0,48)+"\u2026":m.note,(m.end_time||m.time).slice(5,16)))+"</option>").join("");
  const b=$("#sinceBanner"),m=ENT();
- if(m){b.style.display="block";b.innerHTML="Showing only data after <b>#"+m.n+" "+esc(m.type)+"</b> ("+esc(m.end_time||m.time)+"): "+esc(m.note)+". Counts, charts and tables start at <b>"+hm(SINCE)+"</b>"+(m.end?" (when it ended)":(SINCE>m.ts?" (the first clean samples after it, so the "+(m.type==="modem-reboot"?"reboot":"work")+" itself isn\u2019t counted)":""))+". <a id=sinceClear>Show all data</a>";$("#sinceClear").onclick=()=>setSince(0)}
+ if(m){b.style.display="block";b.innerHTML=F_(_("Showing only data after <b>#%d %s</b> (%s): %s."),m.n,esc(m.type),esc(m.end_time||m.time),esc(m.note))+" "+F_(m.end?_("Counts, charts and tables start at <b>%s</b> (when it ended)."):SINCE>m.ts?(m.type==="modem-reboot"?_("Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the reboot itself isn\u2019t counted)."):_("Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the work itself isn\u2019t counted).")):_("Counts, charts and tables start at <b>%s</b>."),hm(SINCE))+" <a id=sinceClear>"+_("Show all data")+"</a>";$("#sinceClear").onclick=()=>setSince(0)}
  else{b.style.display="none";b.innerHTML=""}}
 function setSince(id){SID=String(id||"");ls("mm-since-id",SID);SINCE=ENT()?startOfEntry(ENT()):0;sinceUI();render();tables()}
 function render(){const rg=D.ranges[R];$("#rng").innerHTML=Object.keys(D.ranges).map(k=>"<button aria-pressed="+(k===R)+" data-r="+k+">"+k+"</button>").join("");
  tiles(rg);const g=$("#charts");g.innerHTML="";
- const mk=(D.maint||[]).filter(m=>(m.end||m.ts)>=Math.max(D.now-rg.span,SINCE||0)).length;$("#mk").textContent=mk?"Dashed lines on the charts mark "+mk+" maintenance log entr"+(mk===1?"y":"ies")+" (numbers match the Maintenance log below). Hover a chart for details.":"";
+ const mk=(D.maint||[]).filter(m=>(m.end||m.ts)>=Math.max(D.now-rg.span,SINCE||0)).length;$("#mk").textContent=mk?F_(N_(mk,"Dashed lines on the charts mark %d maintenance log entry (numbers match the Maintenance log below). Hover a chart for details.","Dashed lines on the charts mark %d maintenance log entries (numbers match the Maintenance log below). Hover a chart for details."),mk):"";
  CH.forEach(c=>g.appendChild(chart(c,rg)));heat(rg);speed(rg);credit()}
 function speed(rg){const S=(D.speed||[]),card=$("#speedCard");if(!S.length){card.style.display="none";return}card.style.display="";
  /* one bar pair per test (daily tests are far apart on a time axis); at least the last 14 tests */
@@ -2575,19 +2753,19 @@ function speed(rg){const S=(D.speed||[]),card=$("#speedCard");if(!S.length){card
  const md=med(ok.map(r=>r[1])),mu=med(ok.map(r=>r[2])),li=med(ok.map(r=>r[3])),ll=med(ok.map(r=>r[4]));
  const sq=D.sqm||[],ed=pd&&sq[0]?Math.min(pd,sq[0]):pd,eu=pu&&sq[1]?Math.min(pu,sq[1]):pu;  /* the router's own shaper caps the tests */
  const low=pct?ok.filter(r=>(r[1]!=null&&r[1]<0.8*ed)||(r[2]!=null&&r[2]<0.8*eu)).length:0,fail=P.filter(r=>r[5]).length;
- const T=[["Latest",f1(last[1])+" / "+f1(last[2]),"Mb/s down / up · "+fmtFull(last[0]),!!last[5]],
-  ["Median ("+P.length+" tests)",f1(md)+" / "+f1(mu),"Mb/s"+(pct?" · "+Math.round(md/pd*100)+"% / "+Math.round(mu/pu*100)+"% of plan":""),false],
-  ["Latency idle → load",f1(li)+" → "+f1(ll),"ms (median) · "+(li!=null&&ll!=null?(ll-li>30?"bufferbloat":"no bufferbloat"):""),li!=null&&ll!=null&&ll-li>30],
-  [pct?"Below 80% of plan":"Failed tests",pct?low+" of "+ok.length:String(fail),pct?((ed<pd||eu<pu)?"of SQM cap where lower":"tests")+(fail?" \u00b7 "+fail+" failed":""):"of "+P.length,pct?low>0:fail>0]];
+ const T=[[_("Latest"),f1(last[1])+" / "+f1(last[2]),F_(_("Mb/s down / up · %s"),fmtFull(last[0])),!!last[5]],
+  [F_(N_(P.length,"Median (%d test)","Median (%d tests)"),P.length),f1(md)+" / "+f1(mu),"Mb/s"+(pct?" · "+F_(_("%d%% / %d%% of plan"),Math.round(md/pd*100),Math.round(mu/pu*100)):""),false],
+  [_("Latency idle → load"),f1(li)+" → "+f1(ll),_("ms (median)")+(li!=null&&ll!=null?" · "+(ll-li>30?_("bufferbloat"):_("no bufferbloat")):""),li!=null&&ll!=null&&ll-li>30],
+  [pct?_("Below 80% of plan"):_("Failed tests"),pct?F_(_("%d of %d"),low,ok.length):String(fail),pct?((ed<pd||eu<pu)?_("of SQM cap where lower"):_("tests"))+(fail?" \u00b7 "+F_(_("%d failed"),fail):""):F_(_("of %d"),P.length),pct?low>0:fail>0]];
  $("#speedNote").innerHTML="<div class=tiles style='margin:8px 0 6px'>"+T.map(i=>"<div class='tile"+(i[3]?" bad":"")+"'><div class=k>"+esc(i[0])+"</div><div class=v>"+esc(i[1])+"</div><div class=n>"+esc(i[2])+"</div></div>").join("")+"</div>"+
-  "Measured from this router"+(sq[0]||sq[1]?"; the router\u2019s traffic shaping (SQM "+(sq[0]?Math.round(sq[0])+" down":"")+(sq[0]&&sq[1]?" / ":"")+(sq[1]?Math.round(sq[1])+" up":"")+" Mb/s) caps these results, so tests are judged against whichever is lower, the plan or the SQM limit.":"; traffic shaping on the router (SQM) caps these results.")+(pct?" Bars show each test as a percentage of your plan ("+pd+" down / "+pu+" up Mb/s), so download and upload share one scale.":(pd||pu?"":" Set your plan speeds under Settings → Speed tests to compare each test with what you pay for."))+(last[5]?" Latest error: "+esc(last[5]):"");
- if(!P.length){$("#speed").innerHTML="<div class=empty>No tests yet.</div>";return}
+  (sq[0]||sq[1]?F_(_("Measured from this router; the router\u2019s traffic shaping (SQM %s Mb/s) caps these results, so tests are judged against whichever is lower, the plan or the SQM limit."),(sq[0]?F_(_("%d down"),Math.round(sq[0])):"")+(sq[0]&&sq[1]?" / ":"")+(sq[1]?F_(_("%d up"),Math.round(sq[1])):"")):_("Measured from this router; traffic shaping on the router (SQM) caps these results."))+(pct?" "+F_(_("Bars show each test as a percentage of your plan (%s down / %s up Mb/s), so download and upload share one scale."),pd,pu):(pd||pu?"":" "+_("Set your plan speeds under Settings → Speed tests to compare each test with what you pay for.")))+(last[5]?" "+F_(_("Latest error: %s"),esc(last[5])):"");
+ if(!P.length){$("#speed").innerHTML="<div class=empty>"+_("No tests yet.")+"</div>";return}
  const lab=r=>{const d=new Date(r[0]*1000);return (d.getMonth()+1)+"/"+d.getDate()};
- const tip=r=>esc(fmtFull(r[0]))+": "+(r[1]??"–")+" down"+pp(r[1],pd)+" / "+(r[2]??"–")+" up"+pp(r[2],pu)+" Mb/s; latency "+(r[3]??"–")+" ms idle, "+(r[4]??"–")+" ms loaded"+(r[5]?"; "+esc(r[5]):"");
+ const tip=r=>esc(F_(_("%s: %s down%s / %s up%s Mb/s; latency %s ms idle, %s ms loaded"),fmtFull(r[0]),r[1]??"–",pp(r[1],pd),r[2]??"–",pp(r[2],pu),r[3]??"–",r[4]??"–"))+(r[5]?"; "+esc(r[5]):"");
  function bars(series,unit,refs,H){/* series: [[name,color,valueFn]] */
   const W=1000,L=50,Rr=56,Tp=8,B=22,n=P.length,vals=P.flatMap(r=>series.map(x=>x[2](r))).filter(v=>v!=null).concat(refs.map(x=>x[0]));
   const t=nice(0,Math.max(1,...vals),4),hi=t[t.length-1],Y=v=>Tp+(1-v/hi)*(H-Tp-B),slot=(W-L-Rr)/n,gapw=Math.min(8,slot*0.25),bw=Math.max(1.5,(slot-gapw)/series.length-1);
-  let g="<svg viewBox='0 0 "+W+" "+H+"' role=img aria-label='Speed tests'><g class=axis>";
+  let g="<svg viewBox='0 0 "+W+" "+H+"' role=img aria-label='"+esc(_("Speed tests"))+"'><g class=axis>";
   t.forEach(v=>{g+="<line class=gl x1="+L+" x2="+(W-Rr)+" y1="+Y(v)+" y2="+Y(v)+" /><text x="+(L-6)+" y="+(Y(v)+4)+" text-anchor=end>"+v+"</text>"});
   const every=Math.max(1,Math.ceil(n/12));P.forEach((r,i)=>{if(i%every===0||i===n-1)g+="<text x="+(L+slot*i+slot/2).toFixed(1)+" y="+(H-5)+" text-anchor=middle>"+lab(r)+"</text>"});g+="</g>";
   /* reference lines; their labels sit in the right margin, nudged apart so close lines stay readable */
@@ -2599,31 +2777,31 @@ function speed(rg){const S=(D.speed||[]),card=$("#speedCard");if(!S.length){card
    const y=Y(v);g+="<rect x="+X.toFixed(1)+" y="+y.toFixed(1)+" width="+bw.toFixed(1)+" height="+Math.max(0,Y(0)-y).toFixed(1)+" rx=2 fill='"+x[1]+"'><title>"+tip(r)+"</title></rect>"})});
   return g+"</svg>"}
  const leg=n=>"<div class=legend>"+n.map(x=>"<span><i style='background:"+x[1]+"'></i>"+x[0]+"</span>").join("")+"</div>";
- if(pct){const S2=[["Download % of plan","var(--s1)",r=>r[1]==null?null:Math.round(r[1]/pd*1000)/10],["Upload % of plan","var(--s2)",r=>r[2]==null?null:Math.round(r[2]/pu*1000)/10]];
-  const R2=[[100,"plan","5 4"],[80,"80%","2 4"]];
+ if(pct){const S2=[[_("Download % of plan"),"var(--s1)",r=>r[1]==null?null:Math.round(r[1]/pd*1000)/10],[_("Upload % of plan"),"var(--s2)",r=>r[2]==null?null:Math.round(r[2]/pu*1000)/10]];
+  const R2=[[100,_("plan"),"5 4"],[80,"80%","2 4"]];
   if(sq[0]&&sq[0]<pd&&sq[1]&&sq[1]<pu&&Math.abs(sq[0]/pd-sq[1]/pu)<0.03)R2.push([Math.round(sq[0]/pd*100),"SQM","8 3 2 3"]);
   else{if(sq[0]&&sq[0]<pd)R2.push([Math.round(sq[0]/pd*100),"SQM \u2193","8 3 2 3"]);if(sq[1]&&sq[1]<pu)R2.push([Math.round(sq[1]/pu*100),"SQM \u2191","8 3 2 3"])}
   $("#speed").innerHTML=leg(S2)+bars(S2,"%",R2,220)}
- else{const D1=[["Download","var(--s1)",r=>r[1]]],U1=[["Upload","var(--s2)",r=>r[2]]];
-  const rd=(pd?[[pd,"plan","5 4"]]:[]).concat(sq[0]?[[Math.round(sq[0]),"SQM","8 3 2 3"]]:[]),ru=(pu?[[pu,"plan","5 4"]]:[]).concat(sq[1]?[[Math.round(sq[1]),"SQM","8 3 2 3"]]:[]);
-  $("#speed").innerHTML="<div><b>Download</b> <span class=sub>Mb/s</span>"+bars(D1,"",rd,170)+"</div><div style='margin-top:8px'><b>Upload</b> <span class=sub>Mb/s</span>"+bars(U1,"",ru,170)+"</div>"}}
+ else{const D1=[[_("Download"),"var(--s1)",r=>r[1]]],U1=[[_("Upload"),"var(--s2)",r=>r[2]]];
+  const rd=(pd?[[pd,_("plan"),"5 4"]]:[]).concat(sq[0]?[[Math.round(sq[0]),"SQM","8 3 2 3"]]:[]),ru=(pu?[[pu,_("plan"),"5 4"]]:[]).concat(sq[1]?[[Math.round(sq[1]),"SQM","8 3 2 3"]]:[]);
+  $("#speed").innerHTML="<div><b>"+_("Download")+"</b> <span class=sub>Mb/s</span>"+bars(D1,"",rd,170)+"</div><div style='margin-top:8px'><b>"+_("Upload")+"</b> <span class=sub>Mb/s</span>"+bars(U1,"",ru,170)+"</div>"}}
 function credit(){const C=D.credit,card=$("#creditCard");if(!C||!C.length){card.style.display="none";return}card.style.display="";
  const pr=C.some(m=>m.price);
- $("#credit").innerHTML="<tr><th>Month</th><th class=num>Outages</th><th class=num>Minutes</th><th class=num>Re-registrations / reboots</th>"+(D.hires_on?"<th class=num>Short dropouts</th>":"")+"<th class=num>Days affected</th>"+(pr?"<th class=num>Credit (prorated / per day)</th>":"")+"</tr>"+
-  C.map(m=>"<tr><td>"+m.month+"</td><td class=num>"+(m.outages_n??"")+"</td><td class=num>"+m.minutes+(m.logged_n?" <span class=sub title='Outages you logged for times before monitoring; not measured'>(+"+m.logged_n+" logged)</span>":"")+"</td><td class=num>"+m.rereg+"</td>"+(D.hires_on?"<td class=num>"+m.drops+"</td>":"")+"<td class=num>"+m.days.length+"</td>"+(pr?"<td class=num>"+(m.price?"$"+m.prorated.toFixed(2)+" / $"+m.per_day.toFixed(2):"–")+"</td>":"")+"</tr>").join("");
- const b=D.backup;$("#backupNote").innerHTML=b?(b.ok?"Last off-router backup: "+esc(fmtFull(b.ts))+" ("+esc(b.msg)+")":"<span class=flag>▲ Off-router backup failed "+esc(fmtFull(b.ts))+": "+esc(b.msg)+"</span>"):""}
+ $("#credit").innerHTML="<tr><th>"+_("Month")+"</th><th class=num>"+_("Outages")+"</th><th class=num>"+_("Minutes")+"</th><th class=num>"+_("Re-registrations / reboots")+"</th>"+(D.hires_on?"<th class=num>"+_("Short dropouts")+"</th>":"")+"<th class=num>"+_("Days affected")+"</th>"+(pr?"<th class=num>"+_("Credit (prorated / per day)")+"</th>":"")+"</tr>"+
+  C.map(m=>"<tr><td>"+m.month+"</td><td class=num>"+(m.outages_n??"")+"</td><td class=num>"+m.minutes+(m.logged_n?" <span class=sub title='"+esc(_("Outages you logged for times before monitoring; not measured"))+"'>"+F_(_("(+%d logged)"),m.logged_n)+"</span>":"")+"</td><td class=num>"+m.rereg+"</td>"+(D.hires_on?"<td class=num>"+m.drops+"</td>":"")+"<td class=num>"+m.days.length+"</td>"+(pr?"<td class=num>"+(m.price?"$"+m.prorated.toFixed(2)+" / $"+m.per_day.toFixed(2):"–")+"</td>":"")+"</tr>").join("");
+ const b=D.backup;$("#backupNote").innerHTML=b?(b.ok?esc(F_(_("Last off-router backup: %s (%s)"),fmtFull(b.ts),b.msg)):"<span class=flag>▲ "+esc(F_(_("Off-router backup failed %s: %s"),fmtFull(b.ts),b.msg))+"</span>"):""}
 
 function heat(rg){const H=rg.heat,el=$("#heat"),lo=Math.max(D.now-rg.span,SINCE||0);
  const ING=(D.ingress||[]).filter(i=>i.ts+86400>lo&&i.ts>=D.now-rg.span-86400);
  const nar=ING.filter(i=>i.kind==="narrow"),wid=ING.filter(i=>i.kind==="wide");
- $("#ingress").innerHTML=(!ING.length)?"<div class='ing ok'>No day in this range had 1,000+ uncorrectables, so there is no error pattern to judge.</div>":
-  "<div class=ing>"+(nar.length?"<b>Likely ingress on "+nar.length+" day"+(nar.length===1?"":"s")+"</b>: most errors were on 3 adjacent channels.<ul>"+nar.slice().reverse().map(i=>"<li>"+i.day+": <b>"+i.share+"%</b> of "+i.total.toLocaleString()+" on "+i.fmin+"–"+i.fmax+" MHz (ch "+i.chs.map(esc).join(", ")+")"+(i.ofdm?"; "+i.ofdm.toLocaleString()+" on OFDM":"")+"</li>").join("")+"</ul>":"")+
-  (wid.length?(nar.length?"<div style='margin-top:6px'>":"<div>")+"<b>Spread across the band</b> on "+wid.map(i=>i.day+" ("+i.total.toLocaleString()+")").join(", ")+".</div>":"")+"</div>";
- if(!H||!H.rows.length){el.innerHTML="<div class=empty>No per-channel data yet.</div>";return}
- const ci=H.cols.map((c,i)=>c+H.size>lo?i:-1).filter(i=>i>=0);if(!ci.length){el.innerHTML="<div class=empty>No data in this period.</div>";return}
+ $("#ingress").innerHTML=(!ING.length)?"<div class='ing ok'>"+_("No day in this range had 1,000+ uncorrectables, so there is no error pattern to judge.")+"</div>":
+  "<div class=ing>"+(nar.length?F_(N_(nar.length,"<b>Likely ingress on %d day</b>: most errors were on 3 adjacent channels.","<b>Likely ingress on %d days</b>: most errors were on 3 adjacent channels."),nar.length)+"<ul>"+nar.slice().reverse().map(i=>"<li>"+F_(_("%s: <b>%s%%</b> of %s on %s–%s MHz (ch %s)"),i.day,i.share,i.total.toLocaleString(),i.fmin,i.fmax,i.chs.map(esc).join(", "))+(i.ofdm?"; "+F_(_("%s on OFDM"),i.ofdm.toLocaleString()):"")+"</li>").join("")+"</ul>":"")+
+  (wid.length?(nar.length?"<div style='margin-top:6px'>":"<div>")+F_(_("<b>Spread across the band</b> on %s."),wid.map(i=>i.day+" ("+i.total.toLocaleString()+")").join(", "))+"</div>":"")+"</div>";
+ if(!H||!H.rows.length){el.innerHTML="<div class=empty>"+_("No per-channel data yet.")+"</div>";return}
+ const ci=H.cols.map((c,i)=>c+H.size>lo?i:-1).filter(i=>i>=0);if(!ci.length){el.innerHTML="<div class=empty>"+_("No data in this period.")+"</div>";return}
  const rows=H.rows,mx=Math.max(1,...H.v.flatMap(r=>ci.map(i=>r[i]))),lg=v=>v>0?Math.log10(v+1)/Math.log10(mx+1):0;
  const W=1000,Lp=118,rh=Math.max(7,Math.min(14,Math.floor(420/rows.length))),Tp=4,B=20,Hh=Tp+rows.length*rh+B,cw=(W-Lp-4)/ci.length;
- let g="<div class=hm-leg>0<span class=g></span>"+mx.toLocaleString()+" per "+(H.size>=86400?"day":H.size/3600+" h")+" (log scale)</div><svg viewBox='0 0 "+W+" "+Hh+"' role=img aria-label='Uncorrectable codewords per channel and time'>";
+ let g="<div class=hm-leg>0<span class=g></span>"+(H.size>=86400?F_(_("%s per day (log scale)"),mx.toLocaleString()):F_(_("%s per %s h (log scale)"),mx.toLocaleString(),H.size/3600))+"</div><svg viewBox='0 0 "+W+" "+Hh+"' role=img aria-label='"+esc(_("Uncorrectable codewords per channel and time"))+"'>";
  rows.forEach((r,j)=>{const y=Tp+j*rh;if(rows.length<=40||j%2===0)g+="<text class=axis x="+(Lp-6)+" y="+(y+rh-2)+" text-anchor=end font-size=10 fill='var(--text-muted)'>"+(r.ofdm?"OFDM ":"")+r.freq+" MHz"+"</text>";
   ci.forEach((i,k)=>{const v=H.v[j][i];g+="<rect x="+(Lp+k*cw).toFixed(1)+" y="+y+" width="+Math.max(1,cw-1).toFixed(1)+" height="+(rh-1)+" rx=1 fill='"+(v>0?"color-mix(in srgb,var(--s1) "+Math.round(12+88*lg(v))+"%,var(--surface-1))":"var(--grid)")+"'/>"})});
  const nx=Math.min(5,ci.length-1);for(let q=0;q<=nx;q++){const k=nx?Math.round(q*(ci.length-1)/nx):0;g+="<text x="+(Lp+k*cw+cw/2).toFixed(1)+" y="+(Hh-5)+" text-anchor=middle font-size=10 fill='var(--text-muted)'>"+esc(fmtT(H.cols[ci[k]],rg.span))+"</text>"}
@@ -2631,7 +2809,7 @@ function heat(rg){const H=rg.heat,el=$("#heat"),lo=Math.max(D.now-rg.span,SINCE|
  el.innerHTML=g;const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),card=$("#heatCard");
  svg.addEventListener("mousemove",e=>{const b=svg.getBoundingClientRect(),sx=(e.clientX-b.left)*W/b.width,sy=(e.clientY-b.top)*Hh/b.height;const k=Math.floor((sx-Lp)/cw),j=Math.floor((sy-Tp)/rh);
   if(k<0||k>=ci.length||j<0||j>=rows.length){tip.style.display="none";return}const r=rows[j],t=H.cols[ci[k]],v=H.v[j][ci[k]];
-  tip.innerHTML="<div class=sub>"+fmtFull(t)+" (+"+(H.size>=86400?"1 day":H.size/3600+" h")+")</div><div>"+(r.ofdm?"OFDM ":"Ch "+esc(r.ch)+" · ")+r.freq+" MHz: <b>"+v.toLocaleString()+"</b> uncorrectables</div>";tip.style.display="block";
+  tip.innerHTML="<div class=sub>"+fmtFull(t)+" "+(H.size>=86400?_("(+1 day)"):F_(_("(+%s h)"),H.size/3600))+"</div><div>"+(r.ofdm?"OFDM ":F_(_("Ch %s"),esc(r.ch))+" · ")+r.freq+" MHz: "+F_(_("<b>%s</b> uncorrectables"),v.toLocaleString())+"</div>";tip.style.display="block";
   const cr=card.getBoundingClientRect();let lx=e.clientX-cr.left+12;if(lx+tip.offsetWidth>cr.width)lx=e.clientX-cr.left-tip.offsetWidth-12;tip.style.left=lx+"px";tip.style.top=(e.clientY-cr.top+12)+"px"});
  svg.addEventListener("mouseleave",()=>{tip.style.display="none"})}
 
@@ -2644,22 +2822,22 @@ function tables(){const lo=SINCE||0,DL=D.daylist||[],K=DL.map(()=>({T3:0,T4:0,SY
  (D.samples||[]).forEach(r=>{if(r[0]<lo)return;const x=K[r[7]];x.any=true;x.polls++;x.failed+=r[1];x.reboots+=r[2];x.relocks+=r[3];x.uncorr+=r[4];if(r[5]!=null)x.us_max=x.us_max==null?r[5]:Math.max(x.us_max,r[5]);if((r[6]||0)>0)x.loss++});
  (D.lk||[]).forEach(r=>{if(r[0]<lo)return;const x=K[r[4]];x.any=true;x.link_err+=r[1];x.missed+=r[2];x.link_drops+=r[3]});
  const rows=DL.map((d,i)=>Object.assign({day:d},K[i])).filter(x=>x.any).reverse().slice(0,30);
- $("#daysTitle").textContent=lo?"Daily summary (since the selected entry)":"Daily summary (last 30 days)";
- $("#days").innerHTML=rows.length?"<tr><th>Day</th><th class=num>T3</th><th class=num>T4</th><th class=num>Sync loss</th><th class=num>DHCP/provisioning fail</th><th class=num>Power range (DRW)</th><th class=num>Uncorrectables</th><th class=num>Peak US power</th><th class=num>Reboots</th><th class=num>Re-reg.</th><th class=num>Unreachable</th><th class=num>Loss samples</th><th class=num>Link errors</th><th class=num>Link drops</th><th class=num>NIC missed</th><th class=num>Samples</th></tr>"+
- rows.map(d=>{const bad=d.T3||d.T4||d.PROVISION||d.link_err||d.link_drops||d.reboots||d.relocks||d.failed||(d.us_max!=null&&d.us_max>T.us_power_max);return"<tr><td"+(bad?" class=flag":"")+">"+(bad?"\u25B2 ":"")+d.day+"</td><td class=num>"+d.T3+"</td><td class=num>"+d.T4+"</td><td class=num>"+d.SYNC+"</td><td class=num>"+d.PROVISION+"</td><td class=num>"+d.DRW+"</td><td class=num>"+d.uncorr.toLocaleString()+"</td><td class=num>"+n(d.us_max)+"</td><td class=num>"+d.reboots+"</td><td class=num>"+d.relocks+"</td><td class=num>"+d.failed+"</td><td class=num>"+d.loss+"</td><td class=num>"+d.link_err+"</td><td class=num>"+d.link_drops+"</td><td class=num>"+d.missed.toLocaleString()+"</td><td class=num>"+d.polls+"</td></tr>"}).join(""):"<tr><td class=empty>No samples in this period yet.</td></tr>";
+ $("#daysTitle").textContent=lo?_("Daily summary (since the selected entry)"):_("Daily summary (last 30 days)");
+ $("#days").innerHTML=rows.length?"<tr><th>"+_("Day")+"</th><th class=num>T3</th><th class=num>T4</th><th class=num>"+_("Sync loss")+"</th><th class=num>"+_("DHCP/provisioning fail")+"</th><th class=num>"+_("Power range (DRW)")+"</th><th class=num>"+_("Uncorrectables")+"</th><th class=num>"+_("Peak US power")+"</th><th class=num>"+_("Reboots")+"</th><th class=num>"+_("Re-reg.")+"</th><th class=num>"+_("Unreachable")+"</th><th class=num>"+_("Loss samples")+"</th><th class=num>"+_("Link errors")+"</th><th class=num>"+_("Link drops")+"</th><th class=num>"+_("NIC missed")+"</th><th class=num>"+_("Samples")+"</th></tr>"+
+ rows.map(d=>{const bad=d.T3||d.T4||d.PROVISION||d.link_err||d.link_drops||d.reboots||d.relocks||d.failed||(d.us_max!=null&&d.us_max>T.us_power_max);return"<tr><td"+(bad?" class=flag":"")+">"+(bad?"\u25B2 ":"")+d.day+"</td><td class=num>"+d.T3+"</td><td class=num>"+d.T4+"</td><td class=num>"+d.SYNC+"</td><td class=num>"+d.PROVISION+"</td><td class=num>"+d.DRW+"</td><td class=num>"+d.uncorr.toLocaleString()+"</td><td class=num>"+n(d.us_max)+"</td><td class=num>"+d.reboots+"</td><td class=num>"+d.relocks+"</td><td class=num>"+d.failed+"</td><td class=num>"+d.loss+"</td><td class=num>"+d.link_err+"</td><td class=num>"+d.link_drops+"</td><td class=num>"+d.missed.toLocaleString()+"</td><td class=num>"+d.polls+"</td></tr>"}).join(""):"<tr><td class=empty>"+_("No samples in this period yet.")+"</td></tr>";
  const inc=D.incidents.filter(i=>i.ts>=lo),ev=D.events.filter(e=>e.ts>=lo);
- $("#inc").innerHTML=inc.length?"<tr><th>Start</th><th>End</th><th class=num>About (min)</th><th>What happened</th></tr>"+inc.map(i=>"<tr><td>"+i.start+"</td><td>"+i.end+"</td><td class=num>"+(i.mins||"\u2013")+"</td><td>"+esc(i.why)+"</td></tr>").join(""):"<tr><td class=empty>No incidents recorded"+(lo?" since the selected entry":"")+".</td></tr>";
- $("#ev").innerHTML=ev.length?"<tr><th>Time</th><th>Type</th><th>Message</th></tr>"+ev.map(e=>"<tr><td>"+e.time+"</td><td"+((e.type==="T3"||e.type==="T4"||e.type==="PROVISION")?" class=flag":"")+">"+esc(e.type)+"</td><td>"+esc(e.msg)+"</td></tr>").join(""):"<tr><td class=empty>No event log entries"+(lo?" since the selected entry":" collected yet")+".</td></tr>";
+ $("#inc").innerHTML=inc.length?"<tr><th>"+_("Start")+"</th><th>"+_("End")+"</th><th class=num>"+_("About (min)")+"</th><th>"+_("What happened")+"</th></tr>"+inc.map(i=>"<tr><td>"+i.start+"</td><td>"+i.end+"</td><td class=num>"+(i.mins||"\u2013")+"</td><td>"+esc(i.why)+"</td></tr>").join(""):"<tr><td class=empty>"+(lo?_("No incidents recorded since the selected entry."):_("No incidents recorded."))+"</td></tr>";
+ $("#ev").innerHTML=ev.length?"<tr><th>"+_("Time")+"</th><th>"+_("Type")+"</th><th>"+_("Message")+"</th></tr>"+ev.map(e=>"<tr><td>"+e.time+"</td><td"+((e.type==="T3"||e.type==="T4"||e.type==="PROVISION")?" class=flag":"")+">"+esc(e.type)+"</td><td>"+esc(e.msg)+"</td></tr>").join(""):"<tr><td class=empty>"+(lo?_("No event log entries since the selected entry."):_("No event log entries collected yet."))+"</td></tr>";
  const TR=(D.traces||[]).filter(t=>t.ts>=lo).reverse();$("#traceCard").style.display=TR.length?"":"none";
- $("#traces").innerHTML=TR.map(t=>{const S=t.start,sum=esc(t.time)+" \u00b7 "+esc(t.why)+(S?" \u00b7 <b>loss starts at hop "+S.hop+" ("+esc(S.host)+")</b>":t.hops?" \u00b7 no loss reached the destination":"");
-  const body=t.hops?"<div class=scroll><table><tr><th class=num>Hop</th><th>Host</th><th class=num>Loss</th><th class=num>Sent</th><th class=num>Avg ms</th><th class=num>Best</th><th class=num>Worst</th></tr>"+t.hops.map(h=>"<tr"+(S&&h.hop>=S.hop?" style='color:var(--critical)'":"")+"><td class=num>"+h.hop+"</td><td>"+esc(h.host)+"</td><td class=num>"+h.loss+"%</td><td class=num>"+h.sent+"</td><td class=num>"+(h.avg??"\u2013")+"</td><td class=num>"+(h.best??"\u2013")+"</td><td class=num>"+(h.worst??"\u2013")+"</td></tr>").join("")+"</table></div>":"<pre style='font-size:12px;overflow:auto'>"+esc(t.out)+"</pre>";
+ $("#traces").innerHTML=TR.map(t=>{const S=t.start,sum=esc(t.time)+" \u00b7 "+esc(t.why)+(S?" \u00b7 <b>"+F_(_("loss starts at hop %d (%s)"),S.hop,esc(S.host))+"</b>":t.hops?" \u00b7 "+_("no loss reached the destination"):"");
+  const body=t.hops?"<div class=scroll><table><tr><th class=num>"+_("Hop")+"</th><th>"+_("Host")+"</th><th class=num>"+_("Loss")+"</th><th class=num>"+_("Sent")+"</th><th class=num>"+_("Avg ms")+"</th><th class=num>"+_("Best")+"</th><th class=num>"+_("Worst")+"</th></tr>"+t.hops.map(h=>"<tr"+(S&&h.hop>=S.hop?" style='color:var(--critical)'":"")+"><td class=num>"+h.hop+"</td><td>"+esc(h.host)+"</td><td class=num>"+h.loss+"%</td><td class=num>"+h.sent+"</td><td class=num>"+(h.avg??"\u2013")+"</td><td class=num>"+(h.best??"\u2013")+"</td><td class=num>"+(h.worst??"\u2013")+"</td></tr>").join("")+"</table></div>":"<pre style='font-size:12px;overflow:auto'>"+esc(t.out)+"</pre>";
   return "<details><summary>"+sum+"</summary>"+body+"</details>"}).join("");
  $("#maint").querySelectorAll("tr[data-s]").forEach(r=>r.classList.toggle("sel",r.dataset.s===SID))}
-const ba=w=>{if(!w)return"<span class=ba>\u2013</span>";const r=a=>a&&a[0]!=null?a[0]+".."+a[1]:"?";return"<span class=ba>DS "+r(w.ds)+" \u00b7 US "+r(w.us)+" dBmV<br>"+(w.uncorr_day==null?"\u2013":w.uncorr_day.toLocaleString())+" uncorr/day \u00b7 "+w.t3t4+" T3/T4 \u00b7 "+w.drw+" DRW"+(w.hours<23?" ("+w.hours+" h)":"")+"</span>"};
-$("#maint").innerHTML=(D.maint||[]).length?"<tr><th>#</th><th>When</th><th>Type</th><th>What happened</th><th>24 h before</th><th>24 h after</th></tr>"+D.maint.slice().reverse().map(m=>"<tr data-s='"+esc(m.id)+"'><td class=num>"+m.n+"</td><td>"+m.time+(m.end_time?" to "+(m.end_time.slice(0,10)===m.time.slice(0,10)?m.end_time.slice(11):m.end_time):"")+"</td><td>"+esc(m.type)+(m.status==="suggested"?" <span class=badge>suggested</span>":"")+"</td><td>"+esc(m.note)+" <a class=sl data-s='"+esc(m.id)+"'>show data after this</a></td><td>"+ba(m.before)+"</td><td>"+ba(m.after)+"</td></tr>").join(""):"<tr><td class=empty>No maintenance entries yet.</td></tr>";
+const ba=w=>{if(!w)return"<span class=ba>\u2013</span>";const r=a=>a&&a[0]!=null?a[0]+".."+a[1]:"?";return"<span class=ba>DS "+r(w.ds)+" \u00b7 US "+r(w.us)+" dBmV<br>"+(w.uncorr_day==null?"\u2013":w.uncorr_day.toLocaleString())+" "+_("uncorr/day")+" \u00b7 "+w.t3t4+" T3/T4 \u00b7 "+w.drw+" DRW"+(w.hours<23?" ("+F_(_("%s h"),w.hours)+")":"")+"</span>"};
+$("#maint").innerHTML=(D.maint||[]).length?"<tr><th>#</th><th>"+_("When")+"</th><th>"+_("Type")+"</th><th>"+_("What happened")+"</th><th>"+_("24 h before")+"</th><th>"+_("24 h after")+"</th></tr>"+D.maint.slice().reverse().map(m=>"<tr data-s='"+esc(m.id)+"'><td class=num>"+m.n+"</td><td>"+m.time+(m.end_time?" "+F_(_("to %s"),m.end_time.slice(0,10)===m.time.slice(0,10)?m.end_time.slice(11):m.end_time):"")+"</td><td>"+esc(m.type)+(m.status==="suggested"?" <span class=badge>"+_("suggested")+"</span>":"")+"</td><td>"+esc(m.note)+" <a class=sl data-s='"+esc(m.id)+"'>"+_("show data after this")+"</a></td><td>"+ba(m.before)+"</td><td>"+ba(m.after)+"</td></tr>").join(""):"<tr><td class=empty>"+_("No maintenance entries yet.")+"</td></tr>";
 $("#maint").addEventListener("click",e=>{const a=e.target.closest("a.sl");if(a){setSince(a.dataset.s);window.scrollTo({top:0,behavior:"smooth"})}});
 tables();
-$("#files").innerHTML=D.files.length?"<ul>"+D.files.map(f=>"<li><a href='data/"+encodeURIComponent(f.name)+"' download>"+esc(f.name)+"</a> <span class=sub>("+f.kb+" KB)</span></li>").join("")+"</ul>":"<div class=empty>No data files yet.</div>";
+$("#files").innerHTML=D.files.length?"<ul>"+D.files.map(f=>"<li><a href='data/"+encodeURIComponent(f.name)+"' download>"+esc(f.name)+"</a> <span class=sub>("+f.kb+" KB)</span></li>").join("")+"</ul>":"<div class=empty>"+_("No data files yet.")+"</div>";
 </script></body></html>
 """
 
@@ -3292,18 +3470,17 @@ def weather_text(w, unit):
         return []
     out = []
     if w["r_us"] is not None and abs(w["r_us"]) >= 0.5:
-        out.append("Upstream power %s as the outdoor temperature rose (correlation %+.2f over %d hours, %g to %g %s). "
-                   "Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded "
-                   "or loose connector or damaged cable." % ("rose" if w["r_us"] > 0 else "fell", w["r_us"], w["hours"],
-                                                              w["t_min"], w["t_max"], unit))
+        out.append(fmt(_t("Upstream power rose as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable.")
+                       if w["r_us"] > 0 else
+                       _t("Upstream power fell as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable."),
+                       "%+.2f" % w["r_us"], w["hours"], "%g" % w["t_min"], "%g" % w["t_max"], unit))
     if w["r_ds"] is not None and abs(w["r_ds"]) >= 0.5:
-        out.append("Downstream power %s with temperature (correlation %+.2f)." %
-                   ("rose" if w["r_ds"] > 0 else "fell", w["r_ds"]))
+        out.append(fmt(_t("Downstream power rose with temperature (correlation %s).") if w["r_ds"] > 0 else
+                       _t("Downstream power fell with temperature (correlation %s)."), "%+.2f" % w["r_ds"]))
     if w["wet_hours"] >= 3 and w["unc_wet"] is not None and w["unc_dry"] is not None and \
             w["unc_wet"] >= max(100, 3 * (w["unc_dry"] or 0)):
-        out.append("During %d hours with precipitation the modem saw %s uncorrectables per hour, against %s in dry "
-                   "hours, which suggests water getting into the outdoor cabling or tap." %
-                   (w["wet_hours"], "{:,}".format(w["unc_wet"]), "{:,}".format(w["unc_dry"])))
+        out.append(_f("During %d hours with precipitation the modem saw %s uncorrectables per hour, against %s in dry hours, which suggests water getting into the outdoor cabling or tap.",
+                      w["wet_hours"], "{:,}".format(w["unc_wet"]), "{:,}".format(w["unc_dry"])))
     return out
 
 
@@ -3845,7 +4022,7 @@ def credit_letter(cfg, ym):
             "note": (cfg.get("report_note") or "").strip()}
     out = os.path.join(cfg["web_dir"], "credit.html")
     os.makedirs(cfg["web_dir"], exist_ok=True)
-    page = CREDIT_HTML.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+    page = i18n_page(CREDIT_HTML).replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     with open(out + ".tmp", "w") as f:
         f.write(page)
     os.chmod(out + ".tmp", 0o644)
@@ -3863,8 +4040,13 @@ table{border-collapse:collapse;margin:8px 0 14px;font-size:14px}td,th{padding:3p
 td.n{text-align:right}
 @media print{.tool{display:none}.page{padding:0}@page{margin:20mm}}
 </style></head><body><div class="page">
-<div class="tool"><span>Click the letter to edit it before printing or copying.</span><button id="copy">Copy text</button><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="tool"><span>{{Click the letter to edit it before printing or copying.}}</span><button id="copy">{{Copy text}}</button><button onclick="window.print()">{{Print / Save as PDF}}</button></div>
 <div id="letter" contenteditable="true"></div></div><script>
+const I18=/*__I18N__*/null||{t:{}};const _=s=>{const v=I18.t[s];return typeof v==="string"&&v?v:s};
+const PLU=(()=>{try{return new Function("n","return +("+(I18.plural||"(n != 1)")+")")}catch(e){return n=>+(n!=1)}})();
+const N_=(n,a,b)=>{const v=I18.t[a];return Array.isArray(v)&&v.length?v[Math.min(Math.max(PLU(n)|0,0),v.length-1)]:(n==1?a:b)};
+const F_=(s,...a)=>{let i=0;return s.replace(/%(?:(\d+)\$)?[sdf%]/g,(m,p)=>m==="%%"?"%":String((p?a[p-1]:a[i++])??""))};
+
 const D=/*__DATA__*/null,R=D.r,esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pl=(n,w)=>n+" "+w+(n===1?"":"s"),money=v=>"$"+Number(v).toFixed(2);
 let h="";
@@ -3891,7 +4073,7 @@ if(meas||LG.length){
 }else h+="<p>(No outages were recorded in "+esc(D.month)+", leaving out planned work. There is nothing to claim for this month.)</p>";
 h+="<p>Thank you,</p><p>"+(D.name?esc(D.name):"&nbsp;")+"</p>";
 document.getElementById("letter").innerHTML=h;
-document.getElementById("copy").onclick=()=>{const t=document.getElementById("letter").innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById("copy").textContent="Copied"},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("letter"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy");document.getElementById("copy").textContent="Copied"})};
+document.getElementById("copy").onclick=()=>{const t=document.getElementById("letter").innerText;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{document.getElementById("copy").textContent=_("Copied")},()=>{const r=document.createRange();r.selectNodeContents(document.getElementById("letter"));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand("copy");document.getElementById("copy").textContent=_("Copied")})};
 </script></body></html>
 """
 
@@ -4230,7 +4412,7 @@ def group_outages(summ, interval):
         bad = is_outage(r)
         t = int(r["ts"])
         if bad:
-            why = r.get("error") or "100% packet loss"
+            why = r.get("error") or _t("100% packet loss")
             if cur and t - cur["end"] <= interval * 2 + 60:
                 cur["end"] = t
                 cur["polls"] += 1
@@ -4381,7 +4563,7 @@ def complaint_summary(cfg, d_from, d_to, exclude_work=True):
     worst = max(rows, key=lambda x: x["uncorr"]) if rows else None
     pings = [fv(r, "ping_loss") for r in summ if fv(r, "ping_loss") is not None]
     data = {
-        "title": (cfg.get("report_title") or "").strip() or "Cable internet service problems: summary",
+        "title": (cfg.get("report_title") or "").strip() or _t("Cable internet service problems: summary"),
         "isp": (cfg.get("isp_name") or "").strip(), "note": (cfg.get("report_note") or "").strip(),
         "from": rows[0]["day"] if rows else d_from, "asked_from": days[0] if days else d_from, "to": days[-1] if days else d_to,
         "generated": time.strftime("%Y-%m-%d %H:%M"), "interval": interval,
@@ -4426,7 +4608,7 @@ def complaint_summary(cfg, d_from, d_to, exclude_work=True):
     }
     os.makedirs(cfg["web_dir"], exist_ok=True)
     out = os.path.join(cfg["web_dir"], "summary.html")
-    page = SUMMARY_HTML.replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
+    page = i18n_page(SUMMARY_HTML).replace("/*__DATA__*/null", json.dumps(data, separators=(",", ":")).replace("</", "<\\/"))
     with open(out + ".tmp", "w") as f:
         f.write(page)
     os.chmod(out + ".tmp", 0o644)
@@ -4456,44 +4638,54 @@ svg{display:block;width:100%;height:auto}svg text{fill:var(--t3);font-size:10px}
 @media (max-width:700px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
 @media print{.tool{display:none}.page{padding:0;max-width:none}h2{break-after:avoid}tr{break-inside:avoid}@page{margin:14mm}}
 </style></head><body><div class="page">
-<div class="tool"><button onclick="window.print()">Print / Save as PDF</button></div>
+<div class="tool"><button onclick="window.print()">{{Print / Save as PDF}}</button></div>
 <div id="root"></div>
 </div>
 <script>
+const I18=/*__I18N__*/null||{t:{}};const _=s=>{const v=I18.t[s];return typeof v==="string"&&v?v:s};
+const PLU=(()=>{try{return new Function("n","return +("+(I18.plural||"(n != 1)")+")")}catch(e){return n=>+(n!=1)}})();
+const N_=(n,a,b)=>{const v=I18.t[a];return Array.isArray(v)&&v.length?v[Math.min(Math.max(PLU(n)|0,0),v.length-1)]:(n==1?a:b)};
+const F_=(s,...a)=>{let i=0;return s.replace(/%(?:(\d+)\$)?[sdf%]/g,(m,p)=>m==="%%"?"%":String((p?a[p-1]:a[i++])??""))};
+
 const D=/*__DATA__*/null;
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const f=n=>n==null?"–":Number(n).toLocaleString(),T=D.tot,L=D.limits,isp=D.isp||"the ISP";
-const pl=(n,w,ws)=>f(n)+" "+(n===1?w:(ws||w+"s"));
-document.title=D.title+(D.isp?" – "+D.isp:"")+" ("+D.from+" to "+D.to+")";
+const f=n=>n==null?"–":Number(n).toLocaleString(),T=D.tot,L=D.limits,isp=D.isp||_("the ISP");
+const pn=(n,a,b)=>F_(N_(n,a,b),f(n));
+document.title=D.title+(D.isp?" – "+D.isp:"")+" ("+F_(_("%s to %s"),D.from,D.to)+")";
 let h="<h1>"+esc(D.title)+(D.isp?" – "+esc(D.isp):"")+"</h1>";
 if(D.note)h+="<div>"+esc(D.note)+"</div>";
 const M=D.modem||{};
-h+="<div class=sub>Period: <b>"+D.from+"</b> to <b>"+D.to+"</b> · "+T.mon_days+" of "+T.days+" days with data"+(D.asked_from<D.from?" (data begins "+D.from+")":"")+" · generated "+esc(D.generated)+(M.model?" · modem "+esc(M.model)+" firmware "+esc(M.firmware||"?"):"")+"</div>";
-const K=[["Days with problems",T.bad_days+" / "+T.mon_days,T.bad_days>0],["T3 timeouts",f(T.T3),T.T3>0],["T4 timeouts",f(T.T4),T.T4>0],["Uncorrectable codewords",f(T.uncorr),T.uncorr>0],
- ["Unexplained modem reboots",f(Math.max(0,T.reboots-T.router_reboots)),T.reboots-T.router_reboots>0],["Re-registrations",f(T.relocks),T.relocks>0],["Outages",T.outages?pl(T.outages,"outage")+", ~"+f(T.down_min)+" min":"0",T.outages>0],
- ["Peak upstream power",T.us_peak==null?"–":T.us_peak+" dBmV",T.us_peak!=null&&T.us_peak>L.us_power_max]];
+h+="<div class=sub>"+F_(_("Period: <b>%s</b> to <b>%s</b>"),D.from,D.to)+" · "+F_(_("%s of %s days with data"),T.mon_days,T.days)+(D.asked_from<D.from?" "+F_(_("(data begins %s)"),D.from):"")+" · "+F_(_("generated %s"),esc(D.generated))+(M.model?" · "+F_(_("modem %s firmware %s"),esc(M.model),esc(M.firmware||"?")):"")+"</div>";
+const K=[[_("Days with problems"),T.bad_days+" / "+T.mon_days,T.bad_days>0],[_("T3 timeouts"),f(T.T3),T.T3>0],[_("T4 timeouts"),f(T.T4),T.T4>0],[_("Uncorrectable codewords"),f(T.uncorr),T.uncorr>0],
+ [_("Unexplained modem reboots"),f(Math.max(0,T.reboots-T.router_reboots)),T.reboots-T.router_reboots>0],[_("Re-registrations"),f(T.relocks),T.relocks>0],[_("Outages"),T.outages?F_(N_(T.outages,"%s outage, ~%s min","%s outages, ~%s min"),f(T.outages),f(T.down_min)):"0",T.outages>0],
+ [_("Peak upstream power"),T.us_peak==null?"–":T.us_peak+" dBmV",T.us_peak!=null&&T.us_peak>L.us_power_max]];
 h+="<div class=kpis>"+K.map(k=>"<div class='kpi"+(k[2]?" bad":"")+"'><div class=v>"+k[1]+"</div><div class=k>"+esc(k[0])+"</div></div>").join("")+"</div>";
 const F=[];
-if(T.bad_days)F.push("Service problems were recorded on <b>"+T.bad_days+" of the "+T.mon_days+" days</b> with data.");
-if(T.T3||T.T4)F.push("The modem logged <b>"+pl(T.T3,"T3 timeout")+"</b> and <b>"+pl(T.T4,"T4 timeout")+"</b>. T3 means the modem's upstream ranging requests went unanswered; T4 means the "+esc(isp)+" network stopped answering and the modem had to reset its connection. Both point to the cable plant (line, tap, node), not to the equipment in the home.");
-if(T.uncorr)F.push("<b>"+f(T.uncorr)+" uncorrectable codewords</b>: downstream data that arrived too damaged to repair"+(T.worst_day?", worst on "+T.worst_day+" ("+f(T.worst_unc)+")":"")+".");
+if(T.bad_days)F.push(F_(_("Service problems were recorded on <b>%s of the %s days</b> with data."),T.bad_days,T.mon_days));
+if(T.T3||T.T4)F.push(F_(_("The modem logged <b>%s</b> and <b>%s</b>. T3 means the modem's upstream ranging requests went unanswered; T4 means the %s network stopped answering and the modem had to reset its connection. Both point to the cable plant (line, tap, node), not to the equipment in the home."),pn(T.T3,"%s T3 timeout","%s T3 timeouts"),pn(T.T4,"%s T4 timeout","%s T4 timeouts"),esc(isp)));
+if(T.uncorr)F.push(T.worst_day?F_(_("<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair, worst on %s (%s)."),f(T.uncorr),T.worst_day,f(T.worst_unc)):F_(_("<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair."),f(T.uncorr)));
 const NI=D.ingress.filter(i=>i.kind==="narrow");
-if(NI.length)F.push("On <b>"+pl(NI.length,"day")+"</b> the errors were concentrated on a few adjacent channels ("+NI.slice(0,4).map(i=>i.day+": "+i.share+"% on "+i.fmin+"–"+i.fmax+" MHz").join("; ")+(NI.length>4?"; …":"")+"). Errors confined to a narrow band are typical of <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or faulty tap.");
-if(T.us_peak!=null&&T.us_peak>L.us_power_max)F.push("Upstream transmit power reached <b>"+T.us_peak+" dBmV</b>, above the "+L.us_power_max+" dBmV guideline, on "+pl(T.us_over_days,"day")+": the modem had to transmit at or near its maximum to be heard, which suggests loss in the line or tap.");
-{const u=Math.max(0,T.reboots-T.router_reboots),P=[];if(u)P.push("rebooted "+pl(u,"time")+" on its own");if(T.relocks)P.push("lost signal and re-registered "+pl(T.relocks,"time")+" without rebooting");if(P.length)F.push("The modem "+P.join(" and ")+"."+(T.router_reboots?" ("+pl(T.router_reboots,"planned reboot")+" listed below "+(T.router_reboots===1?"is":"are")+" not included.)":""))}
-if(T.gw_on&&T.loss_polls){if(T.both_loss>=Math.max(1,T.loss_polls/2))F.push("In "+pl(T.both_loss,"sample")+" with packet loss, pings to "+esc(isp)+"\u2019s own gateway (the first hop past the modem) failed too, so the loss starts on the local cable segment, not further out on the internet."+(T.traces?" "+pl(T.traces,"path trace was","path traces were")+" saved during the loss.":""));else if(T.traces)F.push(pl(T.traces,"path trace was","path traces were")+" saved during packet loss.")}
-if(T.loss_starts&&T.loss_starts.length){const LS=T.loss_starts,tot=LS.reduce((a,x)=>a+x.n,0),top=LS[0];F.push("Path traces (MTR) during packet loss: in "+top.n+" of "+pl(tot,"trace")+" the loss began at <b>hop "+top.hop+"</b> ("+esc(top.host)+") and carried through to the destination"+(top.hop<=2?"; that hop is inside "+esc(isp)+"\u2019s network, right after the modem":"")+(LS.length>1?". Other starting points: "+LS.slice(1,4).map(x=>"hop "+x.hop+" ("+esc(x.host)+") \u00d7"+x.n).join(", "):"")+".")}
-if(T.hires_on&&T.drops)F.push("One ping per second to "+esc(isp)+"\u2019s gateway recorded <b>"+pl(T.drops,"short dropout")+"</b> (2 or more seconds with no reply, longest "+T.longest+" s) on "+pl(T.drop_days,"day")+". Interruptions this short are missed by ordinary checks but freeze calls, video and online games.");
-if(T.lostch)F.push("In "+pl(T.lostch,"sample")+" the modem was running on only part of its bonded channels (channels it normally holds had dropped), which lowers speed and reliability.");
+if(NI.length)F.push(F_(_("On <b>%s</b> the errors were concentrated on a few adjacent channels (%s). Errors confined to a narrow band are typical of <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or faulty tap."),pn(NI.length,"%s day","%s days"),NI.slice(0,4).map(i=>F_(_("%s: %s%% on %s–%s MHz"),i.day,i.share,i.fmin,i.fmax)).join("; ")+(NI.length>4?"; …":"")));
+if(T.us_peak!=null&&T.us_peak>L.us_power_max)F.push(F_(_("Upstream transmit power reached <b>%s dBmV</b>, above the %s dBmV guideline, on %s: the modem had to transmit at or near its maximum to be heard, which suggests loss in the line or tap."),T.us_peak,L.us_power_max,pn(T.us_over_days,"%s day","%s days")));
+{const u=Math.max(0,T.reboots-T.router_reboots),P=[];if(u)P.push(pn(u,"rebooted %s time on its own","rebooted %s times on its own"));if(T.relocks)P.push(pn(T.relocks,"lost signal and re-registered %s time without rebooting","lost signal and re-registered %s times without rebooting"));
+ if(P.length)F.push(F_(P.length>1?_("The modem %s and %s."):_("The modem %s."),P[0],P[1])+(T.router_reboots?" "+pn(T.router_reboots,"(%s planned reboot listed below is not included.)","(%s planned reboots listed below are not included.)"):""))}
+const TRS=n=>pn(n,"%s path trace was saved during the loss.","%s path traces were saved during the loss.");
+if(T.gw_on&&T.loss_polls){if(T.both_loss>=Math.max(1,T.loss_polls/2))F.push(F_(_("In %s with packet loss, pings to %s’s own gateway (the first hop past the modem) failed too, so the loss starts on the local cable segment, not further out on the internet."),pn(T.both_loss,"%s sample","%s samples"),esc(isp))+(T.traces?" "+TRS(T.traces):""));else if(T.traces)F.push(pn(T.traces,"%s path trace was saved during packet loss.","%s path traces were saved during packet loss."))}
+if(T.loss_starts&&T.loss_starts.length){const LS=T.loss_starts,tot=LS.reduce((a,x)=>a+x.n,0),top=LS[0];
+ F.push(F_(_("Path traces (MTR) during packet loss: in %s of %s the loss began at <b>hop %s</b> (%s) and carried through to the destination"),top.n,pn(tot,"%s trace","%s traces"),top.hop,esc(top.host))+(top.hop<=2?"; "+F_(_("that hop is inside %s’s network, right after the modem"),esc(isp)):"")+(LS.length>1?". "+F_(_("Other starting points: %s"),LS.slice(1,4).map(x=>F_(_("hop %s (%s) ×%s"),x.hop,esc(x.host),x.n)).join(", ")):"")+".")}
+if(T.hires_on&&T.drops)F.push(F_(_("One ping per second to %s’s gateway recorded <b>%s</b> (2 or more seconds with no reply, longest %s s) on %s. Interruptions this short are missed by ordinary checks but freeze calls, video and online games."),esc(isp),pn(T.drops,"%s short dropout","%s short dropouts"),T.longest,pn(T.drop_days,"%s day","%s days")));
+if(T.lostch)F.push(F_(_("In %s the modem was running on only part of its bonded channels (channels it normally holds had dropped), which lowers speed and reliability."),pn(T.lostch,"%s sample","%s samples")));
 if(T.speed&&T.speed.length){const S=T.speed,md=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:null},pd=T.plan[0],pu=T.plan[1];
  const sq=T.sqm||[],ed=pd&&sq[0]?Math.min(pd,sq[0]):pd,eu=pu&&sq[1]?Math.min(pu,sq[1]):pu;
  const low=S.filter(r=>(ed&&r[0]!=null&&r[0]<0.8*ed)||(eu&&r[1]!=null&&r[1]<0.8*eu)).length;
- F.push(pl(S.length,"speed test")+" from the router: median "+md(S.map(r=>r[0]))+" Mb/s down and "+md(S.map(r=>r[1]))+" Mb/s up"+(pd||pu?"; "+low+" of them below 80% of the plan speed ("+(pd?pd+" down":"")+(pd&&pu?" / ":"")+(pu?pu+" up":"")+" Mb/s"+((ed!==pd||eu!==pu)?", or of the router\u2019s own traffic-shaping limit where that is lower":"")+")":"")+". The router's own traffic shaping can cap these, so a low result is a lead rather than proof.")}
+ const plan=(pd?F_(_("%s down"),pd):"")+(pd&&pu?" / ":"")+(pu?F_(_("%s up"),pu):"");
+ F.push(F_(N_(S.length,"%s speed test from the router: median %s Mb/s down and %s Mb/s up","%s speed tests from the router: median %s Mb/s down and %s Mb/s up"),f(S.length),md(S.map(r=>r[0])),md(S.map(r=>r[1])))+
+  (pd||pu?"; "+((ed!==pd||eu!==pu)?F_(_("%s of them below 80% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"),low,plan):F_(_("%s of them below 80% of the plan speed (%s Mb/s)"),low,plan)):"")+". "+_("The router's own traffic shaping can cap these, so a low result is a lead rather than proof."))}
 (D.weather||[]).forEach(w=>F.push(esc(w)));
-if(T.outages)F.push(pl(T.outages,"outage")+" (modem unreachable or no internet), about "+f(T.down_min)+" minutes in total.");
-if(T.link_on)F.push(T.link_err?"The router recorded "+f(T.link_err)+" Ethernet errors on its connection to the modem.":"The router’s Ethernet connection to the modem recorded <b>no errors</b>, which rules out the home router and the router–modem cable.");
-if(!F.length)F.push("No problems were recorded in this period.");
-h+="<h2>Findings</h2><ul class=find>"+F.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
+if(T.outages)F.push(F_(N_(T.outages,"%s outage (modem unreachable or no internet), about %s minutes in total.","%s outages (modem unreachable or no internet), about %s minutes in total."),f(T.outages),f(T.down_min)));
+if(T.link_on)F.push(T.link_err?F_(_("The router recorded %s Ethernet errors on its connection to the modem."),f(T.link_err)):_("The router’s Ethernet connection to the modem recorded <b>no errors</b>, which rules out the home router and the router–modem cable."));
+if(!F.length)F.push(_("No problems were recorded in this period."));
+h+="<h2>"+_("Findings")+"</h2><ul class=find>"+F.map(x=>"<li>"+x+"</li>").join("")+"</ul>";
 function bars(title,key,unit){const R=D.days,W=420,H=130,Lp=40,B=18,mx=Math.max(1,...R.map(r=>r[key]));const tk=[0,mx/2,mx].map(v=>Math.round(v));
  const bw=(W-Lp-4)/R.length;let g="<div><b>"+esc(title)+"</b> <span class=muted>("+esc(unit)+")</span><svg viewBox='0 0 "+W+" "+H+"' role=img aria-label='"+esc(title)+"'>";
  tk.forEach(v=>{const y=4+(1-v/mx)*(H-4-B);g+="<line x1="+Lp+" x2="+W+" y1="+y+" y2="+y+" stroke='var(--gr)'/><text x="+(Lp-4)+" y="+(y+3)+" text-anchor=end>"+f(v)+"</text>"});
@@ -4501,16 +4693,16 @@ function bars(title,key,unit){const R=D.days,W=420,H=130,Lp=40,B=18,mx=Math.max(
  const lab=[0,Math.floor(R.length/2),R.length-1].filter((v,i,a)=>a.indexOf(v)===i);lab.forEach(i=>{if(R[i])g+="<text x="+(Lp+i*bw+bw/2).toFixed(1)+" y="+(H-4)+" text-anchor=middle>"+R[i].day.slice(5)+"</text>"});
  return g+"</svg></div>"}
 D.days.forEach(r=>r.t34=r.T3+r.T4);
-h+="<h2>Day by day</h2><div class=charts>"+bars("Uncorrectable codewords per day","uncorr","count")+bars("T3 + T4 timeouts per day","t34","count")+"</div>";
+h+="<h2>"+_("Day by day")+"</h2><div class=charts>"+bars(_("Uncorrectable codewords per day"),"uncorr",_("count"))+bars(_("T3 + T4 timeouts per day"),"t34",_("count"))+"</div>";
 const many=D.days.length>62,DR=many?D.days.filter(r=>r.bad):D.days;
-h+=(many?"<div class=muted>Only days with problems are listed ("+DR.length+").</div>":"")+"<table><tr><th>Day</th><th class=n>T3</th><th class=n>T4</th><th class=n>Re-reg. events</th><th class=n>Uncorrectables</th><th class=n>Peak US dBmV</th><th class=n>Reboots</th><th class=n>Re-reg.</th><th class=n>Unreachable samples</th><th class=n>Loss samples</th><th>Pattern</th></tr>"+
- DR.map(r=>"<tr"+(r.bad?" class=bad":"")+"><td>"+r.day+"</td><td class=n>"+r.T3+"</td><td class=n>"+r.T4+"</td><td class=n>"+r.REG+"</td><td class=n>"+f(r.uncorr)+"</td><td class=n>"+f(r.us_max)+"</td><td class=n>"+r.reboots+"</td><td class=n>"+r.relocks+"</td><td class=n>"+r.down+"</td><td class=n>"+r.loss+"</td><td>"+(r.ingress?(r.ingress.kind==="narrow"?"ingress? "+r.ingress.share+"% on "+r.ingress.fmin+"–"+r.ingress.fmax+" MHz":"spread across band"):(r.polls?"":(r.logged?"modem log only":"no data")))+"</td></tr>").join("")+"</table>";
-if(D.maint.length)h+="<h2>Repairs, calls and changes</h2><table><tr><th>When</th><th>Type</th><th>What happened</th></tr>"+D.maint.map(m=>"<tr><td>"+esc(m.time)+(m.end?" to "+esc(m.end.slice(0,10)===m.time.slice(0,10)?m.end.slice(11):m.end):"")+"</td><td style='white-space:nowrap'>"+esc(m.type)+(m.status==="suggested"?" (auto-detected)":"")+"</td><td>"+esc(m.note)+"</td></tr>").join("")+"</table>";
-if(D.excluded.length){h+="<h2>Left out of the counts</h2><p class=muted>Disruption caused by planned work (technician visits, reboots I started, changes to my own router or wiring) or by power failures at my home is not counted above, from the start of the work until the line settled. What those windows contained:</p><table><tr><th>Window</th><th>Work</th><th class=n>Samples</th><th class=n>T3/T4</th><th class=n>Uncorrectables</th><th class=n>Unreachable</th><th class=n>Reboots / re-reg.</th></tr>"+D.excluded.map(w=>"<tr><td>"+w.start+" to "+(w.end.slice(0,10)===w.start.slice(0,10)?w.end.slice(11):w.end)+"</td><td>"+esc(w.type)+": "+esc(w.note.length>80?w.note.slice(0,80)+"\u2026":w.note)+"</td><td class=n>"+w.samples+"</td><td class=n>"+w.t34+"</td><td class=n>"+f(w.uncorr)+"</td><td class=n>"+w.down+"</td><td class=n>"+w.reb+" / "+w.rel+"</td></tr>").join("")+"</table>"}
-else if(!D.exclude_work)h+="<p class=muted>All recorded data is counted, including any disruption caused by planned work.</p>";
-if(D.outages.length)h+="<h2>Outages</h2><table><tr><th>Start</th><th class=n>About (min)</th><th>Detail</th></tr>"+D.outages.map(o=>"<tr><td>"+o.start+"</td><td class=n>"+o.mins+"</td><td>"+esc(o.why)+"</td></tr>").join("")+"</table>";
-if(D.t34.length)h+="<h2>Timeouts logged by the modem"+(T.T3+T.T4>D.t34.length?" (latest "+D.t34.length+")":"")+"</h2><table><tr><th>Time</th><th>Type</th><th>Modem log message</th></tr>"+D.t34.map(e=>"<tr><td>"+e.time+"</td><td>"+e.type+"</td><td>"+esc(e.msg)+"</td></tr>").join("")+"</table>";
-h+="<h2>How this was measured</h2><p class=muted>The router polled the cable modem's status page every "+Math.round(D.interval/60)+" minutes, recording downstream and upstream signal levels, error counters and the modem's own event log, and pinged the internet each time. Timeouts are counted from the modem's event log. Guidelines used: upstream power "+L.us_power_min+"–"+L.us_power_max+" dBmV, downstream power "+L.ds_power_min+" to +"+L.ds_power_max+" dBmV, SNR at least "+L.ds_snr_min+" dB. The full raw data (CSV) is available on request. Generated by luci-app-modem-monitor.</p>";
+h+=(many?"<div class=muted>"+F_(_("Only days with problems are listed (%s)."),DR.length)+"</div>":"")+"<table><tr><th>"+_("Day")+"</th><th class=n>T3</th><th class=n>T4</th><th class=n>"+_("Re-reg. events")+"</th><th class=n>"+_("Uncorrectables")+"</th><th class=n>"+_("Peak US dBmV")+"</th><th class=n>"+_("Reboots")+"</th><th class=n>"+_("Re-reg.")+"</th><th class=n>"+_("Unreachable samples")+"</th><th class=n>"+_("Loss samples")+"</th><th>"+_("Pattern")+"</th></tr>"+
+ DR.map(r=>"<tr"+(r.bad?" class=bad":"")+"><td>"+r.day+"</td><td class=n>"+r.T3+"</td><td class=n>"+r.T4+"</td><td class=n>"+r.REG+"</td><td class=n>"+f(r.uncorr)+"</td><td class=n>"+f(r.us_max)+"</td><td class=n>"+r.reboots+"</td><td class=n>"+r.relocks+"</td><td class=n>"+r.down+"</td><td class=n>"+r.loss+"</td><td>"+(r.ingress?(r.ingress.kind==="narrow"?F_(_("ingress? %s%% on %s–%s MHz"),r.ingress.share,r.ingress.fmin,r.ingress.fmax):_("spread across band")):(r.polls?"":(r.logged?_("modem log only"):_("no data"))))+"</td></tr>").join("")+"</table>";
+if(D.maint.length)h+="<h2>"+_("Repairs, calls and changes")+"</h2><table><tr><th>"+_("When")+"</th><th>"+_("Type")+"</th><th>"+_("What happened")+"</th></tr>"+D.maint.map(m=>"<tr><td>"+esc(m.time)+(m.end?" "+F_(_("to %s"),esc(m.end.slice(0,10)===m.time.slice(0,10)?m.end.slice(11):m.end)):"")+"</td><td style='white-space:nowrap'>"+esc(m.type)+(m.status==="suggested"?" "+_("(auto-detected)"):"")+"</td><td>"+esc(m.note)+"</td></tr>").join("")+"</table>";
+if(D.excluded.length){h+="<h2>"+_("Left out of the counts")+"</h2><p class=muted>"+_("Disruption caused by planned work (technician visits, reboots I started, changes to my own router or wiring) or by power failures at my home is not counted above, from the start of the work until the line settled. What those windows contained:")+"</p><table><tr><th>"+_("Window")+"</th><th>"+_("Work")+"</th><th class=n>"+_("Samples")+"</th><th class=n>"+_("T3/T4")+"</th><th class=n>"+_("Uncorrectables")+"</th><th class=n>"+_("Unreachable")+"</th><th class=n>"+_("Reboots / re-reg.")+"</th></tr>"+D.excluded.map(w=>"<tr><td>"+F_(_("%s to %s"),w.start,w.end.slice(0,10)===w.start.slice(0,10)?w.end.slice(11):w.end)+"</td><td>"+esc(w.type)+": "+esc(w.note.length>80?w.note.slice(0,80)+"\u2026":w.note)+"</td><td class=n>"+w.samples+"</td><td class=n>"+w.t34+"</td><td class=n>"+f(w.uncorr)+"</td><td class=n>"+w.down+"</td><td class=n>"+w.reb+" / "+w.rel+"</td></tr>").join("")+"</table>"}
+else if(!D.exclude_work)h+="<p class=muted>"+_("All recorded data is counted, including any disruption caused by planned work.")+"</p>";
+if(D.outages.length)h+="<h2>"+_("Outages")+"</h2><table><tr><th>"+_("Start")+"</th><th class=n>"+_("About (min)")+"</th><th>"+_("Detail")+"</th></tr>"+D.outages.map(o=>"<tr><td>"+o.start+"</td><td class=n>"+o.mins+"</td><td>"+esc(o.why)+"</td></tr>").join("")+"</table>";
+if(D.t34.length)h+="<h2>"+(T.T3+T.T4>D.t34.length?F_(_("Timeouts logged by the modem (latest %s)"),D.t34.length):_("Timeouts logged by the modem"))+"</h2><table><tr><th>"+_("Time")+"</th><th>"+_("Type")+"</th><th>"+_("Modem log message")+"</th></tr>"+D.t34.map(e=>"<tr><td>"+e.time+"</td><td>"+e.type+"</td><td>"+esc(e.msg)+"</td></tr>").join("")+"</table>";
+h+="<h2>"+_("How this was measured")+"</h2><p class=muted>"+F_(_("The router polled the cable modem's status page every %s minutes, recording downstream and upstream signal levels, error counters and the modem's own event log, and pinged the internet each time. Timeouts are counted from the modem's event log. Guidelines used: upstream power %s–%s dBmV, downstream power %s to +%s dBmV, SNR at least %s dB. The full raw data (CSV) is available on request. Generated by luci-app-modem-monitor."),Math.round(D.interval/60),L.us_power_min,L.us_power_max,L.ds_power_min,L.ds_power_max,L.ds_snr_min)+"</p>";
 document.getElementById("root").innerHTML=h;
 </script></body></html>
 """
@@ -5236,7 +5428,7 @@ def main():
     elif cmd == "resources":
         prof, detected, res = resource_profile(cfg)
         out = dict(res, profile=prof, detected=detected, setting=cfg.get("resource_profile") or "auto",
-                   full_min_ram_mb=FULL_MIN_RAM_MB)
+                   full_min_ram_mb=FULL_MIN_RAM_MB, langs=sorted(i18n_langs()), lang=_I18N["lang"])
         print(json.dumps(out) if "--json" in args else
               "%s profile (%s); %d MB RAM, %d cores" % (prof, "auto-detected" if out["setting"] == "auto" else "set in Settings",
                                                          res["ram_mb"], res["cpus"]))

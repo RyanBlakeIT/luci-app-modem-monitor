@@ -1,0 +1,3018 @@
+msgid ""
+msgstr "Content-Type: text/plain; charset=UTF-8\n"
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d short dropout (longest %d s) in 1-second pings"
+msgid_plural "%d short dropouts (longest %d s) in 1-second pings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Router-to-modem Ethernet link (%s) went down %d time"
+msgid_plural "Router-to-modem Ethernet link (%s) went down %d times"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d Ethernet error on %s (CRC/alignment/collisions)"
+msgid_plural "%d Ethernet errors on %s (CRC/alignment/collisions)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%d hour"
+msgid_plural "%d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "of %d sample"
+msgid_plural "of %d samples"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d link drop"
+msgid_plural "%d link drops"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Dashed lines on the charts mark %d maintenance log entry (numbers match the Maintenance log below). Hover a chart for details."
+msgid_plural "Dashed lines on the charts mark %d maintenance log entries (numbers match the Maintenance log below). Hover a chart for details."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Median (%d test)"
+msgid_plural "Median (%d tests)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>Likely ingress on %d day</b>: most errors were on 3 adjacent channels."
+msgid_plural "<b>Likely ingress on %d days</b>: most errors were on 3 adjacent channels."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s outage, ~%s min"
+msgid_plural "%s outages, ~%s min"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s T3 timeout"
+msgid_plural "%s T3 timeouts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s T4 timeout"
+msgid_plural "%s T4 timeouts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "rebooted %s time on its own"
+msgid_plural "rebooted %s times on its own"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "lost signal and re-registered %s time without rebooting"
+msgid_plural "lost signal and re-registered %s times without rebooting"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(%s planned reboot listed below is not included.)"
+msgid_plural "(%s planned reboots listed below are not included.)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s path trace was saved during the loss."
+msgid_plural "%s path traces were saved during the loss."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s sample"
+msgid_plural "%s samples"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s path trace was saved during packet loss."
+msgid_plural "%s path traces were saved during packet loss."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s trace"
+msgid_plural "%s traces"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s short dropout"
+msgid_plural "%s short dropouts"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s speed test from the router: median %s Mb/s down and %s Mb/s up"
+msgid_plural "%s speed tests from the router: median %s Mb/s down and %s Mb/s up"
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s outage (modem unreachable or no internet), about %s minutes in total."
+msgid_plural "%s outages (modem unreachable or no internet), about %s minutes in total."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Ch %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Lowest channel"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Average"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Highest channel"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Internet"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "ISP gateway (first hop)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Short dropouts"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Worst 5% latency (p95)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Jitter"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Outdoor temperature"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Link errors"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Missed packets"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Modem status page didn't answer, but the internet was working (%s%% ping loss): not an outage"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Modem rebooted (uptime reset)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Modem lost signal and re-registered (no reboot; uptime kept counting)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Channels missing: %d of %d downstream, %d of %d upstream locked"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Link speed on %s changed to %s Mb/s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d packets missed by %s (NIC receive overrun: router CPU/buffer, not the cable)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Cable modem signal report – %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Cable modem signal report"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Newest sample %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Newest sample %s (modem unreachable: %s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No samples yet"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "report built %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s firmware %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "a sample every %d min, report rebuilt every %d min"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "a sample every %d min"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "No new samples for %s. Check that the modem-monitor service is running."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upstream transmit power"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Per channel. Power climbing toward the top of the range usually means signal loss in the line or tap. Above the range means the modem is shouting to be heard."
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream SNR"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "SC-QAM channels. Dips below the line indicate noise on the line."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "per interval"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Data the modem received too damaged to repair. Spikes line up with noise or ingress."
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Pings from this router to the internet and to %s’s gateway (the first hop past the modem). Loss to the gateway too means the problem is on the local cable segment; loss only further out is beyond it."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "the ISP"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Ping latency"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Average round-trip time to the internet and to the ISP gateway."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Router–modem Ethernet errors"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "CRC, alignment and collision counters on the router's WAN port. Should stay at zero; errors here point to the router–modem cable or ports, not %s."
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "your ISP"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Router NIC missed packets"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Packets the router's WAN port dropped because its receive buffer filled (router CPU/IRQ load). A router tuning issue, not a line or cable fault."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "count"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "From one ping per second to %s: runs of lost pings too short for the regular samples to catch (they show up in games and calls as freezes)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s’s gateway"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Jitter and worst latency"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "From the 1-second pings: p95 is the latency the slowest 5% of pings exceeded; jitter is the average change between consecutive pings."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "From Open-Meteo for the configured location. Compare with upstream power and errors: faults in outdoor cabling often change with temperature or rain."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No data yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%d min)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "T3 timeouts"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "upstream ranging failures"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "T4 timeouts"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "modem lost contact, reset"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upstream power warnings"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "dynamic range window violations"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "damaged downstream data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Peak upstream power"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "guideline max %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Modem reboots"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "uptime reset"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Re-registrations"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "lost signal, no reboot"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Modem unreachable"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Samples with packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "from 1-second pings"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Samples with missing channels"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "partial service"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "over 100 in one sample: router tuning"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "receive-buffer overruns"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "All data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "after #%d %s – %s (%s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Showing only data after <b>#%d %s</b> (%s): %s."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (when it ended)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the reboot itself isn’t counted)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b> (the first clean samples after it, so the work itself isn’t counted)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Counts, charts and tables start at <b>%s</b>."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Show all data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Latest"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Mb/s down / up · %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d%% / %d%% of plan"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Latency idle → load"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "ms (median)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "bufferbloat"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "no bufferbloat"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Below 80% of plan"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Failed tests"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d of %d"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "of SQM cap where lower"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "tests"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d failed"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "of %d"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Measured from this router; the router’s traffic shaping (SQM %s Mb/s) caps these results, so tests are judged against whichever is lower, the plan or the SQM limit."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d down"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%d up"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Measured from this router; traffic shaping on the router (SQM) caps these results."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Bars show each test as a percentage of your plan (%s down / %s up Mb/s), so download and upload share one scale."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Set your plan speeds under Settings → Speed tests to compare each test with what you pay for."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Latest error: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No tests yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: %s down%s / %s up%s Mb/s; latency %s ms idle, %s ms loaded"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Speed tests"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download % of plan"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload % of plan"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "plan"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Month"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Outages"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Minutes"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Re-registrations / reboots"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Days affected"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Credit (prorated / per day)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Outages you logged for times before monitoring; not measured"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%d logged)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Last off-router backup: %s (%s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Off-router backup failed %s: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No day in this range had 1,000+ uncorrectables, so there is no error pattern to judge."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: <b>%s%%</b> of %s on %s–%s MHz (ch %s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s on OFDM"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>Spread across the band</b> on %s."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No per-channel data yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No data in this period."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s per day (log scale)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s per %s h (log scale)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per channel and time"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "(+1 day)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(+%s h)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s</b> uncorrectables"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Daily summary (since the selected entry)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Daily summary (last 30 days)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Sync loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "DHCP/provisioning fail"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Power range (DRW)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectables"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Peak US power"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Reboots"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Re-reg."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Unreachable"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Loss samples"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Link drops"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "NIC missed"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Samples"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No samples in this period yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Start"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "End"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "About (min)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "What happened"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No incidents recorded since the selected entry."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No incidents recorded."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Time"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Type"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Message"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No event log entries since the selected entry."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No event log entries collected yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "loss starts at hop %d (%s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "no loss reached the destination"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Hop"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sent"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Avg ms"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Best"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Worst"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "uncorr/day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s h"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/maintenance.js root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "When"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "24 h before"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "24 h after"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "to %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "suggested"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "show data after this"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No maintenance entries yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No data files yet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream power rose as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream power fell as the outdoor temperature rose (correlation %s over %d hours, %s to %s %s). Levels that track temperature point to a temperature-sensitive fault outdoors, such as a corroded or loose connector or damaged cable."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Downstream power rose with temperature (correlation %s)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Downstream power fell with temperature (correlation %s)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "During %d hours with precipitation the modem saw %s uncorrectables per hour, against %s in dry hours, which suggests water getting into the outdoor cabling or tap."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Copied"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "100% packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Cable internet service problems: summary"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s to %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Period: <b>%s</b> to <b>%s</b>"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of %s days with data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "(data begins %s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "generated %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "modem %s firmware %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Days with problems"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Unexplained modem reboots"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Service problems were recorded on <b>%s of the %s days</b> with data."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem logged <b>%s</b> and <b>%s</b>. T3 means the modem's upstream ranging requests went unanswered; T4 means the %s network stopped answering and the modem had to reset its connection. Both point to the cable plant (line, tap, node), not to the equipment in the home."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair, worst on %s (%s)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "<b>%s uncorrectable codewords</b>: downstream data that arrived too damaged to repair."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "On <b>%s</b> the errors were concentrated on a few adjacent channels (%s). Errors confined to a narrow band are typical of <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or faulty tap."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: %s%% on %s–%s MHz"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Upstream transmit power reached <b>%s dBmV</b>, above the %s dBmV guideline, on %s: the modem had to transmit at or near its maximum to be heard, which suggests loss in the line or tap."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem %s and %s."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The modem %s."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "In %s with packet loss, pings to %s’s own gateway (the first hop past the modem) failed too, so the loss starts on the local cable segment, not further out on the internet."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Path traces (MTR) during packet loss: in %s of %s the loss began at <b>hop %s</b> (%s) and carried through to the destination"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "that hop is inside %s’s network, right after the modem"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Other starting points: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "hop %s (%s) ×%s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "One ping per second to %s’s gateway recorded <b>%s</b> (2 or more seconds with no reply, longest %s s) on %s. Interruptions this short are missed by ordinary checks but freeze calls, video and online games."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "In %s the modem was running on only part of its bonded channels (channels it normally holds had dropped), which lowers speed and reliability."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s down"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s up"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of them below 80% of the plan speed (%s Mb/s, or of the router’s own traffic-shaping limit where that is lower)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s of them below 80% of the plan speed (%s Mb/s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "The router's own traffic shaping can cap these, so a low result is a lead rather than proof."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The router recorded %s Ethernet errors on its connection to the modem."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "The router’s Ethernet connection to the modem recorded <b>no errors</b>, which rules out the home router and the router–modem cable."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "No problems were recorded in this period."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Findings"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Day by day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "T3 + T4 timeouts per day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Only days with problems are listed (%s)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Re-reg. events"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Peak US dBmV"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Unreachable samples"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Pattern"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "ingress? %s%% on %s–%s MHz"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "spread across band"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "modem log only"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "no data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Repairs, calls and changes"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "(auto-detected)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Left out of the counts"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Disruption caused by planned work (technician visits, reboots I started, changes to my own router or wiring) or by power failures at my home is not counted above, from the start of the work until the line settled. What those windows contained:"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Window"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Work"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "T3/T4"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Reboots / re-reg."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "All recorded data is counted, including any disruption caused by planned work."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Detail"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Timeouts logged by the modem (latest %s)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Timeouts logged by the modem"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Modem log message"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "How this was measured"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "The router polled the cable modem's status page every %s minutes, recording downstream and upstream signal levels, error counters and the modem's own event log, and pinged the internet each time. Timeouts are counted from the modem's event log. Guidelines used: upstream power %s–%s dBmV, downstream power %s to +%s dBmV, SNR at least %s dB. The full raw data (CSV) is available on request. Generated by luci-app-modem-monitor."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "text"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Time range"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Show data since"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Downstream errors by channel"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Uncorrectable codewords per downstream channel (rows, by frequency) over time (columns). Darker = more errors. Errors confined to a few adjacent rows usually mean <b>RF ingress</b>: an outside signal leaking into the cable through a damaged line, loose connector or bad tap. Errors across every row point to wideband noise or weak signal."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Maintenance log"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Repairs, calls, reboots and router changes, numbered to match the dashed markers on the charts. \"Before\" and \"after\" are the 24 hours on each side (median power range, uncorrectables per day, T3/T4 timeouts, upstream power warnings). Add or edit entries on the router's <b>Maintenance Log</b> tab or with <code>modem-monitor mark</code>."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Counts from the modem event log and from this router's polls. Rows with trouble are marked."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Incidents"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Times the modem couldn't be reached, pings failed completely, or the modem rebooted."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Outages by month"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Path traces during packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Saved automatically when pings lose packets (at most every 15 minutes), with MTR when the <code>mtr</code> package is installed (loss and latency per hop over several rounds), otherwise traceroute. The first hops after this router belong to the ISP. Loss that starts at one hop and carries through to the destination is real; loss at a single middle hop with clean hops after it is usually that router deprioritizing pings to itself."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Modem event log"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "New log entries collected since monitoring began. Login entries from this monitor are hidden."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Raw data (CSV)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid " value_json.%s "
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid " value_json.online "
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Click the letter to edit it before printing or copying."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Copy text"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Print / Save as PDF"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json root/www/luci-static/resources/view/modem-monitor/report.js root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Cable Modem"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+msgid "Signal Report"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json
+msgid "Settings"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-app-modem-monitor.json root/www/luci-static/resources/view/modem-monitor/maintenance.js root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Maintenance Log"
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-app-modem-monitor.json
+msgid "Grant access to the cable modem monitor"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Technician visit"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Call with ISP"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Outage"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Modem reboot"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Router change"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Wiring / attenuation change"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Power outage (home)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Other"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Command failed"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "What happened, e.g. \"Technician replaced the outside splitter and drop connector, job #12345\""
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Please describe what happened."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Add an entry"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Quick:"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Internet down. "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Power went out at home. "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Called the ISP about "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Changed "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Defaults to now. Use the time the work started."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Ended"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Optional. Shown as a shaded span on the charts; the \"after\" comparison starts here."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Add entry"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Clear"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Edit entry from %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Leave empty for a single point in time."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Cancel"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Save"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Entries"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "No entries yet."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Stored ID %s (used by the modem-monitor maint-* commands)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "suggested automatically"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Keep this automatic entry"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Confirm"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Edit"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Delete entry #%s (%s)?"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Delete"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "Entries (%d)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+#, c-format
+msgid "%d automatic suggestion(s) to review. Confirm the ones that are right, edit them to add detail, or delete false alarms."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/maintenance.js
+msgid "Record technician visits, calls with your ISP, reboots and router changes. Each entry shows up as a numbered marker on the Signal Report charts with a 24-hour before/after comparison, and you can filter the report to show only data after any entry. Modem reboots, loss-of-signal events, level shifts and router reboots are suggested automatically."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No release notes."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Working… this can take up to a minute."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Done."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Command failed: "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Preparing download"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Packaging all data…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Export failed."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Downloaded %s (%s). MAC and public IP addresses are masked."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Export failed: "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Complaint summary"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "A one-page, printable summary for a date range: findings in plain language, day-by-day counts, repairs and calls from the maintenance log, outages and the timeouts the modem logged. Print it or save it as a PDF for your ISP or a regulator."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "From"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "To"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Leave out disruption caused by planned work (tech visits, reboots I started, router and wiring changes). The summary lists what was left out."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Building the summary…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Complaint summary ready"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%s to %s. It opens in a new tab; use its \"Print / Save as PDF\" button."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Close"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open summary"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Build summary"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit request letter"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Drafts a letter asking your ISP for a credit for the outages recorded in a month, leaving out planned work. Your name, account number, address and monthly price come from Settings → Outage credits. You can edit the letter before printing or copying it."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit letter ready"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Opens in a new tab. Click the text to edit it, then use Print / Save as PDF or Copy text."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open letter"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Draft letter"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Optional: why (e.g. fresh baseline after tech visit)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reboot the cable modem?"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Internet access drops for about 2 to 4 minutes while the modem restarts and re-registers. The reboot is recorded in the maintenance log with the exact time."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Rebooting modem"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Sending the reboot command…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Reboot sent: %s. Samples will fail for a few minutes while the modem restarts."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reboot modem"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Update available: version %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "(installed: %s)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "What's new"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Install update"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s (installed: %s). This update includes %d releases; changes in each are listed below, newest first."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s (installed: %s). "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open the release on GitHub"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The package is downloaded from GitHub, checked against the size and SHA-256 checksum GitHub publishes, then installed with the package manager. Your settings and data are kept. Monitoring pauses for a few seconds while the service restarts."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Install %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "What's new since %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "What's new in %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Downloading…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Installing version %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Downloading, verifying and installing. Please keep this page open; it takes about half a minute."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Show progress"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Update installed"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Update failed"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "Version %s is installed."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The update was not installed."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The download matched GitHub's published checksum and carried a valid project signature. "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "The download matched GitHub's published checksum. "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Your settings and data are unchanged. Reload the page to use the new version; if a tab looks out of date, log out of LuCI and back in."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Nothing was changed if the download or signature check failed. The log below says why. You can also install manually from the release page."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Installation log"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Reload"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No result after 3 minutes; check System → Software or run: logread -e modem-monitor"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d automatic maintenance suggestion(s) to review on the "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid " tab."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+#, c-format
+msgid "%d maintenance log entr%s. Add or edit them on the "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid " tab; the report can show only data after any entry (\"Show data since\")."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Taking a sample"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Take a sample now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Rebuilding report"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Rebuild report"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Download all data"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Credit letter"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Open in new tab"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "No report yet. Set the modem password under Settings, then click \"Take a sample now\". The report fills in as samples accumulate (one every 5 minutes by default)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Signal levels, error counters and event log from the cable modem, sampled by this router. Use \"Download all data\" or the CSV files at the bottom of the report as evidence for your ISP or a regulator."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Version %s; version %s is available (see the Updates tab)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Version %s."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Up to date."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Testing modem connection"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Logging in to the modem…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem connection test"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Test failed to run: "
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Cable Modem Monitor"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Polls the cable modem (tested with the Arris SURFboard S33) for signal levels, error counters and its event log, and pings the internet, every few minutes. Save & Apply, then use \"Test connection\" on the Modem tab."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Test connection"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Logs in to the modem with the saved settings and shows what it returns. Save & Apply first."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Enable monitoring"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "ISP name"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Shown in the report title and text, e.g. \"Comcast\" or \"Spectrum\"."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Tile on Status → Overview"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Shows current levels and today's errors on the router's main status page."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report title"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Replaces \"Cable modem signal report\"."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report note"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional line shown under the report title, e.g. \"Account 12345 · Complaint 67890 · 123 Main St\"."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Report language"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "For the report and the complaint summary. Auto follows the LuCI language (System → Language). Text without a translation stays in English. The credit letter is always in English."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto (same as LuCI)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem type"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto-detect works for most modems. Tested: Arris S33. Also supported, from published page layouts (please report how it goes): S34, SB8200, SB6183, SB6190 and Netgear CM600 to CM3000. Rebooting from the router works on S33/S34 only; the Netgear event log isn't read yet."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto-detect"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Arris S33 / S34 (HNAP)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Arris SB8200 / SB6183 / SB6190 (HTML pages)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Netgear CM series"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Username"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Password"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The modem web UI password. On the S33 the default is usually the last 8 characters of the serial number on the label (case-sensitive), unless you changed it."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sample every"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How often the modem is read and the pings are run. Pick from the list or type a number of seconds (60 to 3600). Shorter catches brief problems in more detail; 5 minutes is plenty for a complaint record."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "(recommended)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How often the report page is refreshed with new samples. Samples are recorded either way. \"After every sample\" always follows the sample rate, even if you change it later. Or type a number of seconds, no shorter than the sample rate."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "After every sample"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Every %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Can't be more often than the sample rate (%s). Choose \"After every sample\" or a longer interval."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How the router reaches the modem"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host route (recommended): adds a route to the modem address over the WAN port and no extra address. Alias: adds a 192.168.100.x address to the WAN port (labelled <em>wan-device</em>:mm); DDNS clients set to read the WAN interface (ip_source=interface) can mistake it for your public IP. Off: you set up access yourself."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host route (recommended)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alias address on the WAN port"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Off"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alias address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Reboot: EEE setting to keep"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The modem's reboot command also re-sends its Energy-Efficient Ethernet and LED settings. They are read live from the modem first; these are only used if that read fails. Match what the modem's Configuration page shows."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "0 (EEE off)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1 (EEE on)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Reboot: LED setting to keep"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1 (LEDs on)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "0 (LEDs off)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alerts"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Phone or email notifications when the line misbehaves. Turn alerts on under General, pick what to be told about, then fill in one or more services (ntfy is the easiest: free, no account). Alerts raised while the internet is down are sent once it is back."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "General"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "ntfy"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Pushover"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Telegram"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Webhook"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Email"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Daily summary"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send alerts"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Alert on"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem unreachable / back online"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem rebooted on its own"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem re-registered (lost signal)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "T3/T4 timeouts"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Uncorrectable error spike"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power above the guideline"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem lost bonded channels"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Short dropouts (needs the 1-second probe)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "T3/T4 timeouts within an hour"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Uncorrectables in one sample"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Packet loss in one sample (%)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Failed samples in a row before \"unreachable\""
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Short dropouts in one sample"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Repeat the same alert at most every (minutes)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Test"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sends a test to every service that is filled in and shows which worked. Uses the saved settings, so Save & Apply first."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send a test alert"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No answer."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Topic or URL"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Install the free <a href=\"https://ntfy.sh\" target=\"_blank\" rel=\"noopener\">ntfy</a> app and subscribe to a topic name. Enter the same name here (sent to ntfy.sh), or a full URL such as https://ntfy.example.com/modem for a self-hosted server. Anyone who knows a public topic name can read it, so pick something long and random."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Access token"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Only for protected topics."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "User key"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "From your <a href=\"https://pushover.net\" target=\"_blank\" rel=\"noopener\">Pushover</a> dashboard."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "App token"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Create an application in Pushover and paste its API token."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Bot token"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Create a bot by messaging @BotFather in Telegram; it replies with the token."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Chat ID"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send your bot a message, then open https://api.telegram.org/bot&lt;token&gt;/getUpdates and copy the number after \"chat\":{\"id\":"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Webhook URL"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Receives a JSON POST: {\"title\", \"message\", \"kind\", \"priority\", \"ts\", \"host\"}. Works with Home Assistant automations, n8n, Node-RED and similar."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send to"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Needs a working sendmail on the router: install the msmtp package and set it up with your mail provider (for Gmail, use an app password)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "From address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send a daily summary"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Each morning, one notification summarizing yesterday (timeouts, errors, levels, outages, dropouts), sent to the services on the other tabs. Quiet days are worth having on record too."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send at"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Try it"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Send yesterday's summary now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Line quality"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "1-second latency probe"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Sends one small ping per second (about 1 KB/s) to catch jitter and short dropouts of a few seconds that the regular samples miss. Shown on the report, in alerts, the daily summary and the complaint summary."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Probe target"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "\"gateway\" = the ISP's first hop past the modem (recommended: it measures your cable segment). Or an address such as 1.1.1.1. Some ISP gateways answer pings at low priority, which can add occasional latency spikes of their own."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Seconds without reply that count as a dropout"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Watch for missing channels"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Flags samples where the modem holds fewer bonded channels than it did in the last 24 hours (partial service), on the report and in alerts."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Network & weather"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Ping the ISP gateway"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Also pings the first hop past the modem (the WAN default gateway). If it loses packets too, the problem is on the local cable segment rather than further out on the internet."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Gateway address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Leave empty to use the WAN default gateway."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "auto"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "In use now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "ISP gateway: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "not detected"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "1-second probe: %s (%s)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "tried: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Trace the path during packet loss"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Saves a path trace to the first ping target when packets are lost (at most every 15 minutes), shown on the report and summarized in the complaint summary. With the <code>mtr</code> package installed (<code>apk add mtr-json</code>, or <code>mtr-nojson</code>), MTR measures loss and latency at every hop over several rounds and shows where the loss starts; otherwise a plain traceroute is saved."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MTR rounds"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Probes per hop; each round takes about a second."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Path trace tool"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "unknown"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "MTR is installed%s and is used for path traces."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MTR is not installed, so path traces use traceroute (no per-hop loss). Install it with <code>apk add mtr-json</code>, then reload this page."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Traces the path to the first ping target now (takes about %d seconds) and saves it with the others on the report."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run a path trace now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Path trace"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Tracing the path…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Worst ms"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Weather: latitude"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Records outdoor temperature and precipitation from <a href=\"https://open-meteo.com\" target=\"_blank\" rel=\"noopener\">Open-Meteo</a> (free, no account) so the report can show whether levels or errors follow the weather. Two decimals (about 1 km) is plenty. Find yours by right-clicking a spot in Google Maps."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Weather: longitude"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Temperature unit"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No location set yet. Enter a latitude and longitude, then Save & Apply."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "precipitation %s %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "fetched %s; Open-Meteo observation %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No reading yet."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Last attempt failed: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Latest reading"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetched with each sample, at most every 30 minutes. \"Fetch now\" uses the saved location, so Save & Apply after changing it."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetch now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Fetching…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No answer from the monitor."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Outage credits"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Totals outages per month on the report (leaving out planned work) and drafts a credit-request letter from the Cable Modem page."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Track outage credits"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Monthly price ($)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Used to estimate the credit."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Your name"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Account number"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Service address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional daily download and upload test from the router (default server: Cloudflare), with latency measured while idle and under load. Each test uses up to the data limit below in each direction, so mind any data cap. Traffic shaping (SQM) on the router caps the results."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Daily speed test"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run at (hour)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A random minute within the hour is used."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Seconds per direction"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data limit per direction (MB)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The test stops at this much data or at the time limit, whichever comes first. Unlimited uses only the time limit: at gigabit speed that is about 1.2 GB per direction for a 10-second test. Pick from the list or type a number."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Unlimited (time limit only)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Plan download (Mb/s)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional, in megabits per second (e.g. 1000 for a gigabit plan). Shown on the chart; the complaint summary counts tests below 80% of it."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Plan upload (Mb/s)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "In megabits per second, e.g. 50."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Server"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Any server with Cloudflare-style /__down and /__up endpoints."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No results yet."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Last run: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "never"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "a test is running now…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "next scheduled: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "daily tests are off"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Down Mb/s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Up Mb/s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Latency idle / load (ms)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data down / up (MB)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Recent results"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run a speed test now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Running: about %d seconds…"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Backup"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Copies the data files off the router once a night, so a failed SD card or USB drive doesn't take your history with it. Nothing is deleted at the destination."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Nightly backup"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Destination"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A mounted folder (for example a NAS share at /mnt/nas/modem-monitor), or <code>user@host:/path</code> over SSH. For SSH, install <code>rsync</code> (or <code>openssh-client</code>) and add this router's public key (<code>dropbearkey -y -f /root/.ssh/id_dropbear</code>) to the other machine's authorized_keys."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "SSH key"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Only for user@host destinations."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Back up at"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Back up now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "(uses the saved settings)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Integrations"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "<b>Prometheus:</b> scrape <code>http://&lt;router&gt;/modem-monitor/metrics.txt</code> (updated every sample). <b>Zabbix:</b> import <code>examples/zabbix/modem_monitor_by_http.yaml</code> from the GitHub repository and link it to the router host; it reads <code>/modem-monitor/latest.json</code>. <b>Home Assistant:</b> fill in MQTT below; sensors appear automatically through MQTT discovery."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Extra metrics file"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional: also write the Prometheus metrics to this path, for a node-exporter textfile collector."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT broker"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Host name or IP. Needs the <code>mosquitto-client-ssl</code> (or <code>-nossl</code>) package. Leave empty to turn MQTT off. Alerts are also published to <em>topic</em>/alert."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT port"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT user"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT password"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Use TLS"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Usually port 8883; needs mosquitto-client-ssl."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "MQTT base topic"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Home Assistant discovery"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Storage & pings"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Data directory"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "CSV history is kept here (a few MB per month). Chosen automatically on first install: the largest persistent mount with 512 MB or more free (/data, /mnt/*, /srv/*, /opt/*), otherwise /root. /tmp is lost on reboot."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Keep history (days)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Compress old months"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "gzip monthly data files older than last month (about 10x smaller). Reports, summaries and exports read them as usual."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Full"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lite"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Resource profile"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "How much memory the monitor uses to save time. <strong>Full</strong> keeps this month's and last month's data in memory, so a report rebuild only reads what is new: several times faster, using a few tens of MB more RAM. <strong>Lite</strong> keeps nothing between rebuilds and builds the report in a short-lived helper, so the always-running service stays small; rebuilds take longer. Every feature works the same and the reports are identical either way. Auto picks Full with at least %d MB of RAM and 2 CPU cores."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Auto (%s on this router)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Full: faster, uses more memory"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lite: smaller, slower rebuilds"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "This router"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%s of RAM, %d CPU cores"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "detected profile: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "using: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "CPU priority"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How the monitor (and the pings, path traces and speed tests it starts) shares the CPU with routing. Low means anything else on the router always goes first."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Normal"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lower"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Low (recommended)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Lowest"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Run on CPU cores"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional. Keeps the monitor on these cores only, for example <code>2 3</code> on a 4-core router whose cores 0 and 1 handle network traffic (see which cores your network interrupts use in <code>/proc/interrupts</code>). Empty: any core. Takes effect when the service restarts (Save & Apply)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "any"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Core numbers separated by spaces, e.g. 2 3"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Modem-facing network port"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Error and link-drop counters are recorded for this port. Leave empty to use the device of the \"wan\" interface."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "auto (wan interface)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Ping targets"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Space-separated."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Guideline ranges"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Shaded \"healthy\" bands on the charts. These are common DOCSIS 3.1 guidelines, not your ISP's official specs."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power min (dBmV)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Upstream power max (dBmV)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream power min (dBmV)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream power max (dBmV)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Downstream SNR min (dB)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Updates"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Checks the GitHub repository for a newer release every 6 hours. When one exists, the Signal Report page offers to install it; nothing is installed without your click."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Version"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "version %s is available"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "install it from the Signal Report page"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "up to date"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "last checked %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Check for updates automatically"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "GitHub repository"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "owner/name; change this if you use a fork."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Check now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d s ago"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d min ago"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d h ago"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream power"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s ch"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "guide %s…%s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s channels locked; guideline range %s to %s dBmV"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "lowest channel"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "min %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Upstream power"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Timeouts today"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "T3 %d · T4 %d"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Uncorrectables today"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "damaged data"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Downstream codewords too damaged to repair, since midnight"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "ISP gateway %s%%"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "last sample"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Speed test"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "failed"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%s→%s ms"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Download / upload; latency idle → under load"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Jitter / dropouts"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "%d short dropouts today"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online – channels missing"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online – problems today"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Online"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "missing: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+#, c-format
+msgid "Last sample %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Open the signal report"
+msgstr ""
+

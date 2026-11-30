@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.2
+- **Translations: groundwork for other languages.**
+  - One gettext catalog per language (`po/<lang>/modem-monitor.po`) now covers the LuCI pages and the report and complaint summary the monitor builds itself. The package build compiles each catalog for LuCI and for the generated pages, and includes them.
+  - Every piece of text in the report and the complaint summary, and the incident and weather messages written by the monitor, is marked for translation (about 700 strings in total). Sentences that used to be glued together from fragments are now whole sentences with placeholders, so they can be translated properly, including plural forms and changes to word order.
+  - New **Report language** setting (Settings → Modem): Auto follows LuCI's language. The credit letter stays in English.
+  - `tools/i18n.py` extracts strings and checks coverage. CI fails if the template is out of date, and tests a translated build end to end.
+- With no translation installed, the pages read exactly as before. This was checked by comparing the rendered text of the old and new report and summary for every time range. The one intended difference is grammar: "Median (1 tests)" now reads "Median (1 test)".
+
 ## 1.9.1
 - **Fixed: false level dips when the modem loses signal.** While the modem is losing or reacquiring signal (coax unplugged, a tech at work, an outage), it reports placeholder values for channels that aren't locked. An S33 shows -52 dBmV and 0 dB SNR. These went straight into the samples, so the charts showed huge downstream dips, and the level-shift detection and level alerts could react to them. Levels are now taken from locked channels only, and a sample with nothing locked records no levels.
 - **Older samples are cleaned up in the report too.** Samples from earlier versions whose downstream levels are clearly placeholders (SNR 0 or power below -25 dBmV) are shown with no levels instead of as dips. Only the levels are dropped: errors, reboots and re-registrations in those samples still count, and the data files are not changed.

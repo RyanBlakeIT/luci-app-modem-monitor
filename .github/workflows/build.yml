@@ -23,6 +23,9 @@ jobs:
           for f in root/www/luci-static/resources/view/modem-monitor/*.js; do node --check "$f"; done
           for f in root/usr/share/luci/menu.d/*.json root/usr/share/rpcd/acl.d/*.json; do python3 -m json.tool "$f" >/dev/null; done
           python3 -c "import yaml; yaml.safe_load(open('examples/zabbix/modem_monitor_by_http.yaml'))"
+          # the translation template must match the strings in the code
+          python3 tools/i18n.py check
+          if command -v msgfmt >/dev/null; then for po in po/*/*.po po/templates/*.pot; do [ -f "$po" ] && msgfmt --check-format -o /dev/null "$po"; done; fi
 
       - name: Smoke test against the mock modem
         run: |
@@ -40,6 +43,7 @@ jobs:
           python3 root/usr/bin/modem-monitor poll
           python3 root/usr/bin/modem-monitor summary
           python3 test/cache_equiv.py
+          python3 test/i18n_test.py
           python3 root/usr/bin/modem-monitor resources
           test -s /tmp/mm-www/summary.html
           grep -q '^modem_up 1' /tmp/mm-www/metrics.txt
@@ -72,6 +76,13 @@ jobs:
           meson setup build -Ddocs=disabled -Dlua=disabled -Dzstd=disabled -Dtests=disabled -Dhelp=disabled -Dcrypto_backend=openssl
           ninja -C build
 
+      - name: Build po2lmo (LuCI translation compiler)
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/openwrt/luci /tmp/luci
+          git -C /tmp/luci sparse-checkout set modules/luci-base/src
+          make -C /tmp/luci/modules/luci-base/src contrib/lemon lib/plural_formula.c
+          make -C /tmp/luci/modules/luci-base/src po2lmo FPIC=-fPIC
+
       - name: Build package (signed when the APK_SIGN_KEY secret is set)
         env:
           APK_SIGN_KEY: ${{ secrets.APK_SIGN_KEY }}
@@ -86,7 +97,7 @@ jobs:
             cp root/etc/apk/keys/luci-app-modem-monitor.pem out/luci-app-modem-monitor.pem
             export SIGN_KEY="$RUNNER_TEMP/sign.pem"
           fi
-          APK=/tmp/apk-tools/build/src/apk MAINTAINER=RyanBlakeIT URL=https://github.com/${{ github.repository }} ./build.sh
+          PO2LMO=/tmp/luci/modules/luci-base/src/po2lmo APK=/tmp/apk-tools/build/src/apk MAINTAINER=RyanBlakeIT URL=https://github.com/${{ github.repository }} ./build.sh
           rm -f "$RUNNER_TEMP/sign.pem"
           if [ -f out/luci-app-modem-monitor.pem ]; then
             # prove the signature verifies with the published public key

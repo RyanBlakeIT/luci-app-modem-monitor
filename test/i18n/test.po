@@ -1,0 +1,33 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Time range"
+msgstr "时间范围"
+
+msgid "Packet loss"
+msgstr "丢包"
+
+msgid "Ch %s"
+msgstr "信道 %s"
+
+msgid "of %d sample"
+msgid_plural "of %d samples"
+msgstr[0] "共 %d 个样本"
+
+msgid "Newest sample %s"
+msgstr "最新样本 %s"
+
+msgid "Modem rebooted (uptime reset)"
+msgstr "调制解调器重启（运行时间清零）"
+
+msgid "Findings"
+msgstr "调查结果"
+
+msgid "%s outage, ~%s min"
+msgid_plural "%s outages, ~%s min"
+msgstr[0] "%s 次断网，约 %s 分钟"
+
+msgid "Print / Save as PDF"
+msgstr "打印 / 另存为 PDF"

@@ -108,6 +108,14 @@ return view.extend({
 			_('Optional line shown under the report title, e.g. "Account 12345 \u00b7 Complaint 67890 \u00b7 123 Main St".'));
 		o.optional = true;
 
+		o = s.option(form.ListValue, 'language', _('Report language'),
+			_('For the report and the complaint summary. Auto follows the LuCI language (System \u2192 Language). Text without a translation stays in English. The credit letter is always in English.'));
+		o.value('auto', _('Auto (same as LuCI)'));
+		o.value('en', 'English');
+		((rsc && rsc.langs) || []).forEach(function(l) { if (l != 'en') o.value(l, l); });
+		o.default = 'auto';
+		o.rmempty = false;
+
 		o = s.option(form.ListValue, 'modem_type', _('Modem type'),
 			_('Auto-detect works for most modems. Tested: Arris S33. Also supported, from published page layouts (please report how it goes): S34, SB8200, SB6183, SB6190 and Netgear CM600 to CM3000. Rebooting from the router works on S33/S34 only; the Netgear event log isn\'t read yet.'));
 		o.value('auto', _('Auto-detect'));
