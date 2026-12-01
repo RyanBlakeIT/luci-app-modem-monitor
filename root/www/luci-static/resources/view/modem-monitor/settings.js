@@ -403,11 +403,11 @@ return view.extend({
 								'%</td><td class="td">' + h.sent + '</td><td class="td">' + (h.avg == null ? '\u2013' : h.avg) + '</td><td class="td">' + (h.worst == null ? '\u2013' : h.worst) + '</td></tr>';
 						}).join('') + '</table>';
 					body = E('div', {}, [
-						E('p', {}, traceTitle(r) + ' \u00b7 ' + (r.start ? _('loss starts at hop %d (%s)').format(r.start.hop, r.start.host) : _('no loss reached the destination'))),
+						E('p', {}, esc(traceTitle(r)) + ' \u00b7 ' + (r.start ? _('loss starts at hop %d (%s)').format(r.start.hop, esc(r.start.host)) : _('no loss reached the destination'))),
 						E('div', { 'style': 'max-height:50vh;overflow:auto' }, [ (function() { var d = E('div'); d.innerHTML = html; return d; })() ])
 					]);
 				} else
-					body = E('div', {}, [ E('p', {}, traceTitle(r)), E('pre', { 'style': 'white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:13px' }, r.out) ]);
+					body = E('div', {}, [ E('p', {}, esc(traceTitle(r))), E('pre', { 'style': 'white-space:pre-wrap;max-height:50vh;overflow:auto;font-size:13px' }, r.out) ]);
 				ui.showModal(_('Path trace'), [ body, E('div', { 'class': 'right' }, E('button', { 'class': 'btn', 'click': ui.hideModal }, _('Close'))) ]);
 			});
 		};

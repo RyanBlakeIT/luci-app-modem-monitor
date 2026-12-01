@@ -247,7 +247,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.3"
+VERSION = "1.9.4"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {

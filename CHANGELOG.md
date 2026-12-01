@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.4
+- **Simplified Chinese (简体中文)**, contributed by @ntbowen: the LuCI pages, the report and the complaint summary are fully translated. Choose 简体中文 under System → Language (the report follows, or set Report language).
+- LuCI pages: more sentences that were built from fragments are now whole sentences. The quick-log buttons fill in a complete sentence, and path trace titles use the structured fields.
+- Settings: path trace titles and hop names are escaped before they're shown.
+
 ## 1.9.3
 - **Translations, follow-up to 1.9.2:**
   - The string scanner no longer picks up Home Assistant's `{{ value_json.… }}` templates as text to translate. It only reads `{{…}}` inside the page templates.
