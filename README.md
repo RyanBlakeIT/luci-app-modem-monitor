@@ -6,6 +6,8 @@ Every 5 minutes the router reads the modem's signal levels, error counters and e
 
 ![Report](docs/report.png)
 
+> ⭐ **Using this?** Please [star the repository](https://github.com/RyanBlakeIT/luci-app-modem-monitor/stargazers) (the ☆ Star button at the top of the page). It's the simplest way to show the project is useful, and it helps decide what to work on next. Found a bug or want support for another modem or ISP? [Open an issue](https://github.com/RyanBlakeIT/luci-app-modem-monitor/issues).
+
 ## Features
 
 - **Signal history:** downstream power and SNR, upstream transmit power per channel, and corrected and uncorrectable codewords.
