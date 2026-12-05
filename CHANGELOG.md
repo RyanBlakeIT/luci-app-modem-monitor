@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.9.6
+- **More outage maps:** AT&T (internet, by ZIP code) and Xfinity/Comcast (by service address). Both were checked against outages they were listing at the time.
+- **Outage maps are now modules,** one small file per ISP, loaded only when selected. The Settings list shows whichever modules are installed.
+- **Look up now tests what you've typed,** before it is saved. If it works and the settings aren't saved yet, it offers **Save & Apply**.
+- The ZIP code and address boxes tell the browser what they hold, so autofill no longer offers unrelated saved data, such as a license number.
+- `modem-monitor outage-check` accepts `--provider`, `--zip`, `--address`, `--url` and `--phrase`, and reports a missing setting as an error instead of crashing.
+
 ## 1.9.5
 - **ISP outage map during packet loss** (optional, Settings → Network & weather):
   - While packets are being lost, the monitor looks up the ISP's public outage map for your ZIP code(s), at most every 15 minutes.

@@ -2430,6 +2430,15 @@ msgid "Outage map"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Maps marked experimental have not yet been confirmed during a real outage; if you see one work (or fail), please report it on GitHub."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "%s (experimental)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "ZIP code(s)"
 msgstr ""
 
@@ -2447,11 +2456,43 @@ msgid "Not a 5-digit ZIP code: %s"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Service address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Street address with city, state and ZIP code, as on your bill, e.g. \"123 Main St, Springfield, VA 12345\". This map looks up outages by address. It is stored only on this router and sent only to that ISP."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Status page URL"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A page that shows the outage status as plain text without needing JavaScript or a login."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Text shown when there is no outage"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "If the page contains this text, no outage is recorded; otherwise an outage is recorded. Matching ignores upper/lower case."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Look up now"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
-msgid "Checks the outage map with the saved settings and shows the result. Nothing is recorded."
+msgid "Checks the outage map with what is entered above, saved or not, and shows the result. Nothing is recorded."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Not now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Save & Apply"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
@@ -2460,6 +2501,10 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "No result"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "The lookup worked. Save these outage map settings?"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
@@ -2585,10 +2630,6 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Account number"
-msgstr ""
-
-#: root/www/luci-static/resources/view/modem-monitor/settings.js
-msgid "Service address"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js

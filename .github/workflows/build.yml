@@ -45,6 +45,7 @@ jobs:
           python3 root/usr/bin/modem-monitor summary
           python3 test/cache_equiv.py
           python3 test/i18n_test.py
+          python3 test/outage_test.py
           python3 root/usr/bin/modem-monitor resources
           test -s /tmp/mm-www/summary.html
           grep -q '^modem_up 1' /tmp/mm-www/metrics.txt

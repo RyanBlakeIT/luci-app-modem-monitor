@@ -166,7 +166,17 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 
 ## ISP outage map (optional)
 
-Settings → Network & weather → **Check the ISP outage map during packet loss** looks up your ISP's public outage map for your ZIP code while packets are being lost: at most every 15 minutes, and retried once the connection is back if the internet was down. It records whether an outage was listed for your area and its reason, declared time and estimated restoration time. The report shows these lookups, and the complaint summary states how many lookups found an acknowledged outage. Supported maps: **Breezeline**. The ZIP code is kept in your router's settings only. `modem-monitor outage-check` runs a lookup by hand.
+Settings → Network & weather → **Check the ISP outage map during packet loss** looks up your ISP's public outage map for your ZIP code while packets are being lost: at most every 15 minutes, and retried once the connection is back if the internet was down. It records whether an outage was listed for your area and its reason, declared time and estimated restoration time. The report shows these lookups, and the complaint summary states how many lookups found an acknowledged outage.
+
+| Map | Looks up by |
+|---|---|
+| Breezeline | ZIP code |
+| AT&T (fiber / U-verse / DSL internet) | ZIP code |
+| Xfinity (Comcast) | Service address (outages in its ZIP code, plus any extra ZIP codes you add) |
+
+Your ZIP code and address are kept in your router's settings only, and are sent only to that ISP. **Look up now** in Settings tests what you've typed before you save it. `modem-monitor outage-check [--provider P] [--zip Z] [--address A]` runs a lookup by hand. Verizon's network status needs an account login, and Downdetector blocks automated lookups, so neither is supported.
+
+Each map is a small module in `/usr/share/modem-monitor/outage/`, loaded only when it's selected. To add one, copy `breezeline.py`: set `NAME`, `NEEDS` (`zip`, `address` or `url`) and `EXPERIMENTAL`, and write `lookup(ctx)`. The interface is described at the top of that file. Add canned responses for it to `test/outage_test.py`.
 
 ## Translations
 

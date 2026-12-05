@@ -91,12 +91,15 @@ return view.extend({
 			}), null),
 			L.resolveDefault(fs.exec('/usr/bin/modem-monitor', [ 'resources', '--json' ]).then(function(r) {
 				try { return JSON.parse(r.stdout || 'null'); } catch (e) { return null; }
+			}), null),
+			L.resolveDefault(fs.exec('/usr/bin/modem-monitor', [ 'outage-providers' ]).then(function(r) {
+				try { return JSON.parse(r.stdout || 'null'); } catch (e) { return null; }
 			}), null)
 		]);
 	},
 
 	render: function(data) {
-		var m, s, o, ver = data[0], upd = data[1], wx = data[2], sp = data[3], trs = data[4], rsc = data[5], self = this;
+		var m, s, o, ver = data[0], upd = data[1], wx = data[2], sp = data[3], trs = data[4], rsc = data[5], omp = data[6] || { breezeline: { name: 'Breezeline', needs: 'zip' } }, self = this;
 
 		m = new form.Map('modem_monitor', _('Cable Modem Monitor'),
 			_('Polls the cable modem (tested with the Arris SURFboard S33) for signal levels, error counters and its event log, and pings the internet, every few minutes. Save & Apply, then use "Test connection" on the Modem tab.') + ' ' + versionLine(ver, upd));
@@ -378,15 +381,21 @@ return view.extend({
 		o.default = '0';
 		o.rmempty = false;
 
-		o = s.option(form.ListValue, 'outage_provider', _('Outage map'));
-		o.value('breezeline', 'Breezeline');
+		var ompIds = Object.keys(omp).sort(function(a, b) { return omp[a].name.localeCompare(omp[b].name); });
+		var needing = function(kind) { return ompIds.filter(function(id) { return omp[id].needs == kind; }); };
+
+		o = s.option(form.ListValue, 'outage_provider', _('Outage map'),
+			_('Maps marked experimental have not yet been confirmed during a real outage; if you see one work (or fail), please report it on GitHub.'));
+		ompIds.forEach(function(id) {
+			o.value(id, omp[id].experimental ? _('%s (experimental)').format(omp[id].name) : omp[id].name);
+		});
 		o.default = 'breezeline';
 		o.depends('outage_check', '1');
 
 		o = s.option(form.Value, 'outage_zip', _('ZIP code(s)'),
 			_('Five-digit ZIP code of the service address. Add neighboring ZIP codes separated by spaces (up to 5).'));
 		o.placeholder = '12345';
-		o.depends('outage_check', '1');
+		needing('zip').forEach(function(id) { o.depends({ outage_check: '1', outage_provider: id }); });
 		o.validate = function(section_id, value) {
 			if (!value) return true;
 			var z = value.trim().split(/[\s,;]+/);
@@ -395,26 +404,87 @@ return view.extend({
 				if (!/^\d{5}$/.test(z[i])) return _('Not a 5-digit ZIP code: %s').format(z[i]);
 			return true;
 		};
+		o.renderWidget = function() {
+			var node = form.Value.prototype.renderWidget.apply(this, arguments);
+			var inp = node.querySelector ? (node.matches('input') ? node : node.querySelector('input')) : null;
+			if (inp) { inp.setAttribute('autocomplete', 'postal-code'); inp.setAttribute('spellcheck', 'false'); }
+			return node;
+		};
+
+		o = s.option(form.Value, 'outage_address', _('Service address'),
+			_('Street address with city, state and ZIP code, as on your bill, e.g. "123 Main St, Springfield, VA 12345". This map looks up outages by address. It is stored only on this router and sent only to that ISP.'));
+		o.placeholder = '123 Main St, Springfield, VA 12345';
+		needing('address').forEach(function(id) { o.depends({ outage_check: '1', outage_provider: id }); });
+		o.renderWidget = function() {
+			var node = form.Value.prototype.renderWidget.apply(this, arguments);
+			var inp = node.querySelector ? (node.matches('input') ? node : node.querySelector('input')) : null;
+			if (inp) { inp.setAttribute('autocomplete', 'street-address'); inp.setAttribute('spellcheck', 'false'); }
+			return node;
+		};
+
+		o = s.option(form.Value, 'outage_url', _('Status page URL'),
+			_('A page that shows the outage status as plain text without needing JavaScript or a login.'));
+		o.placeholder = 'https://status.example.net/';
+		o.datatype = 'string';
+		needing('url').forEach(function(id) { o.depends({ outage_check: '1', outage_provider: id }); });
+		o.renderWidget = function() {
+			var node = form.Value.prototype.renderWidget.apply(this, arguments);
+			var inp = node.querySelector ? (node.matches('input') ? node : node.querySelector('input')) : null;
+			if (inp) { inp.setAttribute('autocomplete', 'url'); inp.setAttribute('spellcheck', 'false'); }
+			return node;
+		};
+
+		o = s.option(form.Value, 'outage_phrase', _('Text shown when there is no outage'),
+			_('If the page contains this text, no outage is recorded; otherwise an outage is recorded. Matching ignores upper/lower case.'));
+		o.placeholder = 'All systems operational';
+		needing('url').forEach(function(id) { o.depends({ outage_check: '1', outage_provider: id }); });
+		o.renderWidget = function() {
+			var node = form.Value.prototype.renderWidget.apply(this, arguments);
+			var inp = node.querySelector ? (node.matches('input') ? node : node.querySelector('input')) : null;
+			if (inp) { inp.setAttribute('autocomplete', 'off'); inp.setAttribute('spellcheck', 'false'); }
+			return node;
+		};
 
 		o = s.option(form.Button, '_outage_now', _('Look up now'),
-			_('Checks the outage map with the saved settings and shows the result. Nothing is recorded.'));
+			_('Checks the outage map with what is entered above, saved or not, and shows the result. Nothing is recorded.'));
 		o.inputtitle = _('Look up now');
 		o.inputstyle = 'action';
 		o.depends('outage_check', '1');
-		o.onclick = function() {
-			return fs.exec('/usr/bin/modem-monitor', [ 'outage-check', '--json' ]).then(function(r) {
+		o.onclick = function(ev, section_id) {
+			var map = this.map, keys = [ 'outage_provider', 'outage_zip', 'outage_address', 'outage_url', 'outage_phrase' ];
+			var val = function(k) {
+				var opt = map.lookupOption(k, section_id);
+				var v = opt ? opt[0].formvalue(section_id) : null;
+				return v == null ? '' : String(v).trim();
+			};
+			var cur = {}, args = [ 'outage-check', '--json' ], changed = false;
+			keys.forEach(function(k) {
+				cur[k] = val(k);
+				args.push('--' + k.replace('outage_', ''), cur[k]);
+				if (cur[k] != (uci.get('modem_monitor', section_id, k) || '')) changed = true;
+			});
+			if (uci.get('modem_monitor', section_id, 'outage_check') != '1') changed = true;
+			return fs.exec('/usr/bin/modem-monitor', args).then(function(r) {
 				var rows;
 				try { rows = JSON.parse(r.stdout || '[]'); } catch (e) { rows = []; }
 				var esc = function(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 				var when = function(t) { return t ? new Date(t * 1000).toLocaleString() : '?'; };
+				var ok = rows.length && !rows[0].error;
+				var buttons = [ E('button', { 'class': 'btn', 'click': ui.hideModal }, ok && changed ? _('Not now') : _('Close')) ];
+				if (ok && changed)
+					buttons.push(' ', E('button', { 'class': 'btn cbi-button-positive', 'click': function() {
+						ui.hideModal();
+						return self.handleSaveApply(null, '0');
+					} }, _('Save & Apply')));
 				ui.showModal(_('Outage map'), [
 					rows.length ? E('ul', {}, rows.map(function(x) {
 						return E('li', {}, x.error ? esc(_('Lookup failed: %s').format(x.error))
-							: esc(x.zip + ' ' + x.city) + ': ' + (x.listed == 1
+							: esc((x.zip + ' ' + x.city).trim()) + ': ' + (x.listed == 1
 								? '<b>' + esc(_('outage listed')) + '</b> \u2013 ' + esc(x.reason) + ' (' + esc(_('declared %s, estimated restoration %s').format(when(x.declared), when(x.etr))) + ')'
 								: esc(_('No outage listed'))));
-					})) : E('p', {}, esc(r.stderr || _('No result'))),
-					E('div', { 'class': 'right' }, E('button', { 'class': 'btn', 'click': ui.hideModal }, _('Close')))
+					})) : E('p', {}, esc((r.stderr || '').trim() || _('No result'))),
+					ok && changed ? E('p', {}, _('The lookup worked. Save these outage map settings?')) : '',
+					E('div', { 'class': 'right' }, buttons)
 				]);
 			}).catch(function(e) { ui.addNotification(null, E('p', {}, _('Command failed: %s').format(e.message)), 'danger'); });
 		};

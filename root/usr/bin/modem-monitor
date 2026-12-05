@@ -250,7 +250,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.5"
+VERSION = "1.9.6"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -335,6 +335,9 @@ DEFAULTS = {
     "outage_check": "0",        # look up the ISP's public outage map during packet loss
     "outage_provider": "breezeline",
     "outage_zip": "",           # ZIP code(s) to look up, comma or space separated
+    "outage_address": "",       # service address, for maps that look up by address
+    "outage_url": "",           # custom provider: status page URL
+    "outage_phrase": "",        # custom provider: text that appears when there is no outage
     "trace_on_loss": "1",       # trace the path when packets are lost (max every 15 min): mtr, else traceroute
     "trace_rounds": "10",       # mtr probes per hop
     "weather_lat": "",          # outdoor weather from Open-Meteo; empty = off
@@ -2426,7 +2429,7 @@ def build_report(cfg):
     data["weather_notes"] = weather_text(weather_effects(summ), unit) if data["weather_on"] else []
     data["traces"] = read_traces(cfg, now - 30 * 86400)
     data["outage_map"] = outage_map_checks(cfg, now - 30 * 86400)
-    data["outage_map_name"] = OUTAGE_PROVIDERS.get((cfg.get("outage_provider") or "").lower(), ("",))[0]
+    data["outage_map_name"] = outage_providers().get((cfg.get("outage_provider") or "").lower(), {}).get("name", "")
     data["hires_on"] = cfg.get("hires_ping", "0") == "1" or any(fv(r, "hr_sent") for r in summ)
     data["probe"] = load_state(cfg).get("probe") if data["hires_on"] else None
     if data["probe"] and data["probe"].get("why"):
@@ -3252,46 +3255,73 @@ def _iso_ts(s):
         return None
 
 
-def _gql(url, query, variables, jar, token, timeout=20):
-    """One GraphQL POST, keeping cookies and the rotating x-csrf-token like the map's own page does."""
-    body = json.dumps({"query": query, "variables": variables or {}}).encode()
-    h = {"Content-Type": "application/json", "Accept": "application/json",
-         "User-Agent": "luci-app-modem-monitor/" + VERSION}
+def outage_http(url, body=None, headers=None, jar=None, method=None, timeout=20):
+    """HTTP(S) request for outage-map modules: JSON body in/out, cookies kept in jar.
+    Returns (parsed JSON or text, response headers)."""
+    h = {"Accept": "application/json, text/plain, */*", "User-Agent": "luci-app-modem-monitor/" + VERSION}
+    h.update(headers or {})
+    data = None
+    if body is not None:
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        h.setdefault("Content-Type", "application/json")
     if jar:
         h["Cookie"] = "; ".join("%s=%s" % kv for kv in jar.items())
-    if token:
-        h["x-csrf-token"] = token
     cafile = next((c for c in CA_FILES if os.path.exists(c)), None)
-    req = urllib.request.Request(url, data=body, headers=h, method="POST")
+    req = urllib.request.Request(url, data=data, headers=h, method=method or ("POST" if data is not None else "GET"))
     with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context(cafile=cafile)) as r:
-        for sc in r.headers.get_all("Set-Cookie") or []:
-            k, _s, v = sc.split(";", 1)[0].partition("=")
-            if k.strip():
-                jar[k.strip()] = v.strip()
-        return json.loads(r.read().decode("utf-8", "replace")), r.headers.get("x-csrf-token") or token
+        if jar is not None:
+            for sc in r.headers.get_all("Set-Cookie") or []:
+                k, _s, v = sc.split(";", 1)[0].partition("=")
+                if k.strip():
+                    jar[k.strip()] = v.strip()
+        raw = r.read().decode("utf-8", "replace")
+        try:
+            return json.loads(raw), r.headers
+        except ValueError:
+            return raw, r.headers
 
 
-def breezeline_outages(zips):
-    """[{zip, city, outages: [{reason, declared, etr}]}] from Breezeline's public outage map."""
-    url = "https://outage.my.breezeline.com/api"
-    jar = {}
-    _d, tok = _gql(url, "query {pingSync}", None, jar, None)
-    q = ("query($zip: String!){ getOutageGroupByZip(zip:$zip){ outageDetails{ reason declaredAt etr } "
-         "geometryCollection{ city zip } } }")
-    out = []
-    for z in zips:
-        d, tok = _gql(url, q, {"zip": z}, jar, tok)
-        data = (d.get("data") or {})
-        if "getOutageGroupByZip" not in data or (data["getOutageGroupByZip"] is None and d.get("errors")):
-            raise ModemError("outage map: %s" % "; ".join(e.get("message", "?") for e in d.get("errors") or []) or "no data")
-        g = data["getOutageGroupByZip"] or {}
-        out.append({"zip": z, "city": (g.get("geometryCollection") or {}).get("city") or "",
-                    "outages": [{"reason": (o.get("reason") or "").strip(), "declared": _iso_ts(o.get("declaredAt")),
-                                 "etr": _iso_ts(o.get("etr"))} for o in (g.get("outageDetails") or [])]})
+OUTAGE_DIR = os.environ.get("MODEM_MONITOR_OUTAGE_DIR", "/usr/share/modem-monitor/outage")
+
+
+def outage_providers():
+    """Installed outage-map modules: {id: {"name", "needs", "experimental"}}, read from
+    each module's header lines (NAME = ..., NEEDS = ..., EXPERIMENTAL = ...)."""
+    out = {}
+    try:
+        files = sorted(os.listdir(OUTAGE_DIR))
+    except OSError:
+        files = []
+    for f in files:
+        if not f.endswith(".py") or f.startswith("_"):
+            continue
+        meta = {"name": f[:-3], "needs": "zip", "experimental": False}
+        try:
+            with open(os.path.join(OUTAGE_DIR, f), encoding="utf-8") as fh:
+                for line in fh:
+                    m = re.match(r'^(NAME|NEEDS|EXPERIMENTAL)\s*=\s*(.+?)\s*$', line)
+                    if m:
+                        v = m.group(2).strip("\"'")
+                        meta[m.group(1).lower()] = (v == "True") if m.group(1) == "EXPERIMENTAL" else v
+        except OSError:
+            continue
+        out[f[:-3]] = meta
     return out
 
 
-OUTAGE_PROVIDERS = {"breezeline": ("Breezeline", breezeline_outages)}
+def outage_module(pid):
+    """Loads one outage-map module (only when that provider is used)."""
+    if not re.match(r"^[a-z0-9_]+$", pid or ""):
+        raise ModemError("bad outage map provider %r" % pid)
+    p = os.path.join(OUTAGE_DIR, pid + ".py")
+    try:
+        src = open(p, encoding="utf-8").read()
+    except OSError:
+        raise ModemError("outage map %r is not installed" % pid)
+    ns = {"__name__": "outage_" + pid, "http": outage_http, "iso_ts": _iso_ts, "ModemError": ModemError,
+          "VERSION": VERSION, "re": re, "json": json, "time": time}
+    exec(compile(src, p, "exec"), ns)
+    return ns
 
 
 def outage_zips(cfg):
@@ -3302,16 +3332,21 @@ def outage_map_check(cfg, loss_ts=None, save=True):
     """Looks the configured ZIP codes up on the ISP's outage map; returns the rows saved."""
     prov = (cfg.get("outage_provider") or "breezeline").strip().lower()
     zips = outage_zips(cfg)
-    if prov not in OUTAGE_PROVIDERS:
-        raise ModemError("unknown outage map provider %r" % prov)
-    if not zips:
+    meta = outage_providers().get(prov)
+    if not meta:
+        raise ModemError("outage map %r is not installed" % prov)
+    addr = (cfg.get("outage_address") or "").strip()
+    if meta["needs"] == "address" and not addr:
+        raise ModemError("no service address set for the %s outage map" % meta["name"])
+    if meta["needs"] == "zip" and not zips:
         raise ModemError("no ZIP code set for the outage map")
     now = int(time.time())
     base = {"ts": now, "time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "provider": prov,
             "loss_ts": loss_ts or ""}
     rows = []
     try:
-        for g in OUTAGE_PROVIDERS[prov][1](zips):
+        for g in outage_module(prov)["lookup"]({"zips": zips, "address": addr, "url": cfg.get("outage_url") or "",
+                                                 "phrase": cfg.get("outage_phrase") or ""}):
             if g["outages"]:
                 for o in g["outages"]:
                     rows.append(dict(base, zip=g["zip"], city=g["city"], listed=1, reason=o["reason"],
@@ -3319,7 +3354,7 @@ def outage_map_check(cfg, loss_ts=None, save=True):
             else:
                 rows.append(dict(base, zip=g["zip"], city=g["city"], listed=0, reason="", declared="", etr="", error=""))
     except Exception as e:
-        rows = [dict(base, zip=" ".join(zips), city="", listed="", reason="", declared="", etr="",
+        rows = [dict(base, zip=" ".join(zips) if meta["needs"] == "zip" else "", city="", listed="", reason="", declared="", etr="",
                      error=str(e)[:200] or e.__class__.__name__)]
     if save:
         append_csv(os.path.join(cfg["data_dir"], "outage_map.csv"), OUTAGE_HDR, rows)
@@ -3328,7 +3363,8 @@ def outage_map_check(cfg, loss_ts=None, save=True):
 
 def outage_map_due(cfg, st, now, lossy):
     """Called each sample: starts a lookup in the background when packets are being lost."""
-    if cfg.get("outage_check", "0") != "1" or not outage_zips(cfg):
+    if cfg.get("outage_check", "0") != "1" or not (outage_zips(cfg) or (cfg.get("outage_address") or "").strip()
+                                                    or (cfg.get("outage_url") or "").strip()):
         st.pop("outage_pending", None)
         return
     if lossy and not st.get("outage_pending") and now - st.get("last_outage_check", 0) >= OUTAGE_EVERY_S:
@@ -4791,7 +4827,7 @@ def complaint_summary(cfg, d_from, d_to, exclude_work=True):
                 "both_loss": sum(1 for r in summ if (fv(r, "gw_loss") or 0) > 0 and (fv(r, "ping_loss") or 0) > 0),
                 "traces": len(read_traces(cfg, lo, 1000)),
                 "outage_map": outage_map_checks(cfg, lo, hi),
-                "outage_map_name": OUTAGE_PROVIDERS.get((cfg.get("outage_provider") or "").lower(), ("",))[0],
+                "outage_map_name": outage_providers().get((cfg.get("outage_provider") or "").lower(), {}).get("name", ""),
                 "loss_starts": trace_starts(cfg, lo, hi),
                 "speed": [[fv(r, "down_mbps"), fv(r, "up_mbps")] for r in speed_rows(cfg, lo, hi)
                           if fv(r, "down_mbps") is not None or fv(r, "up_mbps") is not None],
@@ -5641,8 +5677,19 @@ def main():
         print(p)
     elif cmd == "test":
         sys.exit(test(cfg, "--raw" in args))
+    elif cmd == "outage-providers":
+        print(json.dumps(outage_providers()))
     elif cmd == "outage-check":
-        rows = outage_map_check(cfg, save="--save" in args)
+        # --provider/--zip/--address/--url/--phrase override the saved settings (Settings'
+        # "Look up now" tests what is typed before it is saved)
+        for opt, key in (("--provider", "outage_provider"), ("--zip", "outage_zip"), ("--address", "outage_address"),
+                         ("--url", "outage_url"), ("--phrase", "outage_phrase")):
+            if opt in args and args.index(opt) + 1 < len(args):
+                cfg[key] = args[args.index(opt) + 1]
+        try:
+            rows = outage_map_check(cfg, save="--save" in args)
+        except ModemError as e:
+            rows = [{"error": str(e), "zip": "", "city": "", "listed": "", "reason": "", "declared": "", "etr": ""}]
         if "--json" in args:
             print(json.dumps(rows))
         else:
