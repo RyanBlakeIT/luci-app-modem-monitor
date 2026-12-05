@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.5
+- **ISP outage map during packet loss** (optional, Settings → Network & weather):
+  - While packets are being lost, the monitor looks up the ISP's public outage map for your ZIP code(s), at most every 15 minutes.
+  - It records whether an outage was listed for your area, with its reason, declared time and estimated restoration.
+  - If the internet is down when the loss starts, it retries every 5 minutes once the connection is back, for up to 3 hours.
+  - The report shows the lookups, and the complaint summary states how often an outage was or wasn't acknowledged.
+  - Breezeline is supported. **Look up now** in Settings, or `modem-monitor outage-check`, tests a lookup by hand.
+
 ## 1.9.4
 - **Simplified Chinese (简体中文)**, contributed by @ntbowen: the LuCI pages, the report and the complaint summary are fully translated. Choose 简体中文 under System → Language (the report follows, or set Report language).
 - LuCI pages: more sentences that were built from fragments are now whole sentences. The quick-log buttons fill in a complete sentence, and path trace titles use the structured fields.

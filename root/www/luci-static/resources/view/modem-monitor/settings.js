@@ -373,6 +373,52 @@ return view.extend({
 		o.datatype = 'range(3,60)';
 		o.placeholder = '10';
 
+		o = s.option(form.Flag, 'outage_check', _('Check the ISP outage map during packet loss'),
+			_('While packets are being lost, looks up your ISP\'s public outage map for your ZIP code (at most every 15 minutes) and records whether an outage was listed for your area. Shown on the report and in the complaint summary. If the internet is down when the loss starts, the lookup is retried once it is back.'));
+		o.default = '0';
+		o.rmempty = false;
+
+		o = s.option(form.ListValue, 'outage_provider', _('Outage map'));
+		o.value('breezeline', 'Breezeline');
+		o.default = 'breezeline';
+		o.depends('outage_check', '1');
+
+		o = s.option(form.Value, 'outage_zip', _('ZIP code(s)'),
+			_('Five-digit ZIP code of the service address. Add neighboring ZIP codes separated by spaces (up to 5).'));
+		o.placeholder = '12345';
+		o.depends('outage_check', '1');
+		o.validate = function(section_id, value) {
+			if (!value) return true;
+			var z = value.trim().split(/[\s,;]+/);
+			if (z.length > 5) return _('At most 5 ZIP codes');
+			for (var i = 0; i < z.length; i++)
+				if (!/^\d{5}$/.test(z[i])) return _('Not a 5-digit ZIP code: %s').format(z[i]);
+			return true;
+		};
+
+		o = s.option(form.Button, '_outage_now', _('Look up now'),
+			_('Checks the outage map with the saved settings and shows the result. Nothing is recorded.'));
+		o.inputtitle = _('Look up now');
+		o.inputstyle = 'action';
+		o.depends('outage_check', '1');
+		o.onclick = function() {
+			return fs.exec('/usr/bin/modem-monitor', [ 'outage-check', '--json' ]).then(function(r) {
+				var rows;
+				try { rows = JSON.parse(r.stdout || '[]'); } catch (e) { rows = []; }
+				var esc = function(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+				var when = function(t) { return t ? new Date(t * 1000).toLocaleString() : '?'; };
+				ui.showModal(_('Outage map'), [
+					rows.length ? E('ul', {}, rows.map(function(x) {
+						return E('li', {}, x.error ? esc(_('Lookup failed: %s').format(x.error))
+							: esc(x.zip + ' ' + x.city) + ': ' + (x.listed == 1
+								? '<b>' + esc(_('outage listed')) + '</b> \u2013 ' + esc(x.reason) + ' (' + esc(_('declared %s, estimated restoration %s').format(when(x.declared), when(x.etr))) + ')'
+								: esc(_('No outage listed'))));
+					})) : E('p', {}, esc(r.stderr || _('No result'))),
+					E('div', { 'class': 'right' }, E('button', { 'class': 'btn', 'click': ui.hideModal }, _('Close')))
+				]);
+			}).catch(function(e) { ui.addNotification(null, E('p', {}, _('Command failed: %s').format(e.message)), 'danger'); });
+		};
+
 		o = s.option(form.DummyValue, '_trace_tool', _('Path trace tool'));
 		o.rawhtml = true;
 		o.cfgvalue = function() {

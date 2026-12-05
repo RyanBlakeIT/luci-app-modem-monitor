@@ -11,6 +11,7 @@ Commands:
   modem-monitor resources [--json]   resource profile in use (full or lite) and what was detected
   modem-monitor test     log in to the modem and print what it returns
   modem-monitor test --raw   same, plus the raw HNAP responses
+  modem-monitor outage-check [--json] [--save]   look up the ISP outage map for the configured ZIP code(s) now
   modem-monitor reboot-modem [--note "why"]   reboot the modem and log it
   modem-monitor mark "note" [--type T] [--time "YYYY-MM-DD HH:MM"] [--end ...]
                          add a maintenance-log entry (types: tech, modem-reboot,
@@ -38,6 +39,7 @@ Settings live in UCI: /etc/config/modem_monitor (edit in LuCI under
 Status > Cable Modem > Settings).
 """
 
+import calendar
 import csv
 import glob
 import gzip
@@ -51,6 +53,7 @@ import shutil
 import ssl
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -247,7 +250,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.4"
+VERSION = "1.9.5"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -329,6 +332,9 @@ DEFAULTS = {
     "alert_cooldown_min": "60", # per alert type
     "gw_ping": "1",             # also ping the ISP gateway (first hop)
     "gw_target": "",            # empty = WAN default gateway
+    "outage_check": "0",        # look up the ISP's public outage map during packet loss
+    "outage_provider": "breezeline",
+    "outage_zip": "",           # ZIP code(s) to look up, comma or space separated
     "trace_on_loss": "1",       # trace the path when packets are lost (max every 15 min): mtr, else traceroute
     "trace_rounds": "10",       # mtr probes per hop
     "weather_lat": "",          # outdoor weather from Open-Meteo; empty = off
@@ -1736,9 +1742,14 @@ def poll(cfg):
             row["gw_loss"] = rnd(lo) if lo is not None else ""
             row["gw_avg_ms"] = rnd(av) if av is not None else ""
             row["gw"] = gw
-    if (row["ping_loss"] or 0) > 0 or (row["gw_loss"] or 0) > 0:
+    lossy = (row["ping_loss"] or 0) > 0 or (row["gw_loss"] or 0) > 0
+    if lossy:
         start_trace(cfg, st, now, "%s%% loss to the internet, %s%% to the ISP gateway" %
                     (row["ping_loss"], row["gw_loss"] if row["gw_loss"] != "" else "?"))
+    try:
+        outage_map_due(cfg, st, now, lossy)
+    except Exception as e:
+        log("outage map error: %r" % e)
     try:
         t, pr = weather_now(cfg, st, now)
     except Exception as e:
@@ -2414,6 +2425,8 @@ def build_report(cfg):
     data["weather_on"] = bool((cfg.get("weather_lat") or "").strip()) or any(fv(r, "temp") is not None for r in summ)
     data["weather_notes"] = weather_text(weather_effects(summ), unit) if data["weather_on"] else []
     data["traces"] = read_traces(cfg, now - 30 * 86400)
+    data["outage_map"] = outage_map_checks(cfg, now - 30 * 86400)
+    data["outage_map_name"] = OUTAGE_PROVIDERS.get((cfg.get("outage_provider") or "").lower(), ("",))[0]
     data["hires_on"] = cfg.get("hires_ping", "0") == "1" or any(fv(r, "hr_sent") for r in summ)
     data["probe"] = load_state(cfg).get("probe") if data["hires_on"] else None
     if data["probe"] and data["probe"].get("why"):
@@ -2635,6 +2648,7 @@ details summary{cursor:pointer;color:var(--text-secondary);font-size:13px;margin
 <div class="card section"><h2>{{Incidents}}</h2><div class="sub">{{Times the modem couldn't be reached, pings failed completely, or the modem rebooted.}}</div><div class="scroll"><table id="inc"></table></div></div>
 <div class="card section" id="speedCard" style="display:none"><h2>{{Speed tests}}</h2><div class="sub" id="speedNote"></div><div id="speed"></div></div>
 <div class="card section" id="creditCard" style="display:none"><h2>{{Outages by month}}</h2><div class="sub">{{Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter.}}</div><div class="scroll"><table id="credit"></table></div><div class="sub" id="backupNote" style="margin-top:6px"></div></div>
+<div class="card section" id="omCard" style="display:none"><h2 id="omTitle"></h2><div class="sub">{{Looked up automatically while packets were being lost (at most every 15 minutes; retried after the connection came back if the internet was down). An outage listed for your area at the time points to a known problem in the ISP's network; none listed means the ISP had not acknowledged one.}}</div><div class=scroll><table id="om"></table></div></div>
 <div class="card section" id="traceCard" style="display:none"><h2>{{Path traces during packet loss}}</h2><div class="sub">{{Saved automatically when pings lose packets (at most every 15 minutes), with MTR when the <code>mtr</code> package is installed (loss and latency per hop over several rounds), otherwise traceroute. The first hops after this router belong to the ISP. Loss that starts at one hop and carries through to the destination is real; loss at a single middle hop with clean hops after it is usually that router deprioritizing pings to itself.}}</div><div id="traces"></div></div>
 <div class="card section"><h2>{{Modem event log}}</h2><div class="sub">{{New log entries collected since monitoring began. Login entries from this monitor are hidden.}}</div><div class="scroll"><table id="ev"></table></div></div>
 <div class="card section"><h2>{{Raw data (CSV)}}</h2><div class="sub">{{Download these and attach them to a complaint or ticket. To get everything in one file, use <b>Download all data</b> on the router's Cable Modem page, or run <code>modem-monitor export</code>.}}</div><div id="files"></div></div>
@@ -2831,6 +2845,9 @@ function tables(){const lo=SINCE||0,DL=D.daylist||[],K=DL.map(()=>({T3:0,T4:0,SY
  const inc=D.incidents.filter(i=>i.ts>=lo),ev=D.events.filter(e=>e.ts>=lo);
  $("#inc").innerHTML=inc.length?"<tr><th>"+_("Start")+"</th><th>"+_("End")+"</th><th class=num>"+_("About (min)")+"</th><th>"+_("What happened")+"</th></tr>"+inc.map(i=>"<tr><td>"+i.start+"</td><td>"+i.end+"</td><td class=num>"+(i.mins||"\u2013")+"</td><td>"+esc(i.why)+"</td></tr>").join(""):"<tr><td class=empty>"+(lo?_("No incidents recorded since the selected entry."):_("No incidents recorded."))+"</td></tr>";
  $("#ev").innerHTML=ev.length?"<tr><th>"+_("Time")+"</th><th>"+_("Type")+"</th><th>"+_("Message")+"</th></tr>"+ev.map(e=>"<tr><td>"+e.time+"</td><td"+((e.type==="T3"||e.type==="T4"||e.type==="PROVISION")?" class=flag":"")+">"+esc(e.type)+"</td><td>"+esc(e.msg)+"</td></tr>").join(""):"<tr><td class=empty>"+(lo?_("No event log entries since the selected entry."):_("No event log entries collected yet."))+"</td></tr>";
+ const OM=(D.outage_map||[]).filter(c=>c.ts>=lo).reverse();$("#omCard").style.display=OM.length?"":"none";
+ $("#omTitle").textContent=D.outage_map_name?F_(_("%s outage map during packet loss"),D.outage_map_name):_("ISP outage map during packet loss");
+ $("#om").innerHTML="<tr><th>"+_("Checked")+"</th><th>"+_("Area")+"</th><th>"+_("Result")+"</th></tr>"+OM.map(c=>"<tr><td>"+esc(fmtFull(c.ts))+"</td><td>"+esc(c.zips.join(", "))+"</td><td>"+(c.error?"<span class=sub>"+esc(F_(_("Lookup failed: %s"),c.error))+"</span>":c.listed.length?c.listed.map(o=>"<span class=flag>\u25B2 "+esc(F_(_("Outage listed for %s %s"),o.zip,o.city))+"</span>: "+esc(o.reason)+" <span class=sub>("+esc(F_(_("declared %s, estimated restoration %s"),o.declared?fmtFull(o.declared):"?",o.etr?fmtFull(o.etr):"?"))+")</span>").join("<br>"):esc(_("No outage listed")))+"</td></tr>").join("");
  const TR=(D.traces||[]).filter(t=>t.ts>=lo).reverse();$("#traceCard").style.display=TR.length?"":"none";
  $("#traces").innerHTML=TR.map(t=>{const S=t.start,sum=esc(t.time)+" \u00b7 "+esc(t.why)+(S?" \u00b7 <b>"+F_(_("loss starts at hop %d (%s)"),S.hop,esc(S.host))+"</b>":t.hops?" \u00b7 "+_("no loss reached the destination"):"");
   const body=t.hops?"<div class=scroll><table><tr><th class=num>"+_("Hop")+"</th><th>"+_("Host")+"</th><th class=num>"+_("Loss")+"</th><th class=num>"+_("Sent")+"</th><th class=num>"+_("Avg ms")+"</th><th class=num>"+_("Best")+"</th><th class=num>"+_("Worst")+"</th></tr>"+t.hops.map(h=>"<tr"+(S&&h.hop>=S.hop?" style='color:var(--critical)'":"")+"><td class=num>"+h.hop+"</td><td>"+esc(h.host)+"</td><td class=num>"+h.loss+"%</td><td class=num>"+h.sent+"</td><td class=num>"+(h.avg??"\u2013")+"</td><td class=num>"+(h.best??"\u2013")+"</td><td class=num>"+(h.worst??"\u2013")+"</td></tr>").join("")+"</table></div>":"<pre style='font-size:12px;overflow:auto'>"+esc(t.out)+"</pre>";
@@ -3208,6 +3225,186 @@ def alert_test(cfg):
 # --------------------------------------------------------------------------
 
 TRACE_EVERY_S = 900  # at most one traceroute per 15 minutes
+
+# ---- ISP outage map ---------------------------------------------------------
+# During packet loss, look up the ISP's public outage map for the configured ZIP
+# code(s) and record whether an outage was listed, so the report can show
+# whether the ISP acknowledged a problem in the area at the time. At most one
+# lookup per 15 minutes while the loss lasts. If the internet is down when the
+# loss starts, the lookup is retried every 5 minutes for up to 3 hours: outages
+# stay listed with the time they were declared, so a late lookup still counts.
+
+OUTAGE_EVERY_S = 900
+OUTAGE_RETRY_S = 300
+OUTAGE_PENDING_MAX_S = 3 * 3600
+OUTAGE_HDR = ["ts", "time", "provider", "zip", "city", "listed", "reason", "declared", "etr", "error", "loss_ts"]
+_OUTAGE_LOCK = threading.Lock()
+
+
+def _iso_ts(s):
+    """ISO time from the outage map (UTC; 'Z' optional) -> epoch seconds, or None."""
+    if not s:
+        return None
+    try:
+        s = s.strip().replace("Z", "")
+        return int(calendar.timegm(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S")))
+    except (ValueError, TypeError):
+        return None
+
+
+def _gql(url, query, variables, jar, token, timeout=20):
+    """One GraphQL POST, keeping cookies and the rotating x-csrf-token like the map's own page does."""
+    body = json.dumps({"query": query, "variables": variables or {}}).encode()
+    h = {"Content-Type": "application/json", "Accept": "application/json",
+         "User-Agent": "luci-app-modem-monitor/" + VERSION}
+    if jar:
+        h["Cookie"] = "; ".join("%s=%s" % kv for kv in jar.items())
+    if token:
+        h["x-csrf-token"] = token
+    cafile = next((c for c in CA_FILES if os.path.exists(c)), None)
+    req = urllib.request.Request(url, data=body, headers=h, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout, context=ssl.create_default_context(cafile=cafile)) as r:
+        for sc in r.headers.get_all("Set-Cookie") or []:
+            k, _s, v = sc.split(";", 1)[0].partition("=")
+            if k.strip():
+                jar[k.strip()] = v.strip()
+        return json.loads(r.read().decode("utf-8", "replace")), r.headers.get("x-csrf-token") or token
+
+
+def breezeline_outages(zips):
+    """[{zip, city, outages: [{reason, declared, etr}]}] from Breezeline's public outage map."""
+    url = "https://outage.my.breezeline.com/api"
+    jar = {}
+    _d, tok = _gql(url, "query {pingSync}", None, jar, None)
+    q = ("query($zip: String!){ getOutageGroupByZip(zip:$zip){ outageDetails{ reason declaredAt etr } "
+         "geometryCollection{ city zip } } }")
+    out = []
+    for z in zips:
+        d, tok = _gql(url, q, {"zip": z}, jar, tok)
+        data = (d.get("data") or {})
+        if "getOutageGroupByZip" not in data or (data["getOutageGroupByZip"] is None and d.get("errors")):
+            raise ModemError("outage map: %s" % "; ".join(e.get("message", "?") for e in d.get("errors") or []) or "no data")
+        g = data["getOutageGroupByZip"] or {}
+        out.append({"zip": z, "city": (g.get("geometryCollection") or {}).get("city") or "",
+                    "outages": [{"reason": (o.get("reason") or "").strip(), "declared": _iso_ts(o.get("declaredAt")),
+                                 "etr": _iso_ts(o.get("etr"))} for o in (g.get("outageDetails") or [])]})
+    return out
+
+
+OUTAGE_PROVIDERS = {"breezeline": ("Breezeline", breezeline_outages)}
+
+
+def outage_zips(cfg):
+    return [z for z in re.split(r"[\s,;]+", cfg.get("outage_zip") or "") if re.match(r"^\d{5}$", z)][:5]
+
+
+def outage_map_check(cfg, loss_ts=None, save=True):
+    """Looks the configured ZIP codes up on the ISP's outage map; returns the rows saved."""
+    prov = (cfg.get("outage_provider") or "breezeline").strip().lower()
+    zips = outage_zips(cfg)
+    if prov not in OUTAGE_PROVIDERS:
+        raise ModemError("unknown outage map provider %r" % prov)
+    if not zips:
+        raise ModemError("no ZIP code set for the outage map")
+    now = int(time.time())
+    base = {"ts": now, "time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "provider": prov,
+            "loss_ts": loss_ts or ""}
+    rows = []
+    try:
+        for g in OUTAGE_PROVIDERS[prov][1](zips):
+            if g["outages"]:
+                for o in g["outages"]:
+                    rows.append(dict(base, zip=g["zip"], city=g["city"], listed=1, reason=o["reason"],
+                                     declared=o["declared"] or "", etr=o["etr"] or "", error=""))
+            else:
+                rows.append(dict(base, zip=g["zip"], city=g["city"], listed=0, reason="", declared="", etr="", error=""))
+    except Exception as e:
+        rows = [dict(base, zip=" ".join(zips), city="", listed="", reason="", declared="", etr="",
+                     error=str(e)[:200] or e.__class__.__name__)]
+    if save:
+        append_csv(os.path.join(cfg["data_dir"], "outage_map.csv"), OUTAGE_HDR, rows)
+    return rows
+
+
+def outage_map_due(cfg, st, now, lossy):
+    """Called each sample: starts a lookup in the background when packets are being lost."""
+    if cfg.get("outage_check", "0") != "1" or not outage_zips(cfg):
+        st.pop("outage_pending", None)
+        return
+    if lossy and not st.get("outage_pending") and now - st.get("last_outage_check", 0) >= OUTAGE_EVERY_S:
+        st["outage_pending"] = now
+    pend = st.get("outage_pending")
+    if not pend:
+        return
+    if now - pend > OUTAGE_PENDING_MAX_S:
+        st.pop("outage_pending", None)
+        return
+    if now - st.get("last_outage_try", 0) < OUTAGE_RETRY_S or not _OUTAGE_LOCK.acquire(False):
+        return
+    st["last_outage_try"] = now
+
+    def run():
+        try:
+            rows = outage_map_check(cfg, loss_ts=pend, save=False)
+            ok = rows and not rows[0].get("error")
+            if ok or now - pend + OUTAGE_RETRY_S > OUTAGE_PENDING_MAX_S:  # record failures only once retrying ends
+                append_csv(os.path.join(cfg["data_dir"], "outage_map.csv"), OUTAGE_HDR, rows)
+            if ok:
+                st["last_outage_check"] = int(time.time())
+                st.pop("outage_pending", None)
+                listed = [r for r in rows if r["listed"] == 1]
+                log("outage map: %s" % ("%d outage(s) listed for %s" % (len(listed), ", ".join(sorted({r["zip"] for r in listed})))
+                                        if listed else "no outage listed"))
+            else:
+                log("outage map lookup failed (%s); will retry" % (rows[0].get("error") if rows else "?"))
+        finally:
+            _OUTAGE_LOCK.release()
+
+    threading.Thread(target=run, daemon=True).start()
+
+
+def fmt_ts(t):
+    try:
+        return time.strftime("%Y-%m-%d %H:%M", time.localtime(int(t)))
+    except (TypeError, ValueError):
+        return "?"
+
+
+def outage_map_checks(cfg, lo=0, hi=None):
+    """Lookups grouped per check: [{ts, provider, zips, listed: [{zip, city, reason, declared, etr}], error}]."""
+    by = {}
+    for r in read_outage_map(cfg, lo):
+        t = int(r["ts"])
+        if hi is not None and t >= hi:
+            continue
+        c = by.setdefault(t, {"ts": t, "provider": r.get("provider") or "", "zips": [], "listed": [], "error": ""})
+        for z in (r.get("zip") or "").split():
+            if z not in c["zips"]:
+                c["zips"].append(z)
+        if r.get("error"):
+            c["error"] = r["error"]
+            continue
+        if r.get("listed") == "1":
+            c["listed"].append({"zip": r["zip"], "city": r.get("city") or "", "reason": r.get("reason") or "",
+                                "declared": int(r["declared"]) if (r.get("declared") or "").isdigit() else None,
+                                "etr": int(r["etr"]) if (r.get("etr") or "").isdigit() else None})
+    return [by[k] for k in sorted(by)]
+
+
+def read_outage_map(cfg, since=0):
+    p = os.path.join(cfg["data_dir"], "outage_map.csv")
+    out = []
+    try:
+        with _topen(p) as f:
+            for r in csv.DictReader(f):
+                try:
+                    if int(r["ts"]) >= since:
+                        out.append(r)
+                except (KeyError, ValueError, TypeError):
+                    pass
+    except OSError:
+        pass
+    return out
 
 
 def isp_gateway(cfg):
@@ -4593,6 +4790,8 @@ def complaint_summary(cfg, d_from, d_to, exclude_work=True):
                 "gw_on": any(fv(r, "gw_loss") is not None for r in summ),
                 "both_loss": sum(1 for r in summ if (fv(r, "gw_loss") or 0) > 0 and (fv(r, "ping_loss") or 0) > 0),
                 "traces": len(read_traces(cfg, lo, 1000)),
+                "outage_map": outage_map_checks(cfg, lo, hi),
+                "outage_map_name": OUTAGE_PROVIDERS.get((cfg.get("outage_provider") or "").lower(), ("",))[0],
                 "loss_starts": trace_starts(cfg, lo, hi),
                 "speed": [[fv(r, "down_mbps"), fv(r, "up_mbps")] for r in speed_rows(cfg, lo, hi)
                           if fv(r, "down_mbps") is not None or fv(r, "up_mbps") is not None],
@@ -4687,6 +4886,8 @@ const TRS=n=>pn(n,"%s path trace was saved during the loss.","%s path traces wer
 if(T.gw_on&&T.loss_polls){if(T.both_loss>=Math.max(1,T.loss_polls/2))F.push(F_(_("In %s with packet loss, pings to %s’s own gateway (the first hop past the modem) failed too, so the loss starts on the local cable segment, not further out on the internet."),pn(T.both_loss,"%s sample","%s samples"),esc(isp))+(T.traces?" "+TRS(T.traces):""));else if(T.traces)F.push(pn(T.traces,"%s path trace was saved during packet loss.","%s path traces were saved during packet loss."))}
 if(T.loss_starts&&T.loss_starts.length){const LS=T.loss_starts,tot=LS.reduce((a,x)=>a+x.n,0),top=LS[0];
  F.push(F_(_("Path traces (MTR) during packet loss: in %s of %s the loss began at <b>hop %s</b> (%s) and carried through to the destination"),top.n,pn(tot,"%s trace","%s traces"),top.hop,esc(top.host))+(top.hop<=2?"; "+F_(_("that hop is inside %s’s network, right after the modem"),esc(isp)):"")+(LS.length>1?". "+F_(_("Other starting points: %s"),LS.slice(1,4).map(x=>F_(_("hop %s (%s) ×%s"),x.hop,esc(x.host),x.n)).join(", ")):"")+".")}
+{const OM=(T.outage_map||[]).filter(c=>!c.error),nm=T.outage_map_name||_("The ISP"),hit=OM.filter(c=>c.listed.length);
+ if(OM.length)F.push(hit.length?F_(N_(OM.length,"%s\u2019s public outage map was checked %s time while packets were being lost and listed an outage for my area in %s of them.","%s\u2019s public outage map was checked %s times while packets were being lost and listed an outage for my area in %s of them."),esc(nm),f(OM.length),f(hit.length)):F_(N_(OM.length,"%s\u2019s public outage map was checked %s time while packets were being lost and <b>listed no outage</b> for my area, so the problem had not been acknowledged.","%s\u2019s public outage map was checked %s times while packets were being lost and <b>listed no outage</b> for my area on any of them, so the problem had not been acknowledged."),esc(nm),f(OM.length)))}
 if(T.hires_on&&T.drops)F.push(F_(_("One ping per second to %s’s gateway recorded <b>%s</b> (2 or more seconds with no reply, longest %s s) on %s. Interruptions this short are missed by ordinary checks but freeze calls, video and online games."),esc(isp),pn(T.drops,"%s short dropout","%s short dropouts"),T.longest,pn(T.drop_days,"%s day","%s days")));
 if(T.lostch)F.push(F_(_("In %s the modem was running on only part of its bonded channels (channels it normally holds had dropped), which lowers speed and reliability."),pn(T.lostch,"%s sample","%s samples")));
 if(T.speed&&T.speed.length){const S=T.speed,md=a=>{const v=a.filter(x=>x!=null).sort((x,y)=>x-y);return v.length?v[Math.floor(v.length/2)]:null},pd=T.plan[0],pu=T.plan[1];
@@ -4716,6 +4917,7 @@ if(D.excluded.length){h+="<h2>"+_("Left out of the counts")+"</h2><p class=muted
 else if(!D.exclude_work)h+="<p class=muted>"+_("All recorded data is counted, including any disruption caused by planned work.")+"</p>";
 if(D.outages.length)h+="<h2>"+_("Outages")+"</h2><table><tr><th>"+_("Start")+"</th><th class=n>"+_("About (min)")+"</th><th>"+_("Detail")+"</th></tr>"+D.outages.map(o=>"<tr><td>"+o.start+"</td><td class=n>"+o.mins+"</td><td>"+esc(o.why)+"</td></tr>").join("")+"</table>";
 if(D.t34.length)h+="<h2>"+(T.T3+T.T4>D.t34.length?F_(_("Timeouts logged by the modem (latest %s)"),D.t34.length):_("Timeouts logged by the modem"))+"</h2><table><tr><th>"+_("Time")+"</th><th>"+_("Type")+"</th><th>"+_("Modem log message")+"</th></tr>"+D.t34.map(e=>"<tr><td>"+e.time+"</td><td>"+e.type+"</td><td>"+esc(e.msg)+"</td></tr>").join("")+"</table>";
+{const OM=(T.outage_map||[]).filter(c=>!c.error);if(OM.length){h+="<h2>"+esc(T.outage_map_name?F_(_("%s outage map during packet loss"),T.outage_map_name):_("ISP outage map during packet loss"))+"</h2><table><tr><th>"+_("Checked")+"</th><th>"+_("Area")+"</th><th>"+_("Result")+"</th></tr>"+OM.map(c=>"<tr><td>"+esc(new Date(c.ts*1000).toLocaleString())+"</td><td>"+esc(c.zips.join(", "))+"</td><td>"+(c.listed.length?c.listed.map(o=>esc(F_(_("Outage listed for %s %s"),o.zip,o.city))+": "+esc(o.reason)+" ("+esc(F_(_("declared %s, estimated restoration %s"),o.declared?new Date(o.declared*1000).toLocaleString():"?",o.etr?new Date(o.etr*1000).toLocaleString():"?"))+")").join("<br>"):esc(_("No outage listed")))+"</td></tr>").join("")+"</table>"}}
 h+="<h2>"+_("How this was measured")+"</h2><p class=muted>"+F_(_("The router polled the cable modem's status page every %s minutes, recording downstream and upstream signal levels, error counters and the modem's own event log, and pinged the internet each time. Timeouts are counted from the modem's event log. Guidelines used: upstream power %s–%s dBmV, downstream power %s to +%s dBmV, SNR at least %s dB. The full raw data (CSV) is available on request. Generated by luci-app-modem-monitor."),Math.round(D.interval/60),L.us_power_min,L.us_power_max,L.ds_power_min,L.ds_power_max,L.ds_snr_min)+"</p>";
 document.getElementById("root").innerHTML=h;
 </script></body></html>
@@ -5439,6 +5641,15 @@ def main():
         print(p)
     elif cmd == "test":
         sys.exit(test(cfg, "--raw" in args))
+    elif cmd == "outage-check":
+        rows = outage_map_check(cfg, save="--save" in args)
+        if "--json" in args:
+            print(json.dumps(rows))
+        else:
+            for r in rows:
+                print(r["error"] and "error: " + r["error"] or "%s %s: %s" % (
+                    r["zip"], r["city"], ("outage listed: %s (declared %s, estimated restoration %s)" % (
+                        r["reason"], fmt_ts(r["declared"]), fmt_ts(r["etr"]))) if r["listed"] == 1 else "no outage listed"))
     elif cmd == "resources":
         prof, detected, res = resource_profile(cfg)
         out = dict(res, profile=prof, detected=detected, setting=cfg.get("resource_profile") or "auto",

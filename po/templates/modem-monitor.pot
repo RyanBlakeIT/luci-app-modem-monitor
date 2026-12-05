@@ -157,6 +157,20 @@ msgstr[1] ""
 
 #: root/usr/bin/modem-monitor
 #, c-format
+msgid "%s’s public outage map was checked %s time while packets were being lost and listed an outage for my area in %s of them."
+msgid_plural "%s’s public outage map was checked %s times while packets were being lost and listed an outage for my area in %s of them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s’s public outage map was checked %s time while packets were being lost and <b>listed no outage</b> for my area, so the problem had not been acknowledged."
+msgid_plural "%s’s public outage map was checked %s times while packets were being lost and <b>listed no outage</b> for my area on any of them, so the problem had not been acknowledged."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
 msgid "%s short dropout"
 msgid_plural "%s short dropouts"
 msgstr[0] ""
@@ -858,6 +872,46 @@ msgstr ""
 msgid "No event log entries collected yet."
 msgstr ""
 
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s outage map during packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "ISP outage map during packet loss"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Checked"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Area"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Result"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Lookup failed: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Outage listed for %s %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "declared %s, estimated restoration %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No outage listed"
+msgstr ""
+
 #: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js
 #, c-format
 msgid "loss starts at hop %d (%s)"
@@ -1083,6 +1137,10 @@ msgid "hop %s (%s) ×%s"
 msgstr ""
 
 #: root/usr/bin/modem-monitor
+msgid "The ISP"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
 #, c-format
 msgid "One ping per second to %s’s gateway recorded <b>%s</b> (2 or more seconds with no reply, longest %s s) on %s. Interruptions this short are missed by ordinary checks but freeze calls, video and online games."
 msgstr ""
@@ -1287,6 +1345,10 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 msgid "Outages (modem unreachable or no traffic getting through) and modem re-registrations, leaving out planned work: technician visits, reboots you started, and router or wiring changes. Use <b>Credit letter</b> on the router's Cable Modem page for a request letter."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Looked up automatically while packets were being lost (at most every 15 minutes; retried after the connection came back if the internet was down). An outage listed for your area at the time points to a known problem in the ISP's network; none listed means the ISP had not acknowledged one."
 msgstr ""
 
 #: root/usr/bin/modem-monitor
@@ -1551,7 +1613,7 @@ msgstr ""
 msgid "Done."
 msgstr ""
 
-#: root/www/luci-static/resources/view/modem-monitor/report.js
+#: root/www/luci-static/resources/view/modem-monitor/report.js root/www/luci-static/resources/view/modem-monitor/settings.js
 #, c-format
 msgid "Command failed: %s"
 msgstr ""
@@ -2353,6 +2415,51 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Probes per hop; each round takes about a second."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Check the ISP outage map during packet loss"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "While packets are being lost, looks up your ISP's public outage map for your ZIP code (at most every 15 minutes) and records whether an outage was listed for your area. Shown on the report and in the complaint summary. If the internet is down when the loss starts, the lookup is retried once it is back."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Outage map"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "ZIP code(s)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Five-digit ZIP code of the service address. Add neighboring ZIP codes separated by spaces (up to 5)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "At most 5 ZIP codes"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+#, c-format
+msgid "Not a 5-digit ZIP code: %s"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Look up now"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Checks the outage map with the saved settings and shows the result. Nothing is recorded."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "outage listed"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "No result"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js

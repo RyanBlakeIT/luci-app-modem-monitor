@@ -164,6 +164,10 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 - **Releases:** bump `VERSION` in `root/usr/bin/modem-monitor` (and `PKG_VERSION` in `Makefile`) and push to `main`. GitHub Actions lints, smoke-tests against the mock modem, builds the `.apk`, creates the `v<VERSION>` tag and publishes the release. Pushing a matching `v*` tag does the same. Notes come from `.github/release-notes/<tag>.md`, or otherwise from the matching `CHANGELOG.md` section. Every push to `main` also uploads the `.apk` as a build artifact.
 - **Without a modem:** `test/mock_s33.py` emulates the S33 API; see `test/README.md`.
 
+## ISP outage map (optional)
+
+Settings → Network & weather → **Check the ISP outage map during packet loss** looks up your ISP's public outage map for your ZIP code while packets are being lost: at most every 15 minutes, and retried once the connection is back if the internet was down. It records whether an outage was listed for your area and its reason, declared time and estimated restoration time. The report shows these lookups, and the complaint summary states how many lookups found an acknowledged outage. Supported maps: **Breezeline**. The ZIP code is kept in your router's settings only. `modem-monitor outage-check` runs a lookup by hand.
+
 ## Translations
 
 All text, in the LuCI pages and in the pages the monitor generates (report and complaint summary), is in one catalog per language: `po/<lang>/modem-monitor.po`, in standard gettext format. The package includes every language in `po/`. LuCI shows its pages in the language chosen under System → Language. The report follows that too, or the **Report language** setting.
