@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.7
+- **More outage maps:**
+  - **Cox**, by service address (experimental: its answers were checked, but not yet during a real outage).
+  - **Custom status page:** any page that shows its status as plain text, given the text it shows when there is no outage.
+- Brightspeed isn't supported: its outage check is protected by a CAPTCHA, which this tool won't try to get around.
+
 ## 1.9.6
 - **More outage maps:** AT&T (internet, by ZIP code) and Xfinity/Comcast (by service address). Both were checked against outages they were listing at the time.
 - **Outage maps are now modules,** one small file per ISP, loaded only when selected. The Settings list shows whichever modules are installed.

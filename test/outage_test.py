@@ -11,7 +11,7 @@ m = importlib.util.module_from_spec(sp)
 ld.exec_module(m)
 
 prov = m.outage_providers()
-assert {"breezeline", "att", "xfinity"} <= set(prov), prov
+assert {"breezeline", "att", "xfinity", "cox", "custom"} <= set(prov), prov
 for pid, meta in prov.items():
     assert meta["needs"] in ("zip", "address", "url"), (pid, meta)
     assert callable(m.outage_module(pid)["lookup"]), pid
@@ -57,4 +57,15 @@ r = run("xfinity", {"zips": [], "address": "1 Main St, Town, ST 44444"}, {
         {"zip": "55555", "summary": {"outageType": "Outage"}},
         {"zip": "44444", "summary": {"outageType": None, "maxCount": 0}}]}, {})})
 assert len(r) == 1 and len(r[0]["outages"]) == 1 and "Network Damage" in r[0]["outages"][0]["reason"], r
+r = run("cox", {"zips": [], "address": "1 Main St Apt 2, Town, AZ 85000"}, {
+    "fetch-outage-for-address": ({"success": True, "activeAddress": True, "outageFound": True,
+                                  "message": "<b>We're aware of an outage</b> in your area.<br/>"}, {})})
+assert r[0]["zip"] == "85000" and "aware of an outage" in r[0]["outages"][0]["reason"], r
+r = run("cox", {"zips": [], "address": "1 Main St, Town, AZ 85000"}, {
+    "fetch-outage-for-address": ({"success": True, "activeAddress": True, "outageFound": False, "message": "No outage"}, {})})
+assert r[0]["outages"] == [], r
+for page, n in (("<html><body><h1>All Systems Operational</h1></body></html>", 0), ("<p>Partial outage in the east</p>", 1)):
+    r = run("custom", {"zips": [], "url": "https://status.example.net/", "phrase": "all systems operational"},
+            {"status.example.net": (page, {})})
+    assert len(r[0]["outages"]) == n, (page, r)
 print("outage maps: ok (%s)" % ", ".join(sorted(prov)))

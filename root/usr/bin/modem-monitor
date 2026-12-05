@@ -250,7 +250,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.6"
+VERSION = "1.9.7"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -3281,6 +3281,29 @@ def outage_http(url, body=None, headers=None, jar=None, method=None, timeout=20)
             return raw, r.headers
 
 
+def parse_address(s):
+    """'123 Main St Apt 4, Springfield, VA 12345' -> {street, apt, city, state, zip} (best effort)."""
+    s = re.sub(r"\s+", " ", (s or "").strip())
+    out = {"street": s, "apt": "", "city": "", "state": "", "zip": ""}
+    m = re.search(r"^(.*?)[,\s]+([A-Za-z][A-Za-z .'-]*?)[,\s]+([A-Za-z]{2})[,\s]+(\d{5})(?:-\d{4})?$", s)
+    if m:
+        street, city = m.group(1).strip(" ,"), m.group(2).strip(" ,")
+        if "," in street:  # "123 Main St, Apt 4" or "123 Main St, Springfield"
+            parts = [p.strip() for p in street.split(",") if p.strip()]
+            street = parts[0]
+            rest = parts[1:]
+            if rest and not re.match(r"(?i)^(apt|apartment|unit|ste|suite|#)", rest[-1]):
+                city = rest.pop() if not city else city
+            if rest:
+                street += " " + " ".join(rest)
+        out.update(street=street, city=city, state=m.group(3).upper(), zip=m.group(4))
+    a = re.search(r"(?i)[ ,]+(?:apt|apartment|unit|ste|suite|#)\.?\s*#?\s*([A-Za-z0-9-]+)$", out["street"])
+    if a:
+        out["apt"] = a.group(1)
+        out["street"] = out["street"][:a.start()].strip(" ,")
+    return out
+
+
 OUTAGE_DIR = os.environ.get("MODEM_MONITOR_OUTAGE_DIR", "/usr/share/modem-monitor/outage")
 
 
@@ -3319,6 +3342,7 @@ def outage_module(pid):
     except OSError:
         raise ModemError("outage map %r is not installed" % pid)
     ns = {"__name__": "outage_" + pid, "http": outage_http, "iso_ts": _iso_ts, "ModemError": ModemError,
+          "parse_address": parse_address,
           "VERSION": VERSION, "re": re, "json": json, "time": time}
     exec(compile(src, p, "exec"), ns)
     return ns

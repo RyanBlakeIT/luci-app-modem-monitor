@@ -173,8 +173,10 @@ Settings → Network & weather → **Check the ISP outage map during packet loss
 | Breezeline | ZIP code |
 | AT&T (fiber / U-verse / DSL internet) | ZIP code |
 | Xfinity (Comcast) | Service address (outages in its ZIP code, plus any extra ZIP codes you add) |
+| Cox *(experimental)* | Service address |
+| Custom status page | A URL whose page shows the status as plain text, plus the text it shows when all is well |
 
-Your ZIP code and address are kept in your router's settings only, and are sent only to that ISP. **Look up now** in Settings tests what you've typed before you save it. `modem-monitor outage-check [--provider P] [--zip Z] [--address A]` runs a lookup by hand. Verizon's network status needs an account login, and Downdetector blocks automated lookups, so neither is supported.
+Your ZIP code and address are kept in your router's settings only, and are sent only to that ISP. **Look up now** in Settings tests what you've typed before you save it. `modem-monitor outage-check [--provider P] [--zip Z] [--address A]` runs a lookup by hand. Not supported: Verizon's network status needs an account login, Brightspeed's outage check is protected by a CAPTCHA, and Downdetector blocks automated lookups. *Experimental* means it hasn't been seen during a real outage yet. If you see one work (or fail), please open an issue.
 
 Each map is a small module in `/usr/share/modem-monitor/outage/`, loaded only when it's selected. To add one, copy `breezeline.py`: set `NAME`, `NEEDS` (`zip`, `address` or `url`) and `EXPERIMENTAL`, and write `lookup(ctx)`. The interface is described at the top of that file. Add canned responses for it to `test/outage_test.py`.
 
