@@ -3051,3 +3051,248 @@ msgstr "打开信号报告"
 
 #~ msgid "no hop near you answers pings; using the first ping target"
 #~ msgstr "附近没有响应 ping 的跳点；改用第一个 ping 目标"
+
+msgid "%s’s public outage map was checked %s time while packets were being lost and listed an outage for my area in %s of them."
+msgid_plural "%s’s public outage map was checked %s times while packets were being lost and listed an outage for my area in %s of them."
+msgstr[0] "%1$s 的公共故障地图在丢包期间被查询 %2$s 次，其中 %3$s 次列出了我所在区域的故障。"
+
+msgid "%s’s public outage map was checked %s time while packets were being lost and <b>listed no outage</b> for my area, so the problem had not been acknowledged."
+msgid_plural "%s’s public outage map was checked %s times while packets were being lost and <b>listed no outage</b> for my area on any of them, so the problem had not been acknowledged."
+msgstr[0] "%1$s 的公共故障地图在丢包期间被查询 %2$s 次，均<b>未列出</b>我所在区域的故障，说明问题当时未获运营商承认。"
+
+msgid "%s outage map during packet loss"
+msgstr "丢包期间的 %s 故障地图"
+
+msgid "ISP outage map during packet loss"
+msgstr "丢包期间的 ISP 故障地图"
+
+msgid "Checked"
+msgstr "已查询"
+
+msgid "Area"
+msgstr "区域"
+
+msgid "Result"
+msgstr "结果"
+
+msgid "Lookup failed: %s"
+msgstr "查询失败：%s"
+
+msgid "Outage listed for %s %s"
+msgstr "已列出 %s %s 的故障"
+
+msgid "declared %s, estimated restoration %s"
+msgstr "故障申报时间 %s，预计恢复 %s"
+
+msgid "No outage listed"
+msgstr "未列出故障"
+
+msgid "The ISP"
+msgstr "ISP"
+
+msgid "Looked up automatically while packets were being lost (at most every 15 minutes; retried after the connection came back if the internet was down). An outage listed for your area at the time points to a known problem in the ISP's network; none listed means the ISP had not acknowledged one."
+msgstr "丢包时自动查询（最多每 15 分钟一次；若查询时互联网已中断，恢复后重试）。当时列出你所在区域的故障说明运营商网络存在已知问题；未列出则说明运营商尚未承认故障。"
+
+msgid "Check the ISP outage map during packet loss"
+msgstr "丢包时查询 ISP 故障地图"
+
+msgid "While packets are being lost, looks up your ISP's public outage map for your ZIP code (at most every 15 minutes) and records whether an outage was listed for your area. Shown on the report and in the complaint summary. If the internet is down when the loss starts, the lookup is retried once it is back."
+msgstr "丢包时按你的邮编查询 ISP 的公共故障地图（最多每 15 分钟一次），并记录是否列出了你所在区域的故障。结果显示在报告和投诉摘要中。若丢包开始时互联网已中断，恢复后重试查询。"
+
+msgid "Outage map"
+msgstr "故障地图"
+
+msgid "Maps marked experimental have not yet been confirmed during a real outage; if you see one work (or fail), please report it on GitHub."
+msgstr "标记为实验性的地图尚未在真实故障中验证；如果你看到它生效（或失效），请在 GitHub 上反馈。"
+
+msgid "%s (experimental)"
+msgstr "%s（实验性）"
+
+msgid "ZIP code(s)"
+msgstr "邮政编码"
+
+msgid "Five-digit ZIP code of the service address. Add neighboring ZIP codes separated by spaces (up to 5)."
+msgstr "服务地址的五位邮政编码。可添加相邻邮编，空格分隔（最多 5 个）。"
+
+msgid "At most 5 ZIP codes"
+msgstr "最多 5 个邮政编码"
+
+msgid "Not a 5-digit ZIP code: %s"
+msgstr "不是 5 位邮政编码：%s"
+
+msgid "Street address with city, state and ZIP code, as on your bill, e.g. \"123 Main St, Springfield, VA 12345\". This map looks up outages by address. It is stored only on this router and sent only to that ISP."
+msgstr "账单上的街道地址（含城市、州、邮编），例如 \"123 Main St, Springfield, VA 12345\"。此地图按地址查询故障。地址仅存储在本路由器上，仅发送给该 ISP。"
+
+msgid "Status page URL"
+msgstr "状态页 URL"
+
+msgid "A page that shows the outage status as plain text without needing JavaScript or a login."
+msgstr "以纯文本显示故障状态、无需 JavaScript 或登录的页面。"
+
+msgid "Text shown when there is no outage"
+msgstr "无故障时页面显示的文本"
+
+msgid "If the page contains this text, no outage is recorded; otherwise an outage is recorded. Matching ignores upper/lower case."
+msgstr "页面包含此文本则记录为无故障，否则记录为有故障。匹配忽略大小写。"
+
+msgid "Look up now"
+msgstr "立即查询"
+
+msgid "Checks the outage map with what is entered above, saved or not, and shows the result. Nothing is recorded."
+msgstr "用上方输入的内容（无论是否已保存）查询故障地图并显示结果，不作记录。"
+
+msgid "Not now"
+msgstr "暂不"
+
+msgid "Save & Apply"
+msgstr "保存并应用"
+
+msgid "outage listed"
+msgstr "列出了故障"
+
+msgid "No result"
+msgstr "无结果"
+
+msgid "The lookup worked. Save these outage map settings?"
+msgstr "查询成功。保存这些故障地图设置吗？"
+
+msgid "HTTP %d"
+msgstr "HTTP 错误 %d"
+
+msgid "HTTP %d from modem"
+msgstr "调制解调器返回 HTTP 错误 %d"
+
+msgid "cannot reach modem at %s (%s)"
+msgstr "无法连接到 %s 的调制解调器（%s）"
+
+msgid "modem returned non-JSON (%d bytes)"
+msgstr "调制解调器返回了非 JSON 数据（%d 字节）"
+
+msgid "no modem password set (Status > Cable Modem > Settings)"
+msgstr "未设置调制解调器密码（状态 > 电缆调制解调器 > 设置）"
+
+msgid "login failed earlier; waiting until %s before retrying (avoids lockout)"
+msgstr "此前登录失败；等到 %s 再重试（避免锁定）"
+
+msgid "unexpected login challenge: %s"
+msgstr "意外的登录挑战：%s"
+
+msgid "modem rejected login (%s)"
+msgstr "调制解调器拒绝登录（%s）"
+
+msgid "login failed - check the modem password (%s)"
+msgstr "登录失败——请检查调制解调器密码（%s）"
+
+msgid "cannot reach modem"
+msgstr "无法连接调制解调器"
+
+msgid "modem refused the status request after re-login"
+msgstr "重新登录后调制解调器仍拒绝状态请求"
+
+msgid "modem refused %s after re-login"
+msgstr "重新登录后调制解调器仍拒绝%s"
+
+msgid "modem answered %s to the reboot request"
+msgstr "调制解调器对重启请求的应答为 %s"
+
+msgid "HTTP %d on %s"
+msgstr "%2$s 返回 HTTP 错误 %1$d"
+
+msgid "rebooting from the router isn't supported for this modem model yet; use the modem's web page"
+msgstr "此调制解调器型号暂不支持从路由器重启；请使用调制解调器的管理页面"
+
+msgid "no %s page"
+msgstr "没有 %s 页面"
+
+msgid "this modem needs its password (set it in Settings)"
+msgstr "此调制解调器需要密码（请在设置中填写）"
+
+msgid "modem refused the login"
+msgstr "调制解调器拒绝登录"
+
+msgid "the modem shows a login form (newer Netgear firmware); not supported yet, please open an issue"
+msgstr "调制解调器显示了登录表单（较新的 Netgear 固件）；暂不支持，请在 GitHub 提交 issue"
+
+msgid "the event log isn't read on Netgear modems yet"
+msgstr "暂不支持读取 Netgear 调制解调器的事件日志"
+
+msgid "modem returned no channel data"
+msgstr "调制解调器未返回信道数据"
+
+msgid "HTTP %d from %s"
+msgstr "%2$s 返回 HTTP 错误 %1$d"
+
+msgid "no sendmail found (install msmtp and set it up)"
+msgstr "未找到 sendmail（请安装 msmtp 并完成配置）"
+
+msgid "bad outage map provider %s"
+msgstr "无效的故障地图提供方 %s"
+
+msgid "outage map %s is not installed"
+msgstr "故障地图 %s 未安装"
+
+msgid "no service address set for the %s outage map"
+msgstr "未设置 %s 故障地图的服务地址"
+
+msgid "no ZIP code set for the outage map"
+msgstr "未设置故障地图的邮政编码"
+
+msgid "neither mtr nor traceroute is installed"
+msgstr "mtr 和 traceroute 均未安装"
+
+msgid "the trace took too long"
+msgstr "路径跟踪超时"
+
+msgid "Open-Meteo returned no current temperature for %s, %s"
+msgstr "Open-Meteo 未返回 %s, %s 的当前温度"
+
+msgid "no backup destination set"
+msgstr "未设置备份目标"
+
+msgid "%s is not a directory (is the share mounted?)"
+msgstr "%s 不是目录（共享是否已挂载？）"
+
+msgid "the backup destination is inside the data directory"
+msgstr "备份目标位于数据目录内部"
+
+msgid "copy to %s failed: %s"
+msgstr "复制到 %s 失败：%s"
+
+msgid "no rsync or scp on the router (install rsync or openssh-client)"
+msgstr "路由器上没有 rsync 或 scp（请安装 rsync 或 openssh-client）"
+
+msgid "backup timed out after 10 minutes"
+msgstr "备份超过 10 分钟超时"
+
+msgid "upload refused: HTTP %d %s"
+msgstr "上传被拒绝：HTTP %d %s"
+
+msgid "download refused: HTTP %d %s %s"
+msgstr "下载被拒绝：HTTP %d %s %s"
+
+msgid "%s: the server sent/accepted only %d bytes"
+msgstr "%s：服务器仅发送/接收了 %d 字节"
+
+msgid "a reboot was issued %d minutes ago; wait 10 minutes or use --force"
+msgstr "%d 分钟前已发出过重启；请等待 10 分钟或使用 --force"
+
+msgid "rebooting from the router isn't supported for this modem model (%s); use its web page"
+msgstr "此调制解调器型号（%s）不支持从路由器重启；请使用其管理页面"
+
+msgid "neither apk nor opkg found"
+msgstr "未找到 apk 或 opkg"
+
+msgid "unexpected file name %s"
+msgstr "意外的文件名 %s"
+
+msgid "refusing non-HTTPS download"
+msgstr "拒绝非 HTTPS 下载"
+
+msgid "download size %d does not match the release (%s)"
+msgstr "下载大小 %d 与发布版本不符（%s）"
+
+msgid "SHA-256 mismatch: download is not the file GitHub published"
+msgstr "SHA-256 校验不匹配：下载的不是 GitHub 发布的文件"
+
+msgid "report helper exited %d: %s"
+msgstr "报告助手异常退出 %d：%s"

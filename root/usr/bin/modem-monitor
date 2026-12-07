@@ -503,23 +503,23 @@ class S33:
                 raw = r.read().decode("utf-8", "replace")
         except urllib.error.HTTPError as e:
             if e.code in (401, 403):
-                raise AuthError("HTTP %d" % e.code)
-            raise ModemError("HTTP %d from modem" % e.code)
+                raise AuthError(_f("HTTP %d", e.code))
+            raise ModemError(_f("HTTP %d from modem", e.code))
         except (urllib.error.URLError, OSError) as e:
-            raise Unreachable("cannot reach modem at %s (%s)" % (base, getattr(e, "reason", e)))
+            raise Unreachable(_f("cannot reach modem at %s (%s)", base, getattr(e, "reason", e)))
         try:
             return json.loads(raw)
         except ValueError:
-            raise ModemError("modem returned non-JSON (%d bytes)" % len(raw))
+            raise ModemError(_f("modem returned non-JSON (%d bytes)", len(raw)))
 
     def login(self):
         if not self.password:
-            raise AuthError("no modem password set (Status > Cable Modem > Settings)")
+            raise AuthError(_t("no modem password set (Status > Cable Modem > Settings)"))
         pwtag = hashlib.sha256(("%s:%s" % (self.user, self.password)).encode()).hexdigest()[:16]
         until = self.st.get("login_backoff_until", 0)
         if time.time() < until and self.st.get("login_backoff_pw") == pwtag:
-            raise AuthError("login failed earlier; waiting until %s before retrying (avoids lockout)"
-                            % datetime.fromtimestamp(until).strftime("%H:%M"))
+            raise AuthError(_f("login failed earlier; waiting until %s before retrying (avoids lockout)",
+                            datetime.fromtimestamp(until).strftime("%H:%M")))
         schemes = [self.st.get("scheme", "https")]
         schemes += [s for s in ("https", "http") if s not in schemes]
         algos = [self.st.get("algo", "sha256")]
@@ -538,7 +538,7 @@ class S33:
                     lr = r.get("LoginResponse", {})
                     ch, pub, uid = lr.get("Challenge"), lr.get("PublicKey"), lr.get("Cookie")
                     if not (ch and pub):
-                        last_err = AuthError("unexpected login challenge: %s" % json.dumps(lr)[:200])
+                        last_err = AuthError(_f("unexpected login challenge: %s", json.dumps(lr)[:200]))
                         continue
                     got_challenge = True
                     pk = self._hmac(pub + self.password, ch, algo)
@@ -551,7 +551,7 @@ class S33:
                         self.st.update(scheme=scheme, algo=algo, uid=uid, private_key=pk)
                         self.st.pop("login_backoff_until", None)
                         return
-                    rejected = AuthError("modem rejected login (%s)" % res)
+                    rejected = AuthError(_f("modem rejected login (%s)", res))
                 except Unreachable as e:
                     last_err = e
                     break  # nothing listening on this scheme; try the next one
@@ -559,12 +559,12 @@ class S33:
                     reached = True
                     last_err = e
                     if got_challenge and not rejected:
-                        rejected = AuthError("modem rejected login (%s)" % e)
+                        rejected = AuthError(_f("modem rejected login (%s)", e))
         if reached:
             self.st["login_backoff_until"] = time.time() + LOGIN_BACKOFF_S
             self.st["login_backoff_pw"] = pwtag
-            raise AuthError("login failed - check the modem password (%s)" % (rejected or last_err))
-        raise last_err or ModemError("cannot reach modem")
+            raise AuthError(_f("login failed - check the modem password (%s)", rejected or last_err))
+        raise last_err or ModemError(_t("cannot reach modem"))
 
     def call(self, actions):
         """GetMultipleHNAPs with session reuse; logs in again if the session expired."""
@@ -588,7 +588,7 @@ class S33:
                     and str(resp.get("GetMultipleHNAPsResult", "OK")).upper() == "OK":
                 return resp
             self.st.pop("uid", None)  # session expired / UN-AUTH
-        raise AuthError("modem refused the status request after re-login")
+        raise AuthError(_t("modem refused the status request after re-login"))
 
 
 
@@ -604,7 +604,7 @@ def _s33_set(self, action, payload):
                               self.st["algo"], self.st["uid"], self.st["private_key"])
         except AuthError:
             self.st.pop("uid", None)
-    raise AuthError("modem refused %s after re-login" % action)
+    raise AuthError(_f("modem refused %s after re-login", action))
 
 
 S33.set = _s33_set
@@ -962,7 +962,7 @@ def _s33_reboot(self, cfg):
     r = self.set("SetArrisConfigurationInfo", {"Action": "reboot", "SetEEEEnable": eee, "LED_Status": led})
     res = (r.get("SetArrisConfigurationInfoResponse") or {}).get("SetArrisConfigurationInfoResult", "")
     if str(res).upper() not in ("OK", "REBOOT", ""):
-        raise ModemError("modem answered %r to the reboot request" % res)
+        raise ModemError(_f("modem answered %s to the reboot request", repr(res)))
     return "modem accepted the reboot (%s)" % (res or "no result field")
 
 
@@ -1081,8 +1081,8 @@ class _HttpModem:
                     return r.read().decode("utf-8", "replace")
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403):
-                    raise AuthError("HTTP %d on %s" % (e.code, path))
-                last = ModemError("HTTP %d on %s" % (e.code, path))
+                    raise AuthError(_f("HTTP %d on %s", e.code, path))
+                last = ModemError(_f("HTTP %d on %s", e.code, path))
                 if e.code == 404:
                     raise last
             except (urllib.error.URLError, OSError) as e:
@@ -1090,7 +1090,7 @@ class _HttpModem:
         raise last
 
     def reboot(self, cfg):
-        raise ModemError("rebooting from the router isn't supported for this modem model yet; use the modem's web page")
+        raise ModemError(_t("rebooting from the router isn't supported for this modem model yet; use the modem's web page"))
 
 
 class ArrisHTML(_HttpModem):
@@ -1115,7 +1115,7 @@ class ArrisHTML(_HttpModem):
                 if isinstance(e, (AuthError, Unreachable)):
                     raise
         self.st.get("html_pages", {}).pop(kind, None)
-        raise last or ModemError("no %s page" % kind)
+        raise last or ModemError(_f("no %s page", kind))
 
     def _authed(self, path):
         tok = self.st.get("html_token")
@@ -1132,12 +1132,12 @@ class ArrisHTML(_HttpModem):
         if body and not ("password" in low and "login" in low and "channel" not in low):
             return body
         if not self.password:
-            raise AuthError("this modem needs its password (set it in Settings)")
+            raise AuthError(_t("this modem needs its password (set it in Settings)"))
         import base64
         cred = base64.b64encode(("%s:%s" % (self.user, self.password)).encode()).decode()
         tok = self._get("%s?login_%s" % (path, cred), {"Authorization": "Basic " + cred}).strip()
         if not tok or len(tok) > 200 or "<" in tok:
-            raise AuthError("modem refused the login")
+            raise AuthError(_t("modem refused the login"))
         self.st["html_token"] = tok
         return self._get("%s?ct_%s" % (path, tok), {"Cookie": "credential=%s" % tok})
 
@@ -1232,7 +1232,7 @@ class NetgearCM(_HttpModem):
             if "tagValueList" in body:
                 return body
             if "login" in body.lower():
-                raise AuthError("the modem shows a login form (newer Netgear firmware); not supported yet, please open an issue")
+                raise AuthError(_t("the modem shows a login form (newer Netgear firmware); not supported yet, please open an issue"))
         raise last or ModemError("no Netgear status page found")
 
     @staticmethod
@@ -1291,7 +1291,7 @@ class NetgearCM(_HttpModem):
         return {"ds": ds, "us": us, "uptime": up, "conninfo": conn}
 
     def events(self):
-        raise ModemError("the event log isn't read on Netgear modems yet")
+        raise ModemError(_t("the event log isn't read on Netgear modems yet"))
 
     def info(self):
         body = self._status_page()
@@ -1772,7 +1772,7 @@ def poll(cfg):
         if co is not None:
             st["clock_offset"] = co
         if not ds and not us:
-            raise ModemError("modem returned no channel data")
+            raise ModemError(_t("modem returned no channel data"))
         row["ok"] = 1
         row["uptime_s"] = uptime if uptime is not None else ""
 
@@ -3007,7 +3007,7 @@ def _http_post(url, body, headers=None, timeout=15):
         with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
             return r.status
     except urllib.error.HTTPError as e:
-        raise ModemError("HTTP %d from %s" % (e.code, url.split("?")[0]))
+        raise ModemError(_f("HTTP %d from %s", e.code, url.split("?")[0]))
     except (ssl.SSLError, urllib.error.URLError, OSError) as e:
         if not shutil.which("curl"):
             raise ModemError(str(getattr(e, "reason", e)))
@@ -3086,7 +3086,7 @@ def send_alert(cfg, title, msg, prio=3, kind="info"):
             elif ch == "email":
                 sm = shutil.which("sendmail") or ("/usr/sbin/sendmail" if os.path.exists("/usr/sbin/sendmail") else None)
                 if not sm:
-                    raise ModemError("no sendmail found (install msmtp and set it up)")
+                    raise ModemError(_t("no sendmail found (install msmtp and set it up)"))
                 frm = g("alert_email_from") or "modem-monitor@%s" % host
                 m = "From: %s\nTo: %s\nSubject: %s\nContent-Type: text/plain; charset=utf-8\n\n%s\n" % (
                     frm, g("alert_email_to"), title, msg)
@@ -3335,12 +3335,12 @@ def outage_providers():
 def outage_module(pid):
     """Loads one outage-map module (only when that provider is used)."""
     if not re.match(r"^[a-z0-9_]+$", pid or ""):
-        raise ModemError("bad outage map provider %r" % pid)
+        raise ModemError(_f("bad outage map provider %s", repr(pid)))
     p = os.path.join(OUTAGE_DIR, pid + ".py")
     try:
         src = open(p, encoding="utf-8").read()
     except OSError:
-        raise ModemError("outage map %r is not installed" % pid)
+        raise ModemError(_f("outage map %s is not installed", repr(pid)))
     ns = {"__name__": "outage_" + pid, "http": outage_http, "iso_ts": _iso_ts, "ModemError": ModemError,
           "parse_address": parse_address,
           "VERSION": VERSION, "re": re, "json": json, "time": time}
@@ -3358,12 +3358,12 @@ def outage_map_check(cfg, loss_ts=None, save=True):
     zips = outage_zips(cfg)
     meta = outage_providers().get(prov)
     if not meta:
-        raise ModemError("outage map %r is not installed" % prov)
+        raise ModemError(_f("outage map %s is not installed", repr(prov)))
     addr = (cfg.get("outage_address") or "").strip()
     if meta["needs"] == "address" and not addr:
-        raise ModemError("no service address set for the %s outage map" % meta["name"])
+        raise ModemError(_f("no service address set for the %s outage map", meta["name"]))
     if meta["needs"] == "zip" and not zips:
-        raise ModemError("no ZIP code set for the outage map")
+        raise ModemError(_t("no ZIP code set for the outage map"))
     now = int(time.time())
     base = {"ts": now, "time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), "provider": prov,
             "loss_ts": loss_ts or ""}
@@ -3566,7 +3566,7 @@ def trace_now(cfg):
     It is saved with the others, marked as started by hand."""
     tc = trace_cmd(cfg)
     if not tc:
-        raise ModemError("neither mtr nor traceroute is installed")
+        raise ModemError(_t("neither mtr nor traceroute is installed"))
     cmd, label, target = tc
     now = time.time()
     rounds = max(3, min(60, int(fnum(cfg, "trace_rounds"))))
@@ -3574,7 +3574,7 @@ def trace_now(cfg):
         out = subprocess.run(cmd, capture_output=True, text=True, timeout=rounds * 2 + 40, stdin=subprocess.DEVNULL)
         body = (out.stdout or "") + (out.stderr or "")
     except subprocess.TimeoutExpired:
-        raise ModemError("the trace took too long")
+        raise ModemError(_t("the trace took too long"))
     os.makedirs(cfg["data_dir"], exist_ok=True)
     path = trace_file(cfg, now)
     with open(path, "a") as f:
@@ -3675,7 +3675,7 @@ def weather_now(cfg, st, now, force=False):
                (float(lat), float(lon), unit, "inch" if unit == "fahrenheit" else "mm"))
         cur = json.loads(_https_get(url, timeout=10, accept="application/json")).get("current", {})
         if cur.get("temperature_2m") is None:
-            raise ModemError("Open-Meteo returned no current temperature for %s, %s" % (lat, lon))
+            raise ModemError(_f("Open-Meteo returned no current temperature for %s, %s", lat, lon))
         w = {"key": key, "ts": int(now), "temp": cur.get("temperature_2m"), "precip": cur.get("precipitation"),
              "obs": cur.get("time", "")}
     except Exception as e:
@@ -4365,15 +4365,15 @@ def run_backup(cfg, st=None):
     at the destination, so pruned history survives there."""
     dest = (cfg.get("backup_dest") or "").strip()
     if not dest:
-        raise ModemError("no backup destination set")
+        raise ModemError(_t("no backup destination set"))
     files = backup_files(cfg)
     t0 = time.time()
     remote = re.match(r"^([\w.-]+@)?[\w.-]+:(.*)$", dest) and not dest.startswith("/")
     if not remote:
         if not os.path.isdir(dest):
-            raise ModemError("%s is not a directory (is the share mounted?)" % dest)
+            raise ModemError(_f("%s is not a directory (is the share mounted?)", dest))
         if os.path.realpath(dest).startswith(os.path.realpath(cfg["data_dir"])):
-            raise ModemError("the backup destination is inside the data directory")
+            raise ModemError(_t("the backup destination is inside the data directory"))
         n = 0
         for p in files:
             q = os.path.join(dest, os.path.basename(p))
@@ -4385,7 +4385,7 @@ def run_backup(cfg, st=None):
                 os.replace(q + ".tmp", q)
                 n += 1
             except OSError as e:
-                raise ModemError("copy to %s failed: %s" % (dest, e))
+                raise ModemError(_f("copy to %s failed: %s", dest, e))
         msg = "copied %d changed file%s of %d to %s" % (n, "" if n == 1 else "s", len(files), dest)
     else:
         key = (cfg.get("backup_ssh_key") or "").strip()
@@ -4397,11 +4397,11 @@ def run_backup(cfg, st=None):
         elif shutil.which("scp"):
             cmd = ["scp", "-q"] + sshopt + files + [dest.rstrip("/") + "/"]
         else:
-            raise ModemError("no rsync or scp on the router (install rsync or openssh-client)")
+            raise ModemError(_t("no rsync or scp on the router (install rsync or openssh-client)"))
         try:
             out = subprocess.run(cmd, capture_output=True, text=True, timeout=600, stdin=subprocess.DEVNULL)
         except subprocess.TimeoutExpired:
-            raise ModemError("backup timed out after 10 minutes")
+            raise ModemError(_t("backup timed out after 10 minutes"))
         if out.returncode != 0:
             raise ModemError((out.stderr or out.stdout or "failed").strip()[-300:])
         msg = "sent %d files to %s with %s" % (len(files), dest, cmd[0])
@@ -4548,7 +4548,7 @@ def _speed_dir(url, seconds, max_bytes, streams, upload=False):
                         c = conn()
                         continue
                     if r.status >= 400:
-                        raise ModemError("upload refused: HTTP %d %s" % (r.status, r.reason))
+                        raise ModemError(_f("upload refused: HTTP %d %s", r.status, r.reason))
                 else:
                     c.request("GET", "%s/__down?bytes=%d" % (base, size), headers={"User-Agent": ua, "Accept": "*/*"})
                     r = c.getresponse()
@@ -4558,7 +4558,7 @@ def _speed_dir(url, seconds, max_bytes, streams, upload=False):
                             c.close()
                             c = conn()
                             continue
-                        raise ModemError("download refused: HTTP %d %s %s" % (r.status, r.reason, " ".join(body.split())[:120]))
+                        raise ModemError(_f("download refused: HTTP %d %s %s", r.status, r.reason, " ".join(body.split())[:120]))
                     got = 0
                     while time.monotonic() < stop_at:
                         b = r.read(65536)
@@ -4583,7 +4583,7 @@ def _speed_dir(url, seconds, max_bytes, streams, upload=False):
     if errs and total[0] < 1000000:  # under 1 MB: the test didn't really run
         raise ModemError(errs[0][:200])
     if total[0] < 1000000:
-        raise ModemError("%s: the server sent/accepted only %d bytes" % ("upload" if upload else "download", total[0]))
+        raise ModemError(_f("%s: the server sent/accepted only %d bytes", "upload" if upload else "download", total[0]))
     return round(total[0] * 8 / el / 1e6, 1), round(total[0] / 1e6, 1)
 
 
@@ -4992,12 +4992,12 @@ def reboot_modem(cfg, note="", force=False):
     now = time.time()
     last = st.get("last_reboot_issued", 0)
     if not force and now - last < 600:
-        raise ModemError("a reboot was issued %d minutes ago; wait 10 minutes or use --force"
-                         % ((now - last) // 60))
+        raise ModemError(_f("a reboot was issued %d minutes ago; wait 10 minutes or use --force",
+                         (now - last) // 60))
     m = make_driver(cfg, st)
     if not getattr(m, "can_reboot", False):
-        raise ModemError("rebooting from the router isn't supported for this modem model (%s); use its web page"
-                         % getattr(m, "label", "?"))
+        raise ModemError(_f("rebooting from the router isn't supported for this modem model (%s); use its web page",
+                         getattr(m, "label", "?")))
     issued_note = "Reboot issued from router" + (": " + note if note else "")
     try:
         outcome = m.reboot(cfg)
@@ -5246,21 +5246,21 @@ def update_install(cfg):
         return "Already up to date (%s)." % VERSION
     tool = _pkg_tool()
     if not tool:
-        raise ModemError("neither apk nor opkg found")
+        raise ModemError(_t("neither apk nor opkg found"))
     a = info["asset"]
     name = os.path.basename(a["name"])
     if not re.match(r"^luci-app-modem-monitor[\w.+-]*\.(apk|ipk)$", name):
-        raise ModemError("unexpected file name %r" % name)
+        raise ModemError(_f("unexpected file name %s", repr(name)))
     if not a["url"].startswith("https://"):
-        raise ModemError("refusing non-HTTPS download")
+        raise ModemError(_t("refusing non-HTTPS download"))
     data = _https_get(a["url"], timeout=60, accept="application/octet-stream")
     if a.get("size") and len(data) != int(a["size"]):
-        raise ModemError("download size %d does not match the release (%s)" % (len(data), a["size"]))
+        raise ModemError(_f("download size %d does not match the release (%s)", len(data), a["size"]))
     digest = a.get("digest", "")
     if digest.startswith("sha256:"):
         got = hashlib.sha256(data).hexdigest()
         if got != digest.split(":", 1)[1].lower():
-            raise ModemError("SHA-256 mismatch: download is not the file GitHub published")
+            raise ModemError(_t("SHA-256 mismatch: download is not the file GitHub published"))
         check = "SHA-256 verified"
     else:
         check = "size verified (no checksum published)"
@@ -5556,7 +5556,7 @@ def build_report_lite(cfg):
         log("report helper failed to run (%r); building in the service" % e)
         return build_report(cfg)
     if r.returncode != 0:
-        raise ModemError("report helper exited %d: %s" % (r.returncode, (r.stderr or "").strip()[-300:]))
+        raise ModemError(_f("report helper exited %d: %s", r.returncode, (r.stderr or "").strip()[-300:]))
     return r.stdout.strip()
 
 
