@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.10.0
+- Game server pings: relays are switched, and Valve's list re-fetched, only while the connection itself is working. Before, only the internet pings were checked; now the ISP gateway's pings count too. If either shows the line is down, or the internet pings couldn't be measured, the monitor keeps the current relay and records the loss as real.
+
 ## 1.9.9
 - Game server pings: the report labels a Valve relay with its location code too, e.g. "Valve relay Sterling (Virginia) (iad)", matching the Settings list.
 

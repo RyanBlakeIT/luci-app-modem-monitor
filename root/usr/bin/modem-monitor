@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.9"
+VERSION = "1.10.0"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1744,11 +1744,6 @@ def poll(cfg):
             probe_health(cfg, st, row)
         except Exception as e:
             log("probe check error: %r" % e)
-    if GAME_PROBER is not None:
-        try:
-            game_take(cfg, st, row)
-        except Exception as e:
-            log("game ping error: %r" % e)
     row["gw_loss"] = row["gw_avg_ms"] = ""
     if cfg.get("gw_ping", "1") == "1":
         gw = isp_gateway(cfg)
@@ -1757,6 +1752,11 @@ def poll(cfg):
             row["gw_loss"] = rnd(lo) if lo is not None else ""
             row["gw_avg_ms"] = rnd(av) if av is not None else ""
             row["gw"] = gw
+    if GAME_PROBER is not None:  # after the internet and gateway pings: it needs both
+        try:
+            game_take(cfg, st, row)
+        except Exception as e:
+            log("game ping error: %r" % e)
     lossy = (row["ping_loss"] or 0) > 0 or (row["gw_loss"] or 0) > 0
     if lossy:
         start_trace(cfg, st, now, "%s%% loss to the internet, %s%% to the ISP gateway" %
@@ -4169,7 +4169,9 @@ def game_start(cfg, st):
 def game_take(cfg, st, row):
     """Adds this interval's game-server ping columns. After a whole interval without
     replies (while the internet itself answers) it moves to the next relay of the
-    location; once every relay has gone quiet it asks Valve for the current list."""
+    location; once every relay has gone quiet it asks Valve for the current list.
+    Neither happens while the connection itself is down (the internet pings all
+    fail, or the ISP gateway stops answering): then the relay isn't the problem."""
     global GAME_PROBER
     s = probe_stats(GAME_PROBER.take())
     cur = GAME_PROBER.target
@@ -4182,7 +4184,7 @@ def game_take(cfg, st, row):
     nxt = None
     if s.get("hr_sent") and s.get("hr_loss", 100) < 100:
         dead = []
-    elif (s.get("hr_sent") and s.get("hr_loss") == 100.0 and (row.get("ping_loss") or 0) < 100
+    elif (s.get("hr_sent") and s.get("hr_loss") == 100.0 and net_up(row)
           and not (cfg.get("game_ping_target") or "").strip()):
         if cur not in dead:
             dead.append(cur)
@@ -4203,6 +4205,15 @@ def game_take(cfg, st, row):
         GAME_PROBER.stop = True
         GAME_PROBER = Prober(nxt).start()
         st["game_target"] = nxt
+
+
+def net_up(row):
+    """True when this sample shows a working connection: the internet pings were
+    measured and some got through, and the ISP gateway (if pinged) answered."""
+    pl, gl = row.get("ping_loss"), row.get("gw_loss")
+    if pl in ("", None) or pl >= 100:
+        return False
+    return gl in ("", None) or gl < 100
 
 
 def game_hours(rows):
