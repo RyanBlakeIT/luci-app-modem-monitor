@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.1
+- SQM drops never count ACKs that cake's ack-filter removes: that's deliberate thinning, not congestion. Checked against real `tc` output from a cake setup with ack-filter on upload.
+
 ## 1.11.0
 - **WAN traffic and SQM logging** (Settings → Line quality, on by default):
   - A background reader samples the WAN byte counters and cake's queue statistics every 5 seconds (15 on Lite).

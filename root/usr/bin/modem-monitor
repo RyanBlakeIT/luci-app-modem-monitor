@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.0"
+VERSION = "1.11.1"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -4273,7 +4273,8 @@ def _tc_bytes(s):
 
 def cake_parse_text(out):
     """`tc -s qdisc show` -> {dev: {"drops", "marks", "backlog", "pk_ms", "av_ms"}} for cake qdiscs.
-    drops/marks are cumulative over all tins; pk_ms is the highest tin peak delay,
+    drops/marks are cumulative over all tins (ACKs removed by ack-filter are not
+    counted as drops: they aren't congestion); pk_ms is the highest tin peak delay,
     av_ms the average delay of the tin that carried the most bytes."""
     res, dev, tins = {}, None, None
     for line in out.splitlines():
@@ -4321,7 +4322,8 @@ def cake_parse_json(out):
         tins = q.get("tins") or []
         pk = [t.get("peak_delay_us") for t in tins if t.get("peak_delay_us") is not None]
         busiest = max(tins, key=lambda t: t.get("sent_bytes") or 0) if tins else {}
-        res[q["dev"]] = {"drops": int(sum(t.get("drops") or 0 for t in tins) or q.get("drops") or 0),
+        # per-tin drops: the qdisc total also counts ACKs thinned by ack-filter, which aren't congestion
+        res[q["dev"]] = {"drops": int(sum(t.get("drops") or 0 for t in tins)) if tins else int(q.get("drops") or 0),
                          "marks": int(sum(t.get("ecn_mark") or 0 for t in tins)),
                          "backlog": q.get("backlog") or 0,
                          "pk_ms": max(pk) / 1000.0 if pk else None,
