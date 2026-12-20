@@ -342,6 +342,11 @@ return view.extend({
 		o.placeholder = '2';
 		o.depends('hires_ping', '1');
 
+		o = s.option(form.Flag, 'wan_traffic', _('WAN traffic and SQM'),
+			_('Every few seconds, reads the WAN port\'s byte counters and, if SQM (cake) is running, its queue statistics. Each sample logs average and peak download and upload, plus cake\'s drops, ECN marks, backlog and queue delay for both directions. Charted next to latency, this tells upload contention from the house apart from congestion on the ISP side.'));
+		o.default = '1';
+		o.rmempty = false;
+
 		o = s.option(form.Flag, 'game_ping', _('Game server pings'),
 			_('Pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample. The report adds latency and loss charts plus latency by hour of day, to compare evenings with late nights.'));
 		o.default = '0';

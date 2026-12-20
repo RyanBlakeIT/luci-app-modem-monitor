@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0
+- **WAN traffic and SQM logging** (Settings → Line quality, on by default):
+  - A background reader samples the WAN byte counters and cake's queue statistics every 5 seconds (15 on Lite).
+  - Each sample logs average and peak download and upload, plus, for each SQM direction, drops, ECN marks, largest backlog, highest peak delay and mean average delay.
+  - It reads `tc -s -j qdisc` where available and falls back to the plain text output.
+- **Report:** new WAN upload, WAN download, SQM queue delay, and SQM drops and ECN marks charts, placed with packet loss, latency, jitter and the game server charts, so contention from the house can be told apart from congestion at the ISP.
+
 ## 1.10.0
 - Game server pings: relays are switched, and Valve's list re-fetched, only while the connection itself is working. Before, only the internet pings were checked; now the ISP gateway's pings count too. If either shows the line is down, or the internet pings couldn't be measured, the monitor keeps the current relay and records the loss as real.
 

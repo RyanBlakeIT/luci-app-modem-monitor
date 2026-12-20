@@ -243,6 +243,42 @@ msgid "Packet loss"
 msgstr ""
 
 #: root/usr/bin/modem-monitor
+msgid "Peak"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload peak delay"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download peak delay"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload average delay"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download average delay"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload drops"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download drops"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload ECN marks"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download ECN marks"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
 msgid "Outdoor temperature"
 msgstr ""
 
@@ -435,6 +471,43 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 msgid "Share of the 1-second pings to the game server that got no reply."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "WAN upload"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Upload through the router's WAN port: the average over each sample and the highest few-second rate within it (peak). Upload near the plan or SQM limit at the same time as latency spikes points to the house filling the upload; latency spikes while traffic is low point to the ISP side."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "WAN download"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Download through the router's WAN port: the average over each sample and the highest few-second rate within it (peak)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "SQM queue delay"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "How long packets waited in the router's traffic shaper (cake, %s down / %s up Mb/s): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "How long packets waited in the router's traffic shaper (cake): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "SQM drops and ECN marks"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Packets the shaper dropped or marked (ECN) to slow down senders, per sample. Bursts mean a direction was saturated by traffic from the house."
 msgstr ""
 
 #: root/usr/bin/modem-monitor
@@ -2392,6 +2465,14 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Seconds without reply that count as a dropout"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "WAN traffic and SQM"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Every few seconds, reads the WAN port's byte counters and, if SQM (cake) is running, its queue statistics. Each sample logs average and peak download and upload, plus cake's drops, ECN marks, backlog and queue delay for both directions. Charted next to latency, this tells upload contention from the house apart from congestion on the ISP side."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js

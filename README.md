@@ -166,6 +166,15 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 - **Releases:** bump `VERSION` in `root/usr/bin/modem-monitor` (and `PKG_VERSION` in `Makefile`) and push to `main`. GitHub Actions lints, smoke-tests against the mock modem, builds the `.apk`, creates the `v<VERSION>` tag and publishes the release. Pushing a matching `v*` tag does the same. Notes come from `.github/release-notes/<tag>.md`, or otherwise from the matching `CHANGELOG.md` section. Every push to `main` also uploads the `.apk` as a build artifact.
 - **Without a modem:** `test/mock_s33.py` emulates the S33 API; see `test/README.md`.
 
+## WAN traffic and SQM
+
+Settings → Line quality → **WAN traffic and SQM** (on by default) reads the WAN port's byte counters (`/sys/class/net/<wan>/statistics`) and, when SQM's cake is running, `tc -s qdisc` for both directions. It reads them every 5 seconds (15 on the Lite profile). Each sample logs:
+
+- **Throughput:** average and peak download and upload (`wan_*`).
+- **SQM, per direction:** drops, ECN marks, the largest backlog, cake's highest peak delay and mean average delay (`sqm_dl_*`, `sqm_ul_*`).
+
+The report charts them right after latency, jitter and the game server. If latency rises while upload is near its limit and SQM's delay and drops climb, the house is filling the upload. If latency rises while the house is quiet and the queues are empty, the congestion is on the ISP's side.
+
 ## Game server pings (optional)
 
 Settings → Line quality → **Game server pings** pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample (`game_*` columns). The report adds latency and loss charts, plus **latency by hour of day**, so you can compare busy evenings with late nights.

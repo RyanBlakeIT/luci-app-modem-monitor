@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.10.0"
+VERSION = "1.11.0"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -333,6 +333,7 @@ DEFAULTS = {
     "alert_cooldown_min": "60", # per alert type
     "gw_ping": "1",             # also ping the ISP gateway (first hop)
     "gw_target": "",            # empty = WAN default gateway
+    "wan_traffic": "1",         # log WAN throughput and SQM (cake) queue stats per sample
     "game_ping": "0",           # separate 1-second pings to a game server (e.g. a Valve SDR relay)
     "game_ping_target": "",     # IP or host name; overrides game_ping_pop
     "game_ping_appid": "730",   # Steam game whose Valve relays to use (730 = Counter-Strike 2)
@@ -1455,6 +1456,9 @@ SUMMARY_COLS = ["ts", "time", "ok", "error", "uptime_s", "rebooted", "relock",
                 "gw_loss", "gw_avg_ms", "temp", "precip",
                 "hr_sent", "hr_loss", "hr_avg", "hr_p95", "hr_max", "hr_jitter", "hr_drops", "hr_longest",
                 "game_target", "game_sent", "game_loss", "game_avg", "game_p95", "game_max", "game_jitter",
+                "wan_dev", "wan_rx_mbps", "wan_tx_mbps", "wan_rx_peak", "wan_tx_peak",
+                "sqm_dl_drops", "sqm_dl_marks", "sqm_dl_backlog_kb", "sqm_dl_pk_ms", "sqm_dl_av_ms",
+                "sqm_ul_drops", "sqm_ul_marks", "sqm_ul_backlog_kb", "sqm_ul_pk_ms", "sqm_ul_av_ms",
                 "ds_base", "us_base"]
 CHANNEL_COLS = ["ts", "time", "dir", "ch", "lock", "mod", "freq_mhz", "power", "snr", "corr", "uncorr"]
 EVENT_COLS = ["ts", "time", "modem_date", "modem_time", "prio", "type", "message"]
@@ -1752,6 +1756,11 @@ def poll(cfg):
             row["gw_loss"] = rnd(lo) if lo is not None else ""
             row["gw_avg_ms"] = rnd(av) if av is not None else ""
             row["gw"] = gw
+    if WAN_SAMPLER is not None:
+        try:
+            row.update(WAN_SAMPLER.take())
+        except Exception as e:
+            log("WAN traffic error: %r" % e)
     if GAME_PROBER is not None:  # after the internet and gateway pings: it needs both
         try:
             game_take(cfg, st, row)
@@ -2343,6 +2352,18 @@ def build_report(cfg):
                      {"name": _t("Worst 5% latency (p95)"), "pts": bucketize([(int(r["ts"]), fv(r, "game_p95")) for r in s], b, "max")},
                      {"name": _t("Jitter"), "pts": bucketize([(int(r["ts"]), fv(r, "game_jitter")) for r in s], b, "max")}],
             "game_loss": [{"name": _t("Packet loss"), "pts": bucketize([(int(r["ts"]), fv(r, "game_loss")) for r in s], b, "max")}],
+            "wan_ul": [{"name": _t("Average"), "pts": bucketize([(int(r["ts"]), fv(r, "wan_tx_mbps")) for r in s], b, "avg")},
+                       {"name": _t("Peak"), "pts": bucketize([(int(r["ts"]), fv(r, "wan_tx_peak")) for r in s], b, "max")}],
+            "wan_dl": [{"name": _t("Average"), "pts": bucketize([(int(r["ts"]), fv(r, "wan_rx_mbps")) for r in s], b, "avg")},
+                       {"name": _t("Peak"), "pts": bucketize([(int(r["ts"]), fv(r, "wan_rx_peak")) for r in s], b, "max")}],
+            "sqm_delay": [{"name": _t("Upload peak delay"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_ul_pk_ms")) for r in s], b, "max")},
+                          {"name": _t("Download peak delay"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_dl_pk_ms")) for r in s], b, "max")},
+                          {"name": _t("Upload average delay"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_ul_av_ms")) for r in s], b, "avg")},
+                          {"name": _t("Download average delay"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_dl_av_ms")) for r in s], b, "avg")}],
+            "sqm_drops": [{"name": _t("Upload drops"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_ul_drops")) for r in s], b, "sum")},
+                          {"name": _t("Download drops"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_dl_drops")) for r in s], b, "sum")},
+                          {"name": _t("Upload ECN marks"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_ul_marks")) for r in s], b, "sum")},
+                          {"name": _t("Download ECN marks"), "pts": bucketize([(int(r["ts"]), fv(r, "sqm_dl_marks")) for r in s], b, "sum")}],
             "jitter": [{"name": _t("Worst 5% latency (p95)"), "pts": bucketize([(int(r["ts"]), fv(r, "hr_p95")) for r in s], b, "max")},
                        {"name": _t("Jitter"), "pts": bucketize([(int(r["ts"]), fv(r, "hr_jitter")) for r in s], b, "max")}],
             "temp": [{"name": _t("Outdoor temperature"), "step": max(b, 1800),
@@ -2449,6 +2470,9 @@ def build_report(cfg):
     data["outage_map_name"] = outage_providers().get((cfg.get("outage_provider") or "").lower(), {}).get("name", "")
     data["hires_on"] = cfg.get("hires_ping", "0") == "1" or any(fv(r, "hr_sent") for r in summ)
     data["game_on"] = cfg.get("game_ping", "0") == "1" or any(fv(r, "game_sent") for r in summ)
+    data["wan_on"] = any(fv(r, "wan_rx_mbps") is not None for r in summ)
+    data["sqm_on"] = any(fv(r, "sqm_ul_pk_ms") is not None or fv(r, "sqm_dl_pk_ms") is not None for r in summ)
+    data["sqm_limits"] = list(sqm_limits()) if data["sqm_on"] else None
     if data["game_on"]:
         last = next((r.get("game_target") for r in reversed(summ) if r.get("game_target")), "")
         data["game_name"] = game_label(cfg, last)
@@ -2717,6 +2741,14 @@ if(D.hires_on){CH.push({id:"drops",title:_("Short dropouts"),unit:_("count"),bar
 if(D.game_on){const gn=D.game_name||D.game_target||_("game server");
  CH.push({id:"game",title:F_(_("Game server latency: %s"),gn),unit:"ms",note:F_(_("One ping per second to %s, measured separately from the other pings. Average and worst 5% (p95) round-trip time, and jitter (the average change between consecutive pings)."),D.game_target||gn)});
  CH.push({id:"game_loss",title:F_(_("Game server packet loss: %s"),gn),unit:"%",bars:true,note:_("Share of the 1-second pings to the game server that got no reply.")})}
+if(D.wan_on){CH.push({id:"wan_ul",title:_("WAN upload"),unit:"Mb/s",note:_("Upload through the router's WAN port: the average over each sample and the highest few-second rate within it (peak). Upload near the plan or SQM limit at the same time as latency spikes points to the house filling the upload; latency spikes while traffic is low point to the ISP side.")});
+ CH.push({id:"wan_dl",title:_("WAN download"),unit:"Mb/s",note:_("Download through the router's WAN port: the average over each sample and the highest few-second rate within it (peak).")})}
+if(D.sqm_on){const SL=D.sqm_limits||[];
+ CH.push({id:"sqm_delay",title:_("SQM queue delay"),unit:"ms",note:(SL[0]||SL[1]?F_(_("How long packets waited in the router's traffic shaper (cake, %s down / %s up Mb/s): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."),SL[0]?Math.round(SL[0]):"–",SL[1]?Math.round(SL[1]):"–")+" ":_("How long packets waited in the router's traffic shaper (cake): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."))});
+ CH.push({id:"sqm_drops",title:_("SQM drops and ECN marks"),unit:_("per interval"),bars:true,note:_("Packets the shaper dropped or marked (ECN) to slow down senders, per sample. Bursts mean a direction was saturated by traffic from the house.")})}
+{const order=["loss","latency","jitter","game","game_loss","wan_ul","wan_dl","sqm_delay","sqm_drops"];const rank=id=>{const i=order.indexOf(id);return i<0?100:i};
+ const first=CH.filter(c=>order.includes(c.id)).sort((a,b)=>rank(a.id)-rank(b.id)),rest=CH.filter(c=>!order.includes(c.id));
+ const at=CH.findIndex(c=>order.includes(c.id));CH.splice(0,CH.length,...rest.slice(0,at),...first,...rest.slice(at))}
 if(D.weather_on)CH.push({id:"temp",title:_("Outdoor temperature"),unit:D.temp_unit,note:(D.weather_notes&&D.weather_notes.length?D.weather_notes.join(" "):_("From Open-Meteo for the configured location. Compare with upstream power and errors: faults in outdoor cabling often change with temperature or rain."))});
 const fmtT=(t,span)=>{const d=new Date(t*1000);return span<=86400*1.2?d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}):span<=86400*4?d.toLocaleDateString([], {month:"short",day:"numeric"})+" "+d.toLocaleTimeString([], {hour:"numeric"}):d.toLocaleDateString([], {month:"short",day:"numeric"})};
 const fmtFull=t=>new Date(t*1000).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -4214,6 +4246,198 @@ def net_up(row):
     if pl in ("", None) or pl >= 100:
         return False
     return gl in ("", None) or gl < 100
+
+
+# ---- WAN traffic and SQM -----------------------------------------------------
+# A background thread reads the WAN byte counters and the cake qdisc stats every
+# few seconds and summarises each sample interval: average and peak throughput
+# per direction, and for each SQM direction the drops and ECN marks in the
+# interval, the largest backlog, the highest peak delay and the mean average
+# delay cake reported. Next to latency this separates "the house was filling
+# the upload" (SQM busy, its delay and drops up) from congestion on the ISP side
+# (latency up while the house was quiet and the queues empty).
+
+def _tc_delay_ms(s):
+    m = re.match(r"^([\d.]+)(us|ms|s)$", s or "")
+    if not m:
+        return None
+    return float(m.group(1)) * {"us": 0.001, "ms": 1.0, "s": 1000.0}[m.group(2)]
+
+
+def _tc_bytes(s):
+    m = re.match(r"^([\d.]+)([KMG]?)b$", s or "")
+    if not m:
+        return None
+    return float(m.group(1)) * {"": 1, "K": 1024, "M": 1024 ** 2, "G": 1024 ** 3}[m.group(2)]
+
+
+def cake_parse_text(out):
+    """`tc -s qdisc show` -> {dev: {"drops", "marks", "backlog", "pk_ms", "av_ms"}} for cake qdiscs.
+    drops/marks are cumulative over all tins; pk_ms is the highest tin peak delay,
+    av_ms the average delay of the tin that carried the most bytes."""
+    res, dev, tins = {}, None, None
+    for line in out.splitlines():
+        m = re.match(r"^qdisc (\S+) \S+ dev (\S+)", line)
+        if m:
+            dev = m.group(2) if m.group(1) == "cake" else None
+            tins = None
+            if dev:
+                res[dev] = {"drops": 0, "marks": 0, "backlog": 0, "pk_ms": None, "av_ms": None, "_rows": {}}
+            continue
+        if not dev:
+            continue
+        m = re.match(r"^ backlog (\S+) ", line)
+        if m and tins is None:
+            res[dev]["backlog"] = _tc_bytes(m.group(1)) or 0
+            continue
+        if re.match(r"^\s{10,}\S", line) and tins is None:
+            tins = True  # the tin-name header row
+            continue
+        m = re.match(r"^\s+([a-z_]+)\s+(.+)$", line)
+        if tins and m:
+            res[dev]["_rows"][m.group(1)] = m.group(2).split()
+    for dev, d in res.items():
+        r = d.pop("_rows")
+        num = lambda v: float(v) if re.match(r"^[\d.]+$", v) else 0
+        d["drops"] = int(sum(num(v) for v in r.get("drops", [])))
+        d["marks"] = int(sum(num(v) for v in r.get("marks", [])))
+        pk = [x for x in (_tc_delay_ms(v) for v in r.get("pk_delay", [])) if x is not None]
+        av = [_tc_delay_ms(v) for v in r.get("av_delay", [])]
+        by = [num(v) for v in r.get("bytes", [])]
+        d["pk_ms"] = max(pk) if pk else None
+        if av and by and len(av) == len(by):
+            d["av_ms"] = av[by.index(max(by))]
+        elif av:
+            d["av_ms"] = max(x for x in av if x is not None) if any(x is not None for x in av) else None
+    return res
+
+
+def cake_parse_json(out):
+    """`tc -s -j qdisc show` -> same shape as cake_parse_text()."""
+    res = {}
+    for q in json.loads(out):
+        if q.get("kind") != "cake" or not q.get("dev"):
+            continue
+        tins = q.get("tins") or []
+        pk = [t.get("peak_delay_us") for t in tins if t.get("peak_delay_us") is not None]
+        busiest = max(tins, key=lambda t: t.get("sent_bytes") or 0) if tins else {}
+        res[q["dev"]] = {"drops": int(sum(t.get("drops") or 0 for t in tins) or q.get("drops") or 0),
+                         "marks": int(sum(t.get("ecn_mark") or 0 for t in tins)),
+                         "backlog": q.get("backlog") or 0,
+                         "pk_ms": max(pk) / 1000.0 if pk else None,
+                         "av_ms": busiest.get("avg_delay_us") / 1000.0 if busiest.get("avg_delay_us") is not None else None}
+    return res
+
+
+def cake_stats():
+    for cmd, parse in ((["tc", "-s", "-j", "qdisc", "show"], cake_parse_json), (["tc", "-s", "qdisc", "show"], cake_parse_text)):
+        try:
+            out = subprocess.run(cmd, capture_output=True, text=True, timeout=10).stdout
+            if out.strip():
+                return parse(out)
+        except (OSError, subprocess.SubprocessError, ValueError, TypeError, KeyError):
+            continue
+    return {}
+
+
+def sqm_devices(wan, cake):
+    """(upload device, download device) among the cake qdiscs: cake on the WAN
+    device shapes uploads; cake on its IFB (SQM names it ifb4<wan>) shapes downloads."""
+    ul = wan if wan in cake else None
+    dl = next((d for d in ("ifb4" + wan, "ifb-" + wan) if d in cake), None)
+    if not dl:
+        ifbs = [d for d in cake if d.startswith("ifb")]
+        dl = ifbs[0] if len(ifbs) == 1 else None
+    return ul, dl
+
+
+class WanSampler:
+    """Background reader of WAN byte counters and cake stats; take() returns the
+    summary since the previous call."""
+
+    def __init__(self, dev, every=5):
+        import threading
+        self.dev, self.every, self.stop = dev, every, False
+        self.lock = threading.Lock()
+        self._reset()
+        self.prev = None
+        self.thread = threading.Thread(target=self._run, name="mm-wan", daemon=True)
+
+    def _reset(self):
+        self.agg = {"t0": None, "t1": None, "rx0": None, "tx0": None, "rx1": None, "tx1": None,
+                    "rxpk": 0.0, "txpk": 0.0, "sqm": {}}
+
+    def start(self):
+        self.thread.start()
+        return self
+
+    def _counters(self):
+        b = "/sys/class/net/%s/statistics/" % self.dev
+        return _int(_read(b + "rx_bytes")), _int(_read(b + "tx_bytes"))
+
+    def _run(self):
+        while not self.stop:
+            try:
+                self.sample()
+            except Exception as e:
+                log("WAN sampler: %r" % e)
+            time.sleep(self.every)
+
+    def sample(self):
+        now = time.monotonic()
+        rx, tx = self._counters()
+        cake = cake_stats()
+        ul, dl = sqm_devices(self.dev, cake)
+        with self.lock:
+            a = self.agg
+            if rx is not None and tx is not None:
+                if a["t0"] is None or (a["rx1"] is not None and (rx < a["rx1"] or tx < a["tx1"])):
+                    a.update(t0=now, rx0=rx, tx0=tx)  # first read, or counters reset
+                elif a["t1"] is not None and now > a["t1"]:
+                    dt = now - a["t1"]
+                    a["rxpk"] = max(a["rxpk"], (rx - a["rx1"]) * 8 / dt / 1e6)
+                    a["txpk"] = max(a["txpk"], (tx - a["tx1"]) * 8 / dt / 1e6)
+                a.update(t1=now, rx1=rx, tx1=tx)
+            for key, dev in (("dl", dl), ("ul", ul)):
+                c = cake.get(dev) if dev else None
+                if not c:
+                    continue
+                s = a["sqm"].setdefault(key, {"d0": c["drops"], "m0": c["marks"], "d1": c["drops"], "m1": c["marks"],
+                                              "bk": 0, "pk": None, "av": []})
+                if c["drops"] < s["d1"] or c["marks"] < s["m1"]:  # qdisc re-created
+                    s.update(d0=c["drops"], m0=c["marks"])
+                s.update(d1=c["drops"], m1=c["marks"])
+                s["bk"] = max(s["bk"], c["backlog"] or 0)
+                if c["pk_ms"] is not None:
+                    s["pk"] = c["pk_ms"] if s["pk"] is None else max(s["pk"], c["pk_ms"])
+                if c["av_ms"] is not None:
+                    s["av"].append(c["av_ms"])
+
+    def take(self):
+        with self.lock:
+            a = self.agg
+            out = {"wan_dev": self.dev}
+            if a["t0"] is not None and a["t1"] is not None and a["t1"] > a["t0"]:
+                dt = a["t1"] - a["t0"]
+                out.update(wan_rx_mbps=round((a["rx1"] - a["rx0"]) * 8 / dt / 1e6, 2),
+                           wan_tx_mbps=round((a["tx1"] - a["tx0"]) * 8 / dt / 1e6, 2),
+                           wan_rx_peak=round(a["rxpk"], 2), wan_tx_peak=round(a["txpk"], 2))
+            for key, s in a["sqm"].items():
+                out.update({"sqm_%s_drops" % key: s["d1"] - s["d0"], "sqm_%s_marks" % key: s["m1"] - s["m0"],
+                            "sqm_%s_backlog_kb" % key: round(s["bk"] / 1024.0, 1),
+                            "sqm_%s_pk_ms" % key: round(s["pk"], 2) if s["pk"] is not None else "",
+                            "sqm_%s_av_ms" % key: round(sum(s["av"]) / len(s["av"]), 2) if s["av"] else ""})
+            # the next interval starts from the last reading
+            last = (a["t1"], a["rx1"], a["tx1"], {k: (s["d1"], s["m1"]) for k, s in a["sqm"].items()})
+            self._reset()
+            if last[0] is not None:
+                self.agg.update(t0=last[0], rx0=last[1], tx0=last[2], t1=last[0], rx1=last[1], tx1=last[2])
+            for k, (d, m) in last[3].items():
+                self.agg["sqm"][k] = {"d0": d, "m0": m, "d1": d, "m1": m, "bk": 0, "pk": None, "av": []}
+        return out
+
+
+WAN_SAMPLER = None
 
 
 def game_hours(rows):
@@ -5785,6 +6009,14 @@ def daemon(cfg):
         st = load_state(cfg)
         PROBER = Prober(probe_target(cfg, st)).start()
         save_state(cfg, st)
+    global WAN_SAMPLER
+    if cfg.get("wan_traffic", "1") == "1":
+        dev = wan_device(cfg)
+        if dev and os.path.isdir("/sys/class/net/%s" % dev):
+            WAN_SAMPLER = WanSampler(dev, 5 if prof == "full" else 15).start()
+            log("WAN traffic: sampling %s every %ds" % (dev, WAN_SAMPLER.every))
+        else:
+            log("WAN traffic: WAN device not found")
     if cfg.get("game_ping", "0") == "1":
         st = load_state(cfg)
         try:
