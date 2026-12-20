@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.9.9
+- Game server pings: the report labels a Valve relay with its location code too, e.g. "Valve relay Sterling (Virginia) (iad)", matching the Settings list.
+
 ## 1.9.8
 - **Game server pings** (optional, Settings → Line quality): one ping per second to a game server, kept separate from the internet and gateway pings.
   - Logs average, worst 5% (p95), maximum, jitter and loss every sample.

@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.9.8"
+VERSION = "1.9.9"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -4149,7 +4149,7 @@ def game_label(cfg, target=None):
     pop = (cfg.get("game_ping_pop") or "").strip().lower()
     if pop and not (cfg.get("game_ping_target") or "").strip():
         desc = ((sdr_config(cfg).get("pops") or {}).get(pop) or {}).get("desc")
-        return "Valve SDR %s%s" % (pop, " – " + desc if desc else "")
+        return "Valve relay %s (%s)" % (desc, pop) if desc else "Valve relay %s" % pop
     return target or (cfg.get("game_ping_target") or "")
 
 

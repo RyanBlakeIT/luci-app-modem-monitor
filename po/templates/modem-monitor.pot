@@ -2427,7 +2427,7 @@ msgid "Game server address"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
-msgid "IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling VA)."
+msgid "IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling (iad))."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js

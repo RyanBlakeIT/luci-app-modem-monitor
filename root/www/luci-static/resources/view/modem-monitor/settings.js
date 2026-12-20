@@ -366,7 +366,7 @@ return view.extend({
 		o.depends('game_ping', '1');
 
 		o = s.option(form.Value, 'game_ping_target', _('Game server address'),
-			_('IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling VA).'));
+			_('IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling (iad)).'));
 		o.datatype = 'host';
 		o.placeholder = '162.254.192.88';
 		o.depends('game_ping', '1');

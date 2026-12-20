@@ -170,7 +170,7 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 
 Settings → Line quality → **Game server pings** pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample (`game_*` columns). The report adds latency and loss charts, plus **latency by hour of day**, so you can compare busy evenings with late nights.
 
-Either enter an address, or pick a game and one of Valve's **Steam Datagram Relay** locations (for example Counter-Strike 2 → Sterling, Virginia). The relay addresses come from Valve's public `GetSDRConfig` list and are saved on the router. If a relay stops answering, the next one is used. The list is fetched again only when none of them answer. `modem-monitor sdr-pops [--appid N]` lists the locations.
+Either enter an address, or pick a game and one of Valve's **Steam Datagram Relay** locations (for example Counter-Strike 2 → Sterling (Virginia) (iad)). The relay addresses come from Valve's public `GetSDRConfig` list and are saved on the router. If a relay stops answering, the next one is used. The list is fetched again only when none of them answer. `modem-monitor sdr-pops [--appid N]` lists the locations.
 
 ## ISP outage map (optional)
 
