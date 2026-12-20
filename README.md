@@ -166,6 +166,12 @@ Maintenance types: `tech`, `isp-call`, `outage`, `modem-reboot`, `router-change`
 - **Releases:** bump `VERSION` in `root/usr/bin/modem-monitor` (and `PKG_VERSION` in `Makefile`) and push to `main`. GitHub Actions lints, smoke-tests against the mock modem, builds the `.apk`, creates the `v<VERSION>` tag and publishes the release. Pushing a matching `v*` tag does the same. Notes come from `.github/release-notes/<tag>.md`, or otherwise from the matching `CHANGELOG.md` section. Every push to `main` also uploads the `.apk` as a build artifact.
 - **Without a modem:** `test/mock_s33.py` emulates the S33 API; see `test/README.md`.
 
+## Game server pings (optional)
+
+Settings → Line quality → **Game server pings** pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample (`game_*` columns). The report adds latency and loss charts, plus **latency by hour of day**, so you can compare busy evenings with late nights.
+
+Either enter an address, or pick a game and one of Valve's **Steam Datagram Relay** locations (for example Counter-Strike 2 → Sterling, Virginia). The relay addresses come from Valve's public `GetSDRConfig` list and are saved on the router. If a relay stops answering, the next one is used. The list is fetched again only when none of them answer. `modem-monitor sdr-pops [--appid N]` lists the locations.
+
 ## ISP outage map (optional)
 
 Settings → Network & weather → **Check the ISP outage map during packet loss** looks up your ISP's public outage map for your ZIP code while packets are being lost: at most every 15 minutes, and retried once the connection is back if the internet was down. It records whether an outage was listed for your area and its reason, declared time and estimated restoration time. The report shows these lookups, and the complaint summary states how many lookups found an acknowledged outage.

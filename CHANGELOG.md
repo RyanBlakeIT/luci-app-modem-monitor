@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.8
+- **Game server pings** (optional, Settings → Line quality): one ping per second to a game server, kept separate from the internet and gateway pings.
+  - Logs average, worst 5% (p95), maximum, jitter and loss every sample.
+  - Target: any address, or a Valve Steam Datagram Relay location for a chosen game (Counter-Strike 2, Dota 2, Deadlock, Team Fortress 2, Rust, or any Steam app ID).
+  - Valve's relay list is saved on the router. When a relay stops answering, the next is used, and the list is fetched again only once none of them answer.
+- **Report:** game server latency and loss charts, and a **latency by hour of day** chart to compare evenings with late nights.
+- `modem-monitor sdr-pops [--json] [--refresh] [--appid N]` lists Valve's relay locations.
+
 ## 1.9.7
 - **More outage maps:**
   - **Cox**, by service address (experimental: its answers were checked, but not yet during a real outage).

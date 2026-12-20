@@ -94,12 +94,15 @@ return view.extend({
 			}), null),
 			L.resolveDefault(fs.exec('/usr/bin/modem-monitor', [ 'outage-providers' ]).then(function(r) {
 				try { return JSON.parse(r.stdout || 'null'); } catch (e) { return null; }
+			}), null),
+			L.resolveDefault(fs.exec('/usr/bin/modem-monitor', [ 'sdr-pops', '--json' ]).then(function(r) {
+				try { return JSON.parse(r.stdout || 'null'); } catch (e) { return null; }
 			}), null)
 		]);
 	},
 
 	render: function(data) {
-		var m, s, o, ver = data[0], upd = data[1], wx = data[2], sp = data[3], trs = data[4], rsc = data[5], omp = data[6] || { breezeline: { name: 'Breezeline', needs: 'zip' } }, self = this;
+		var m, s, o, ver = data[0], upd = data[1], wx = data[2], sp = data[3], trs = data[4], rsc = data[5], omp = data[6] || { breezeline: { name: 'Breezeline', needs: 'zip' } }, sdr = data[7] || {}, self = this;
 
 		m = new form.Map('modem_monitor', _('Cable Modem Monitor'),
 			_('Polls the cable modem (tested with the Arris SURFboard S33) for signal levels, error counters and its event log, and pings the internet, every few minutes. Save & Apply, then use "Test connection" on the Modem tab.') + ' ' + versionLine(ver, upd));
@@ -338,6 +341,38 @@ return view.extend({
 		o.datatype = 'range(1,30)';
 		o.placeholder = '2';
 		o.depends('hires_ping', '1');
+
+		o = s.option(form.Flag, 'game_ping', _('Game server pings'),
+			_('Pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample. The report adds latency and loss charts plus latency by hour of day, to compare evenings with late nights.'));
+		o.default = '0';
+		o.rmempty = false;
+
+		o = s.option(form.Value, 'game_ping_appid', _('Game (Steam app ID)'),
+			_('Valve publishes relay locations per game. Pick one, or type another Steam app ID. After changing it, Save & Apply, then reload this page to list that game\'s locations.'));
+		[ [ '730', 'Counter-Strike 2' ], [ '570', 'Dota 2' ], [ '1422450', 'Deadlock' ], [ '440', 'Team Fortress 2' ], [ '252490', 'Rust' ] ].forEach(function(g) {
+			o.value(g[0], '%s (%s)'.format(g[1], g[0]));
+		});
+		o.datatype = 'uinteger';
+		o.default = '730';
+		o.depends('game_ping', '1');
+
+		o = s.option(form.ListValue, 'game_ping_pop', _('Valve relay location'),
+			_('A Steam Datagram Relay point of presence. Valve\'s list of its relays is saved on the router; if one relay stops answering the next is used, and the list is fetched again only when none of them answer.'));
+		o.value('', _('None (use the address below)'));
+		Object.keys(sdr).sort(function(a, b) { return (sdr[a].desc || a).localeCompare(sdr[b].desc || b); }).forEach(function(k) {
+			if ((sdr[k].relays || []).length)
+				o.value(k, '%s (%s) \u2013 %s'.format(sdr[k].desc || k, k, sdr[k].relays[0]));
+		});
+		o.depends('game_ping', '1');
+
+		o = s.option(form.Value, 'game_ping_target', _('Game server address'),
+			_('IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling VA).'));
+		o.datatype = 'host';
+		o.placeholder = '162.254.192.88';
+		o.depends('game_ping', '1');
+
+		o = s.option(form.Value, 'game_ping_name', _('Label on the report'), _('Optional, e.g. "CS2 Sterling".'));
+		o.depends('game_ping', '1');
 
 		o = s.option(form.Flag, 'channel_watch', _('Watch for missing channels'),
 			_('Flags samples where the modem holds fewer bonded channels than it did in the last 24 hours (partial service), on the report and in alerts.'));

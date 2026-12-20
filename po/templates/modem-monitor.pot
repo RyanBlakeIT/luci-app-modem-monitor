@@ -66,6 +66,13 @@ msgstr[1] ""
 
 #: root/usr/bin/modem-monitor
 #, c-format
+msgid "Median of each sample's average and worst 5% (p95) latency, grouped by the hour it was taken, over the last %s day. Compare evenings with late nights: if latency climbs in the busy evening hours and drops overnight, the network is congested at peak times."
+msgid_plural "Median of each sample's average and worst 5% (p95) latency, grouped by the hour it was taken, over the last %s days. Compare evenings with late nights: if latency climbs in the busy evening hours and drops overnight, the network is congested at peak times."
+msgstr[0] ""
+msgstr[1] ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
 msgid "Median (%d test)"
 msgid_plural "Median (%d tests)"
 msgstr[0] ""
@@ -231,6 +238,10 @@ msgstr ""
 msgid "Jitter"
 msgstr ""
 
+#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js root/www/luci-static/resources/view/status/include/70_modem_monitor.js
+msgid "Packet loss"
+msgstr ""
+
 #: root/usr/bin/modem-monitor
 msgid "Outdoor temperature"
 msgstr ""
@@ -343,10 +354,6 @@ msgstr ""
 msgid "Data the modem received too damaged to repair. Spikes line up with noise or ingress."
 msgstr ""
 
-#: root/usr/bin/modem-monitor root/www/luci-static/resources/view/modem-monitor/settings.js root/www/luci-static/resources/view/status/include/70_modem_monitor.js
-msgid "Packet loss"
-msgstr ""
-
 #: root/usr/bin/modem-monitor
 #, c-format
 msgid "Pings from this router to the internet and to %s’s gateway (the first hop past the modem). Loss to the gateway too means the problem is on the local cable segment; loss only further out is beyond it."
@@ -405,6 +412,29 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 msgid "From the 1-second pings: p95 is the latency the slowest 5% of pings exceeded; jitter is the average change between consecutive pings."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "game server"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Game server latency: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "One ping per second to %s, measured separately from the other pings. Average and worst 5% (p95) round-trip time, and jitter (the average change between consecutive pings)."
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Game server packet loss: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Share of the 1-second pings to the game server that got no reply."
 msgstr ""
 
 #: root/usr/bin/modem-monitor
@@ -537,6 +567,24 @@ msgstr ""
 
 #: root/usr/bin/modem-monitor
 msgid "Show all data"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "Game server latency by hour of day: %s"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Game server latency by hour of day"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+#, c-format
+msgid "%s: average %s ms, p95 %s ms, loss %s%% (%s samples)"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
+msgid "Hour with packet loss"
 msgstr ""
 
 #: root/usr/bin/modem-monitor
@@ -2344,6 +2392,50 @@ msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Seconds without reply that count as a dropout"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Game server pings"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample. The report adds latency and loss charts plus latency by hour of day, to compare evenings with late nights."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Game (Steam app ID)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Valve publishes relay locations per game. Pick one, or type another Steam app ID. After changing it, Save & Apply, then reload this page to list that game's locations."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Valve relay location"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "A Steam Datagram Relay point of presence. Valve's list of its relays is saved on the router; if one relay stops answering the next is used, and the list is fetched again only when none of them answer."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "None (use the address below)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Game server address"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling VA)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Label on the report"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Optional, e.g. \"CS2 Sterling\"."
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
