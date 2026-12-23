@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.11.2
+- **Fixed "XHR request timed out"** on the report page's **Take a sample now** and **Rebuild report** buttons. A sample can take longer than LuCI waits for a command (about 20 seconds): it includes a path trace when packets are being lost, then rebuilds a month of report. Both now run in the background on the router, and the page checks on them every 2 seconds until they finish. Clicking twice doesn't start a second copy.
+
 ## 1.11.1
 - SQM drops never count ACKs that cake's ack-filter removes: that's deliberate thinning, not congestion. Checked against real `tc` output from a cake setup with ack-filter on upload.
 

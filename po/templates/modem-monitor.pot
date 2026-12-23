@@ -1740,6 +1740,10 @@ msgid "Command failed: %s"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/report.js
+msgid "Still running after 5 minutes; the result will show on the report when it finishes."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/report.js
 msgid "Preparing download"
 msgstr ""
 

@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.1"
+VERSION = "1.11.2"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1356,6 +1356,56 @@ LINK_COLS = ["ts", "time", "dev", "operstate", "speed", "duplex", "carrier_chang
 # Linux counts unhandled protocols such as LLDP there).
 ERR_KEYS = ("rx_errors", "tx_errors", "rx_missed", "collisions", "tx_underrun")
 LINK_ERR_KEYS = ("rx_errors", "tx_errors", "collisions", "tx_underrun", "align_errors")
+
+
+# ---- background jobs for the LuCI buttons ---------------------------------------
+# "Take a sample now" and "Rebuild report" can take longer than LuCI waits for a
+# command (about 20 s): a sample can include path traces, and the report reads a
+# month of data. The page starts them in the background and asks for the status.
+
+JOB_FILE = "/tmp/modem-monitor-job.json"
+JOB_MAX_S = 600
+
+
+def job_status():
+    try:
+        with open(JOB_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _job_write(st):
+    tmp = JOB_FILE + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(st, f)
+    os.replace(tmp, JOB_FILE)
+
+
+def job_start(cmd):
+    cur = job_status()
+    if cur.get("state") == "running" and time.time() - cur.get("started", 0) < JOB_MAX_S:
+        return dict(cur, note="already running")
+    st = {"cmd": cmd, "state": "running", "started": int(time.time()), "code": None, "out": ""}
+    _job_write(st)
+    subprocess.Popen([sys.executable, os.path.abspath(__file__), "job-run", cmd], stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    return st
+
+
+def job_run(cmd):
+    st = job_status()
+    if cmd not in ("poll", "report"):
+        st.update(state="done", code=2, out="unknown job %r" % cmd)
+    else:
+        try:
+            r = subprocess.run([sys.executable, os.path.abspath(__file__), cmd], capture_output=True, text=True,
+                               timeout=JOB_MAX_S)
+            st.update(state="done", code=r.returncode, out=((r.stdout or "") + (r.stderr or "")).strip()[-2000:])
+        except subprocess.TimeoutExpired:
+            st.update(state="done", code=124, out="timed out after %d s" % JOB_MAX_S)
+    st["finished"] = int(time.time())
+    _job_write(st)
 
 
 def wan_device(cfg):
@@ -6083,6 +6133,12 @@ def main():
         os.makedirs(cfg["web_dir"], exist_ok=True)
     if cmd == "daemon":
         daemon(cfg)
+    elif cmd in ("poll", "report") and "--background" in args:
+        print(json.dumps(job_start(cmd)))
+    elif cmd == "job-run":
+        job_run(args[1] if len(args) > 1 else "")
+    elif cmd == "job-status":
+        print(json.dumps(job_status()))
     elif cmd == "poll":
         r = poll(cfg)
         print("ok" if r["ok"] else "modem error: %s" % r["error"])

@@ -87,12 +87,46 @@ return view.extend({
 
 	run: function(cmd, label) {
 		ui.showModal(label, [ E('p', { 'class': 'spinning' }, _('Working… this can take up to a minute.')) ]);
+		if (cmd == 'poll' || cmd == 'report')
+			return this.runJob(cmd);
 		return fs.exec(BIN, [ cmd ]).then(function(res) {
 			ui.hideModal();
 			var out = ((res.stdout || '') + (res.stderr || '')).trim();
 			ui.addNotification(null, E('pre', { 'style': 'white-space:pre-wrap' }, out || _('Done.')),
 				res.code === 0 ? 'info' : 'warning');
 			reloadFrame();
+		}).catch(function(e) {
+			ui.hideModal();
+			ui.addNotification(null, E('p', {}, _('Command failed: %s').format(e.message)), 'danger');
+		});
+	},
+
+	// Runs a slow command in the background on the router and checks on it every
+	// 2 seconds, so it isn't cut off by LuCI's request timeout.
+	runJob: function(cmd) {
+		var started = Date.now();
+		var finish = function(st) {
+			ui.hideModal();
+			ui.addNotification(null, E('pre', { 'style': 'white-space:pre-wrap' }, (st.out || '').trim() || _('Done.')),
+				st.code === 0 ? 'info' : 'warning');
+			reloadFrame();
+		};
+		var check = function() {
+			return fs.exec(BIN, [ 'job-status' ]).then(function(r) {
+				var st = {};
+				try { st = JSON.parse(r.stdout || '{}'); } catch (e) {}
+				if (st.state == 'done' && st.cmd == cmd)
+					return finish(st);
+				if (Date.now() - started > 300000) {
+					ui.hideModal();
+					ui.addNotification(null, E('p', {}, _('Still running after 5 minutes; the result will show on the report when it finishes.')), 'warning');
+					return;
+				}
+				return new Promise(function(res) { window.setTimeout(res, 2000); }).then(check);
+			});
+		};
+		return fs.exec(BIN, [ cmd, '--background' ]).then(function() {
+			return new Promise(function(res) { window.setTimeout(res, 1500); }).then(check);
 		}).catch(function(e) {
 			ui.hideModal();
 			ui.addNotification(null, E('p', {}, _('Command failed: %s').format(e.message)), 'danger');
