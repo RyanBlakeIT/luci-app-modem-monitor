@@ -3296,3 +3296,133 @@ msgstr "SHA-256 校验不匹配：下载的不是 GitHub 发布的文件"
 
 msgid "report helper exited %d: %s"
 msgstr "报告助手异常退出 %d：%s"
+
+msgid "Median of each sample's average and worst 5% (p95) latency, grouped by the hour it was taken, over the last %s day. Compare evenings with late nights: if latency climbs in the busy evening hours and drops overnight, the network is congested at peak times."
+msgid_plural "Median of each sample's average and worst 5% (p95) latency, grouped by the hour it was taken, over the last %s days. Compare evenings with late nights: if latency climbs in the busy evening hours and drops overnight, the network is congested at peak times."
+msgstr[0] "最近 %s 天内，按采样小时分组的各采样平均延迟与最差 5%%（p95）延迟的中位数。对比晚间与深夜：如果繁忙的晚间时段延迟攀升而夜间回落，说明网络在高峰时段拥塞。"
+
+msgid "Peak"
+msgstr "峰值"
+
+msgid "Upload peak delay"
+msgstr "上行峰值延迟"
+
+msgid "Download peak delay"
+msgstr "下行峰值延迟"
+
+msgid "Upload average delay"
+msgstr "上行平均延迟"
+
+msgid "Download average delay"
+msgstr "下行平均延迟"
+
+msgid "Upload drops"
+msgstr "上行丢包"
+
+msgid "Download drops"
+msgstr "下行丢包"
+
+msgid "Upload ECN marks"
+msgstr "上行 ECN 标记"
+
+msgid "Download ECN marks"
+msgstr "下行 ECN 标记"
+
+msgid "game server"
+msgstr "游戏服务器"
+
+msgid "Game server latency: %s"
+msgstr "游戏服务器延迟：%s"
+
+msgid "One ping per second to %s, measured separately from the other pings. Average and worst 5% (p95) round-trip time, and jitter (the average change between consecutive pings)."
+msgstr "每秒对 %s 执行一次 ping，独立于其他 ping 测量。统计平均与最差 5%%（p95）往返时间及抖动（相邻两次 ping 之间的平均变化）。"
+
+msgid "Game server packet loss: %s"
+msgstr "游戏服务器丢包率：%s"
+
+msgid "Share of the 1-second pings to the game server that got no reply."
+msgstr "每秒一次对游戏服务器的 ping 中未收到应答的比例。"
+
+msgid "WAN upload"
+msgstr "WAN 上行"
+
+msgid "Upload through the router's WAN port: the average over each sample and the highest few-second rate within it (peak). Upload near the plan or SQM limit at the same time as latency spikes points to the house filling the upload; latency spikes while traffic is low point to the ISP side."
+msgstr "通过路由器 WAN 端口的上行速率：每个采样的平均值及其中数秒内的最高速率（峰值）。若延迟飙升时上行接近套餐或 SQM 限速，说明家庭内部占满了上行；若流量低时延迟仍飙升，则问题在运营商侧。"
+
+msgid "WAN download"
+msgstr "WAN 下行"
+
+msgid "Download through the router's WAN port: the average over each sample and the highest few-second rate within it (peak)."
+msgstr "通过路由器 WAN 端口的下行速率：每个采样的平均值及其中数秒内的最高速率（峰值）。"
+
+msgid "SQM queue delay"
+msgstr "SQM 队列延迟"
+
+msgid "How long packets waited in the router's traffic shaper (cake, %s down / %s up Mb/s): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."
+msgstr "数据包在路由器流量整形器（cake，下行 %s / 上行 %s Mb/s）中排队等待的时间：每个采样报告的最高峰值延迟与平均延迟的均值。这里的延迟由家庭内部流量造成，并被 SQM 控制在很短的水平；若此处保持低位而延迟仍上升，则问题来自运营商网络。"
+
+msgid "How long packets waited in the router's traffic shaper (cake): the highest peak delay and the mean average delay it reported in each sample. Delay here is caused by traffic from the house and is kept short by SQM; latency that rises while this stays low comes from the ISP's network."
+msgstr "数据包在路由器流量整形器（cake）中排队等待的时间：每个采样报告的最高峰值延迟与平均延迟的均值。这里的延迟由家庭内部流量造成，并被 SQM 控制在很短的水平；若此处保持低位而延迟仍上升，则问题来自运营商网络。"
+
+msgid "SQM drops and ECN marks"
+msgstr "SQM 丢包与 ECN 标记"
+
+msgid "Packets the shaper dropped or marked (ECN) to slow down senders, per sample. Bursts mean a direction was saturated by traffic from the house."
+msgstr "每个采样中整形器为使发送方降速而丢弃或标记（ECN）的数据包。突发意味着某个方向被家庭内部流量占满。"
+
+msgid "Game server latency by hour of day: %s"
+msgstr "游戏服务器分时段延迟：%s"
+
+msgid "Game server latency by hour of day"
+msgstr "游戏服务器分时段延迟"
+
+msgid "%s: average %s ms, p95 %s ms, loss %s%% (%s samples)"
+msgstr "%s：平均 %s ms，p95 %s ms，丢包 %s%%（%s 次采样）"
+
+msgid "Hour with packet loss"
+msgstr "丢包小时"
+
+msgid "Still running after 5 minutes; the result will show on the report when it finishes."
+msgstr "运行已超过 5 分钟；完成后结果将显示在报告中。"
+
+msgid "WAN traffic and SQM"
+msgstr "WAN 流量与 SQM"
+
+msgid "Every few seconds, reads the WAN port's byte counters and, if SQM (cake) is running, its queue statistics. Each sample logs average and peak download and upload, plus cake's drops, ECN marks, backlog and queue delay for both directions. Charted next to latency, this tells upload contention from the house apart from congestion on the ISP side."
+msgstr "每隔几秒读取 WAN 端口的字节计数器；若 SQM（cake）正在运行，同时读取其队列统计。每个采样记录上下行的平均与峰值速率，以及 cake 双向的丢包、ECN 标记、积压和队列延迟。与延迟图表并列展示，可区分家庭内部上行抢占与运营商侧拥塞。"
+
+msgid "Game server pings"
+msgstr "游戏服务器 ping"
+
+msgid "Pings a game server once a second, separately from the other pings, and logs its average, worst 5% (p95), maximum, jitter and loss every sample. The report adds latency and loss charts plus latency by hour of day, to compare evenings with late nights."
+msgstr "每秒对游戏服务器执行一次 ping，独立于其他 ping，并在每个采样中记录其平均值、最差 5%%（p95）、最大值、抖动和丢包。报告附带延迟与丢包图表及分时段延迟，用于对比晚间与深夜。"
+
+msgid "Game (Steam app ID)"
+msgstr "游戏（Steam 应用 ID）"
+
+msgid "Valve publishes relay locations per game. Pick one, or type another Steam app ID. After changing it, Save & Apply, then reload this page to list that game's locations."
+msgstr "Valve 按游戏发布中继节点位置。选择一个，或输入其他 Steam 应用 ID。更改后先保存并应用，再刷新本页面以列出该游戏的位置。"
+
+msgid "Valve relay location"
+msgstr "Valve 中继节点位置"
+
+msgid "A Steam Datagram Relay point of presence. Valve's list of its relays is saved on the router; if one relay stops answering the next is used, and the list is fetched again only when none of them answer."
+msgstr "Steam 数据报中继（SDR）的接入点。Valve 的中继列表保存在路由器上；若某个中继停止应答则自动切换到下一个，仅当全部无应答时才重新获取列表。"
+
+msgid "None (use the address below)"
+msgstr "不使用（改用下方地址）"
+
+msgid "Game server address"
+msgstr "游戏服务器地址"
+
+msgid "IP address or host name to ping instead of a Valve relay, e.g. 162.254.192.88 (Valve, Sterling (iad))."
+msgstr "替代 Valve 中继进行 ping 的 IP 地址或主机名，例如 162.254.192.88（Valve，Sterling (iad)）。"
+
+msgid "Label on the report"
+msgstr "报告上的标签"
+
+msgid "Optional, e.g. \"CS2 Sterling\"."
+msgstr "可选，例如“CS2 Sterling”。"
+
+msgid "no Netgear status page found"
+msgstr "未找到 Netgear 状态页面"

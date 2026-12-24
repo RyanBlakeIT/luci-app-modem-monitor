@@ -1093,7 +1093,7 @@ class _HttpModem:
                 if e.code == 404:
                     raise last
             except (urllib.error.URLError, OSError) as e:
-                last = Unreachable("cannot reach modem at %s (%s)" % (url, getattr(e, "reason", e)))
+                last = Unreachable(_f("cannot reach modem at %s (%s)", url, getattr(e, "reason", e)))
         raise last
 
     def reboot(self, cfg):
@@ -1240,7 +1240,7 @@ class NetgearCM(_HttpModem):
                 return body
             if "login" in body.lower():
                 raise AuthError(_t("the modem shows a login form (newer Netgear firmware); not supported yet, please open an issue"))
-        raise last or ModemError("no Netgear status page found")
+        raise last or ModemError(_t("no Netgear status page found"))
 
     @staticmethod
     def _lists(body):

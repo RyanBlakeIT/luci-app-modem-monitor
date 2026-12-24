@@ -286,6 +286,10 @@ msgid "the modem shows a login form (newer Netgear firmware); not supported yet,
 msgstr ""
 
 #: root/usr/bin/modem-monitor
+msgid "no Netgear status page found"
+msgstr ""
+
+#: root/usr/bin/modem-monitor
 msgid "the event log isn't read on Netgear modems yet"
 msgstr ""
 
