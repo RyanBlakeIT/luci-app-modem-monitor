@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.3
+- **Fixed SB8200 (and other SURFboard) modems that only work over HTTPS.** The modem's web server uses old TLS that current OpenSSL refuses, so the HTTPS connection failed with a handshake error and the monitor fell back to HTTP, which the modem redirects back to HTTPS. Connections to the modem now allow its old TLS settings (only on the router-to-modem link), and an HTTP page that redirects to HTTPS is followed with the same settings.
+- **New setting: Connect with** (Modem tab): Auto (HTTPS, then HTTP), HTTPS, or HTTP. Auto no longer gets stuck on HTTP after one failed HTTPS attempt.
+- **Better modem type detection.** If the front page doesn't name the model, auto looks for the SB8200 status page instead of assuming an S33. If the remembered modem type stops working (for example after swapping an S33 for an SB8200), auto checks the modem's front page again (at most every 10 minutes) and switches drivers. **Test connection** always detects from scratch.
+- Connection errors now say why each of HTTPS and HTTP failed, and TLS failures show the router's TLS library version.
+
 ## 1.11.2
 - **Fixed "XHR request timed out"** on the report page's **Take a sample now** and **Rebuild report** buttons. A sample can take longer than LuCI waits for a command (about 20 seconds): it includes a path trace when packets are being lost, then rebuilds a month of report. Both now run in the background on the router, and the page checks on them every 2 seconds until they finish. Clicking twice doesn't start a second copy.
 

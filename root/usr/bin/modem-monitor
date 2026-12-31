@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.2"
+VERSION = "1.11.3"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -274,6 +274,7 @@ DEFAULTS = {
     "ds_power_max": "7",
     "ds_snr_min": "33",
     "timeout": "15",
+    "modem_scheme": "auto",   # auto (HTTPS, then HTTP), https or http
     "compress_old": "1",
     "nice": "10",               # CPU priority of the monitor (0 normal .. 19 lowest): routing comes first
     "resource_profile": "auto",
@@ -464,6 +465,31 @@ class Unreachable(ModemError):
     pass
 
 
+
+def modem_ssl_context():
+    """TLS settings for talking to a cable modem on the LAN. Modem web servers use
+    self-signed certificates and often old TLS (1.0/1.1, small keys, legacy
+    renegotiation) that current OpenSSL refuses by default, which made HTTPS fail
+    and the monitor fall back to HTTP. The connection never leaves the router-modem
+    cable, so certificate checks are off and old protocols are allowed."""
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+    import warnings
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        try:
+            ctx.minimum_version = ssl.TLSVersion.TLSv1
+        except (AttributeError, ValueError):
+            pass
+    try:
+        ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+    except ssl.SSLError:
+        pass
+    ctx.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+    return ctx
+
+
 class S33:
     """HNAP JSON API used by the S33 web UI. Firmware differs in HMAC
     (older MD5, newer SHA-256) and http/https, so both are auto-detected
@@ -475,9 +501,10 @@ class S33:
         self.password = cfg["password"]
         self.timeout = fnum(cfg, "timeout")
         self.st = st
-        self.ctx = ssl.create_default_context()
-        self.ctx.check_hostname = False
-        self.ctx.verify_mode = ssl.CERT_NONE
+        self.ctx = modem_ssl_context()
+        self.scheme = (cfg.get("modem_scheme") or "auto").strip().lower()
+        if self.scheme in ("http", "https") and st.get("scheme") not in (None, self.scheme):
+            st.pop("uid", None)  # the saved session used the other scheme: log in again
 
     @staticmethod
     def _hmac(key, msg, algo):
@@ -527,8 +554,11 @@ class S33:
         if time.time() < until and self.st.get("login_backoff_pw") == pwtag:
             raise AuthError("login failed earlier; waiting until %s before retrying (avoids lockout)"
                             % datetime.fromtimestamp(until).strftime("%H:%M"))
-        schemes = [self.st.get("scheme", "https")]
-        schemes += [s for s in ("https", "http") if s not in schemes]
+        if self.scheme in ("http", "https"):
+            schemes = [self.scheme]
+        else:
+            schemes = [self.st.get("scheme", "https")]
+            schemes += [s for s in ("https", "http") if s not in schemes]
         algos = [self.st.get("algo", "sha256")]
         algos += [a for a in ("sha256", "md5") if a not in algos]
         last_err = None
@@ -1072,20 +1102,41 @@ class _HttpModem:
         self.password = cfg.get("password") or ""
         self.timeout = fnum(cfg, "timeout")
         self.st = st
-        self.ctx = ssl.create_default_context()
-        self.ctx.check_hostname = False
-        self.ctx.verify_mode = ssl.CERT_NONE
+        self.ctx = modem_ssl_context()
+        self.scheme = (cfg.get("modem_scheme") or "auto").strip().lower()
+        # one opener for both schemes, so an HTTP page that redirects to HTTPS
+        # (newer SB8200 firmware does) also uses the modem TLS settings
+        self.opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=self.ctx))
+
+    def _schemes(self):
+        if self.scheme in ("http", "https"):
+            return [self.scheme]
+        # HTTPS first. Plain HTTP is only remembered when HTTPS has never worked,
+        # so one failed HTTPS attempt can't leave the monitor stuck on HTTP.
+        if self.st.get("html_https_ok"):
+            return ["https", "http"]
+        return [self.st.get("html_scheme") or "https", "http"]
 
     def _get(self, path, headers=None, scheme=None):
-        schemes = [scheme] if scheme else [self.st.get("html_scheme") or "https", "http"]
+        schemes = [scheme] if scheme else self._schemes()
         last = None
         for sc in dict.fromkeys(schemes):
             url = "%s://%s%s" % (sc, self.host, path)
             req = urllib.request.Request(url, headers=dict({"User-Agent": "Mozilla/5.0 modem-monitor"}, **(headers or {})))
             try:
-                with urllib.request.urlopen(req, timeout=self.timeout, context=self.ctx if sc == "https" else None) as r:
-                    self.st["html_scheme"] = sc
-                    return r.read().decode("utf-8", "replace")
+                with self.opener.open(req, timeout=self.timeout) as r:
+                    body = r.read().decode("utf-8", "replace")
+                    final = r.geturl() or url
+                if sc == "http" and final.startswith("http:") and re.search(
+                        r"""(?i)(http-equiv=["']?refresh[^>]*|location(\.href)?\s*=\s*["'])https://""", body[:3000]):
+                    # an HTTP page that only sends the browser on to HTTPS
+                    last = last or ModemError("the modem only answers over HTTPS")
+                    continue
+                used = "https" if final.startswith("https:") else sc
+                self.st["html_scheme"] = used
+                if used == "https":
+                    self.st["html_https_ok"] = True
+                return body
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403):
                     raise AuthError("HTTP %d on %s" % (e.code, path))
@@ -1093,7 +1144,11 @@ class _HttpModem:
                 if e.code == 404:
                     raise last
             except (urllib.error.URLError, OSError) as e:
-                last = Unreachable("cannot reach modem at %s (%s)" % (url, getattr(e, "reason", e)))
+                why = "%s (%s)" % (url, getattr(e, "reason", e))
+                if isinstance(last, Unreachable):  # say why each scheme failed
+                    last = Unreachable("%s; %s" % (last, why))
+                else:
+                    last = Unreachable("cannot reach modem at " + why)
         raise last
 
     def reboot(self, cfg):
@@ -1321,6 +1376,8 @@ def make_driver(cfg, st):
     if st.get("scheme") and st.get("algo"):  # a working HNAP login already exists
         st["driver"] = "s33"
         return S33(cfg, st)
+    st.pop("html_scheme", None)
+    st.pop("html_https_ok", None)
     probe = _HttpModem(cfg, st)
     guess = None
     for path in ("/", "/Login.html"):
@@ -1338,11 +1395,47 @@ def make_driver(cfg, st):
             guess = "arris_html"
         if guess:
             break
-    st.pop("html_scheme", None)
+    if not guess:
+        # some front pages (e.g. a bare SB8200 login form) name no model: look
+        # for the SB8200 status page itself; a login demand still proves it exists
+        try:
+            probe._get("/cmconnectionstatus.html")
+            guess = "arris_html"
+        except AuthError:
+            guess = "arris_html"
+        except ModemError:
+            pass
     if guess:
         st["driver"] = guess
         log("modem type detected: %s" % DRIVERS[guess].label)
     return DRIVERS[guess or "s33"](cfg, st)
+
+
+HNAP_STATE = ("driver", "scheme", "algo", "uid", "private_key", "html_scheme", "html_https_ok",
+              "html_token", "html_pages")
+
+
+def redetect(cfg, st, modem):
+    """Auto type only: the remembered driver can't reach the modem (for example the
+    modem was swapped from an S33 to an SB8200). Look at the front page again, at
+    most every 10 minutes, and return a new driver if it's a different type."""
+    if (cfg.get("modem_type") or "auto").strip() != "auto":
+        return None
+    now = time.time()
+    if now - st.get("redetect_at", 0) < 600:
+        return None
+    st["redetect_at"] = now
+    saved = {k: st[k] for k in HNAP_STATE if k in st}
+    for k in HNAP_STATE:
+        st.pop(k, None)
+    fresh = make_driver(cfg, st)
+    if type(fresh) is type(modem) or "driver" not in st:
+        for k in HNAP_STATE:  # same type, or nothing answered: keep what we had
+            st.pop(k, None)
+        st.update(saved)
+        return None
+    log("modem type changed: now using %s" % fresh.label)
+    return fresh
 
 # --------------------------------------------------------------------------
 # Router <-> modem Ethernet link (WAN NIC counters)
@@ -1837,7 +1930,16 @@ def poll(cfg):
     chd, chinfo = {}, {}
     ds, us = [], []
     try:
-        S = modem.status()
+        try:
+            S = modem.status()
+        except ModemError:
+            # includes "login failed": an SB8200 rejects an S33-style login too.
+            # Re-detecting only reads the front page; it never retries the password.
+            other = redetect(cfg, st, modem)
+            if other is None:
+                raise
+            modem = other
+            S = modem.status()
         ds, us, uptime = S["ds"], S["us"], S["uptime"]
         co = modem_clock_offset(S.get("conninfo"), now)
         if co is not None:
@@ -5942,7 +6044,8 @@ def test(cfg, raw=False):
     st.pop("uid", None)
     st.pop("html_token", None)
     if (cfg.get("modem_type") or "auto") == "auto":
-        st.pop("driver", None)  # detect again
+        for k in HNAP_STATE:  # detect again, ignoring a saved login for another modem
+            st.pop(k, None)
     print("Modem: %s  user: %s  type setting: %s" % (cfg["host"], cfg["username"], cfg.get("modem_type") or "auto"))
     m = make_driver(cfg, st)
     print("Driver: %s" % m.label)
@@ -5953,6 +6056,8 @@ def test(cfg, raw=False):
         S = m.status()
     except ModemError as e:
         print("FAILED: %s" % e)
+        if "SSL" in str(e):
+            print("TLS library: %s (try 'Connect with' HTTP or HTTPS in Settings)" % ssl.OPENSSL_VERSION)
         if os.path.isdir(cfg["data_dir"]):
             save_state(cfg, st)
         return 1

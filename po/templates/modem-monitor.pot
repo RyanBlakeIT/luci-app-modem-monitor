@@ -2145,6 +2145,18 @@ msgid "Modem address"
 msgstr ""
 
 #: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Connect with"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "How to reach the modem's web page. Auto tries HTTPS first and falls back to HTTP. Choose HTTPS if your modem only works over HTTPS (for example the SB8200 with newer firmware)."
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
+msgid "Auto (HTTPS, then HTTP)"
+msgstr ""
+
+#: root/www/luci-static/resources/view/modem-monitor/settings.js
 msgid "Username"
 msgstr ""
 

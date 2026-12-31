@@ -154,6 +154,13 @@ return view.extend({
 		o.datatype = 'host';
 		o.placeholder = '192.168.100.1';
 
+		o = s.option(form.ListValue, 'modem_scheme', _('Connect with'),
+			_('How to reach the modem\'s web page. Auto tries HTTPS first and falls back to HTTP. Choose HTTPS if your modem only works over HTTPS (for example the SB8200 with newer firmware).'));
+		o.value('auto', _('Auto (HTTPS, then HTTP)'));
+		o.value('https', 'HTTPS');
+		o.value('http', 'HTTP');
+		o.default = 'auto';
+
 		o = s.option(form.Value, 'username', _('Username'));
 		o.placeholder = 'admin';
 
