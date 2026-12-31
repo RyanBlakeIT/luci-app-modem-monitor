@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.7
+- **Fixed shifted SB8200 channel columns** on firmware AB01.02.053.06 (hardware 7): channel IDs were blank, power showed as frequency, SNR as power, and upstream power was missing. This firmware's page puts each table's title and column headings in one row; the headings are now lined up with the data.
+- The CI test modem uses this firmware's page layout as well as the older one.
+
 ## 1.11.6
 - **Fixed SB8200 still showing 0 channels.** After a login the modem can show a one-time "Product Registration" page instead of the page that was asked for. The monitor read it as an empty status page. It now recognizes that page and asks again.
 - The CI test modem shows the registration page once, like the real modem.

@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.6"
+VERSION = "1.11.7"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1063,7 +1063,14 @@ def _find_table(tables, must):
         for i, row in enumerate(t):
             low = [c.lower() for c in row]
             if all(any(m in c for c in low) for m in must):
-                return row, [r for r in t[i + 1:] if len(r) >= len(row) - 1 and any(c.strip() for c in r)]
+                data = [r for r in t[i + 1:] if any(c.strip() for c in r)]
+                if data:
+                    # SB8200 firmware 053.06 puts the table title and the column
+                    # headings in one row: drop leading cells so headings line up
+                    n = max(set(len(r) for r in data), key=lambda k: sum(len(r) == k for r in data))
+                    if len(row) > n:
+                        row = row[len(row) - n:]
+                return row, [r for r in data if len(r) >= len(row) - 1]
     return None, []
 
 

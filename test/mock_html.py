@@ -21,7 +21,7 @@ def sb8200_status():
                  "<td>6400000 Hz</td><td>%.1f dBmV</td></tr>" % (i, i, 17600000 + i * 6400000, random.uniform(40, 46))
                  for i in range(1, 5))
     t = time.strftime("%a %b %d %H:%M:%S %Y")
-    return """<html><head><title>SB8200</title></head><body>
+    page = """<html><head><title>SB8200</title></head><body>
 <table class='simpleTable'><tr><th colspan=3><strong>Startup Procedure</strong></th></tr>
 <tr><td><strong>Procedure</strong></td><td><strong>Status</strong></td><td><strong>Comment</strong></td></tr>
 <tr><td>Acquire Downstream Channel</td><td>423000000 Hz</td><td>Locked</td></tr></table>
@@ -34,6 +34,15 @@ def sb8200_status():
 <td><strong>US Channel Type</strong></td><td><strong>Frequency</strong></td><td><strong>Width</strong></td>
 <td><strong>Power</strong></td></tr>%s</table>
 <p id="systime" align="center"><strong>Current System Time:</strong> %s</p></body></html>""" % (ds, us, t)
+    if KIND == "sb8200login":
+        # newer firmware (053.06, hardware 7): the column headings have no <tr> of
+        # their own, so they join the title row
+        page = page_fix(page)
+    return page
+
+
+def page_fix(page):
+    return page.replace("</strong></th></tr>\n<tr><td><strong>Channel", "</strong></th>\n<td><strong>Channel")
 
 
 def sb8200_info():

@@ -7,7 +7,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-modem-monitor
-PKG_VERSION:=1.11.6
+PKG_VERSION:=1.11.7
 PKG_RELEASE:=1
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=RyanBlakeIT
