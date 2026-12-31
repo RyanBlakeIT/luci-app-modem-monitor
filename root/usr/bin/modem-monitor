@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.3"
+VERSION = "1.11.4"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1127,6 +1127,10 @@ class _HttpModem:
                 with self.opener.open(req, timeout=self.timeout) as r:
                     body = r.read().decode("utf-8", "replace")
                     final = r.geturl() or url
+                    for c in r.headers.get_all("Set-Cookie") or []:
+                        m = re.match(r"\s*sessionId=([^;]*)", c)
+                        if m:  # SB8200: the session cookie must come back with the token
+                            self.st["html_sid"] = m.group(1)
                 if sc == "http" and final.startswith("http:") and re.search(
                         r"""(?i)(http-equiv=["']?refresh[^>]*|location(\.href)?\s*=\s*["'])https://""", body[:3000]):
                     # an HTTP page that only sends the browser on to HTTPS
@@ -1179,10 +1183,14 @@ class ArrisHTML(_HttpModem):
         self.st.get("html_pages", {}).pop(kind, None)
         raise last or ModemError("no %s page" % kind)
 
+    def _cookie(self, tok):
+        sid = self.st.get("html_sid")
+        return ("sessionId=%s; credential=%s" % (sid, tok)) if sid else "credential=%s" % tok
+
     def _authed(self, path):
         tok = self.st.get("html_token")
         if tok:
-            body = self._get("%s?ct_%s" % (path, tok), {"Cookie": "credential=%s" % tok})
+            body = self._get("%s?ct_%s" % (path, tok), {"Cookie": self._cookie(tok)})
             if "login" not in body.lower()[:3000] or "channel" in body.lower():
                 return body
             self.st.pop("html_token", None)
@@ -1197,11 +1205,19 @@ class ArrisHTML(_HttpModem):
             raise AuthError("this modem needs its password (set it in Settings)")
         import base64
         cred = base64.b64encode(("%s:%s" % (self.user, self.password)).encode()).decode()
-        tok = self._get("%s?login_%s" % (path, cred), {"Authorization": "Basic " + cred}).strip()
+        hdr = {"Authorization": "Basic " + cred, "X-Requested-With": "XMLHttpRequest"}
+        if self.st.get("html_sid"):
+            hdr["Cookie"] = "sessionId=%s" % self.st["html_sid"]
+        tok = self._get("%s?login_%s" % (path, cred), hdr).strip()
         if not tok or len(tok) > 200 or "<" in tok:
-            raise AuthError("modem refused the login")
+            raise AuthError("modem refused the login - check the modem password")
         self.st["html_token"] = tok
-        return self._get("%s?ct_%s" % (path, tok), {"Cookie": "credential=%s" % tok})
+        body = self._get("%s?ct_%s" % (path, tok), {"Cookie": self._cookie(tok)})
+        low = body.lower()
+        if "<title>login</title>" in low[:600] and "channel" not in low:
+            self.st.pop("html_token", None)
+            raise AuthError("the modem accepted the password but still shows its login page")
+        return body
 
     def status(self):
         tables, text = html_tables(self._page("status"))
@@ -1412,7 +1428,7 @@ def make_driver(cfg, st):
 
 
 HNAP_STATE = ("driver", "scheme", "algo", "uid", "private_key", "html_scheme", "html_https_ok",
-              "html_token", "html_pages")
+              "html_token", "html_sid", "html_pages")
 
 
 def redetect(cfg, st, modem):

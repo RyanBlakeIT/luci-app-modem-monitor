@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.11.4
+- **Fixed the SB8200 login on newer firmware.** The modem answered the password with a login token, but then showed its login page again, so the monitor saw no channels. The modem also hands out a session cookie at login and expects it back with the token; the monitor now sends both, the same way the modem's own web page does.
+- If the modem accepts the password but still shows its login page, Test connection now says so instead of reporting 0 channels.
+- The test modem used in CI now behaves like this firmware, so this can't come back unnoticed.
+- `test/sb8200_login_diag.py`: a login diagnostic to run on the router. It never prints the password or login token.
+
 ## 1.11.3
 - **Fixed SB8200 (and other SURFboard) modems that only work over HTTPS.** The modem's web server uses old TLS that current OpenSSL refuses, so the HTTPS connection failed with a handshake error and the monitor fell back to HTTP, which the modem redirects back to HTTPS. Connections to the modem now allow its old TLS settings (only on the router-to-modem link), and an HTTP page that redirects to HTTPS is followed with the same settings.
 - **New setting: Connect with** (Modem tab): Auto (HTTPS, then HTTP), HTTPS, or HTTP. Auto no longer gets stuck on HTTP after one failed HTTPS attempt.

@@ -78,9 +78,11 @@ class Hd(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def out(self, body, code=200, ctype="text/html"):
+    def out(self, body, code=200, ctype="text/html", sid=None):
         b = body.encode()
         self.send_response(code)
+        if sid:
+            self.send_header("Set-Cookie", "sessionId=%s; Secure; HttpOnly" % sid)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(b)))
         self.end_headers()
@@ -103,13 +105,19 @@ class Hd(BaseHTTPRequestHandler):
         if path not in pages:
             return self.out("not found", 404)
         if KIND == "sb8200login":
+            # like SB8200 firmware AB01.02.053: login answers a token and a session
+            # cookie; the status page needs ?ct_<token> plus both cookies
+            ck = self.headers.get("Cookie") or ""
+            login = "<!DOCTYPE html><html><head><title>Login</title></head><body><form>Username Password</form></body></html>"
             if q.startswith("login_"):
                 if base64.b64decode(q[6:]).decode() != "admin:%s" % PASSWORD:
-                    return self.out("<html>Login failed</html>", 401)
-                S["token"] = "%016x" % random.getrandbits(64)
-                return self.out(S["token"], ctype="text/plain")
-            if not (q == "ct_%s" % S["token"] and "credential=%s" % S["token"] in (self.headers.get("Cookie") or "")):
-                return self.out("<html><form>Login Username Password</form></html>")
+                    return self.out(login, sid="%08x" % random.getrandbits(32))
+                S["token"] = "%031x" % random.getrandbits(124)
+                S["sid"] = "%08x" % random.getrandbits(32)
+                return self.out(S["token"], ctype="text/plain", sid=S["sid"])
+            if not (S.get("token") and q == "ct_%s" % S["token"] and "credential=%s" % S["token"] in ck
+                    and "sessionId=%s" % S.get("sid") in ck):
+                return self.out(login, sid="%08x" % random.getrandbits(32))
         return self.out(pages[path]())
 
 
