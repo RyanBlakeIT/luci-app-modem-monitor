@@ -31,32 +31,39 @@ def show(tag, r, body, tok=None):
         print("    -> other page: %s" % clean(re.sub(r"<script.*?</script>", " ", body, flags=re.S)))
 
 
-def attempt(name, browser):
+def get(url, cookie=None, extra=None):
+    h = {"User-Agent": "Mozilla/5.0", "X-Requested-With": "XMLHttpRequest"}
+    if cookie:
+        h["Cookie"] = cookie
+    h.update(extra or {})
+    r = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx)).open(
+        urllib.request.Request(url, headers=h), timeout=20)
+    body = r.read().decode("utf-8", "replace")
+    sid = None
+    for c in r.headers.get_all("Set-Cookie") or []:
+        m = re.match(r"\s*sessionId=([^;]*)", c)
+        if m:
+            sid = m.group(1)
+    return r, body, sid
+
+
+def attempt(name, first_visit, cookie_fmt):
     print("== %s" % name)
-    jar = http.cookiejar.CookieJar()
-    op = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx),
-                                     urllib.request.HTTPCookieProcessor(jar))
-    h = {"User-Agent": "Mozilla/5.0", "Authorization": "Basic " + cred}
-    if browser:
-        h.update({"X-Requested-With": "XMLHttpRequest",
-                  "Content-Type": "application/x-www-form-urlencoded; charset=utf-8",
-                  "Cookie": "HttpOnly: true, Secure: true"})
     try:
-        with op.open(urllib.request.Request("https://%s%s?login_%s" % (host, PAGE, cred), headers=h), timeout=20) as r:
-            body = r.read().decode("utf-8", "replace")
-            show("login", r, body)
+        sid = None
+        if first_visit:
+            sid = get("https://%s%s" % (host, PAGE))[2]
+        r, body, s2 = get("https://%s%s?login_%s" % (host, PAGE, cred),
+                          "sessionId=%s" % sid if sid else None, {"Authorization": "Basic " + cred})
+        sid = s2 or sid
+        show("login", r, body)
+        tok = body.strip()
+        if "<" in tok or not tok or len(tok) > 200:
+            return
+        r, body, _ = get("https://%s%s?ct_%s" % (host, PAGE, tok), cookie_fmt % {"sid": sid, "tok": tok})
+        show("status", r, body, tok)
     except Exception as e:
-        print("  login error: %s" % clean(str(e)))
-        return
-    tok = body.strip()
-    if "<" in tok or not tok or len(tok) > 200:
-        return
-    h2 = {"User-Agent": "Mozilla/5.0", "Cookie": ("HttpOnly: true, Secure: true; " if browser else "") + "credential=" + tok}
-    try:
-        with op.open(urllib.request.Request("https://%s%s?ct_%s" % (host, PAGE, tok), headers=h2), timeout=20) as r:
-            show("status", r, r.read().decode("utf-8", "replace"), tok)
-    except Exception as e:
-        print("  status error: %s" % clean(str(e)))
+        print("  error: %s" % clean(str(e)))
 
 
 try:
@@ -65,5 +72,6 @@ try:
         show("no login", r, r.read().decode("utf-8", "replace"))
 except Exception as e:
     print("  no-login error: %s" % clean(str(e)))
-attempt("current method", False)
-attempt("browser-style", True)
+attempt("A: sessionId + credential", False, "sessionId=%(sid)s; credential=%(tok)s")
+attempt("B: visit first, sessionId + credential", True, "sessionId=%(sid)s; credential=%(tok)s")
+attempt("C: credential + sessionId (other order)", False, "credential=%(tok)s; sessionId=%(sid)s")
