@@ -39,7 +39,8 @@ Every 5 minutes the router reads the modem's signal levels, error counters and e
 | | Tested | Notes |
 | --- | --- | --- |
 | Modem | Arris SURFboard S33 (hardware 1.0, firmware TB01.03.001.11) | Tested on the S33: HNAP JSON API, HTTPS/HTTP and HMAC-SHA256/MD5 auto-detected. |
-| Other modems | Built from published page layouts, not yet tested on hardware | **S34** (same HNAP API as the S33). **SB8200, SB6183, SB6190** (HTML status pages, including the SB8200 login). **Netgear CM600–CM3000** (`DocsisStatus.htm`; event log not read yet; newer firmware with a login form isn't supported). The type is auto-detected; set it under Settings if detection guesses wrong. Rebooting from the router works on S33/S34 only. Please open an issue with `modem-monitor test --raw` output for any model. |
+| Modem | Arris SURFboard SB8200 (hardware 7, firmware AB01.02.053.06) | Tested on the SB8200: HTML status pages over HTTPS with the login token and session cookie, single-use tokens, and the "Product Registration" page it shows after a login. |
+| Other modems | Built from published page layouts, not yet tested on hardware | **S34** (same HNAP API as the S33). **SB6183, SB6190** (HTML status pages, same driver as the SB8200). **Netgear CM600–CM3000** (`DocsisStatus.htm`; event log not read yet; newer firmware with a login form isn't supported). The type is auto-detected; set it under Settings if detection guesses wrong. Rebooting from the router works on S33/S34 only. Please open an issue with `modem-monitor test --raw` output for any model. |
 | OpenWrt | 25.12 (apk) | The `.apk` release targets OpenWrt 25.x. For 24.10 or older (opkg), build an `.ipk` with the SDK and the included `Makefile`. |
 | Packages | `python3-light`, `python3-urllib`, `python3-openssl`, `luci-base`, `rpcd-mod-file`, `ca-bundle` | Only the minimal Python and the two modules it needs (web requests and HTTPS), not the full `python3` with every add-on. |
 | Storage | — | About 2–4 MB of CSV per month. Use USB/SSD storage on routers with small flash. |
@@ -63,7 +64,7 @@ Releases from 1.4.0 on are signed. The package installs the public key itself, s
 
 Then, in LuCI, go to **Status → Cable Modem → Settings**:
 
-1. Enter the modem password. On the S33 it is usually the last 8 characters of the serial number, unless you changed it.
+1. Enter the modem password. On the S33 and SB8200 it is usually the last 8 characters of the serial number, unless you changed it.
 2. Optionally enter your **ISP name** and a **report note** (for example an account or complaint number).
 3. Check the **data directory**. On first install it's chosen automatically: a persistent, writable mount with at least 512 MB free (`/data`, then `/mnt/*`, `/srv/*`, `/opt/*`, with RAM disks ignored), otherwise `/root/modem-monitor`. History is kept for 400 days with 1 GB or more free, 180 days with 256 MB or more, and 90 days otherwise. The choice is logged (`logread -e modem-monitor`), and an existing setting or existing data is never changed.
 4. Click **Save & Apply**, then **Test connection**.
