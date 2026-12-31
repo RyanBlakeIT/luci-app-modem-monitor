@@ -72,6 +72,26 @@ try:
         show("no login", r, r.read().decode("utf-8", "replace"))
 except Exception as e:
     print("  no-login error: %s" % clean(str(e)))
-attempt("A: sessionId + credential", False, "sessionId=%(sid)s; credential=%(tok)s")
-attempt("B: visit first, sessionId + credential", True, "sessionId=%(sid)s; credential=%(tok)s")
-attempt("C: credential + sessionId (other order)", False, "credential=%(tok)s; sessionId=%(sid)s")
+
+
+print("== what the monitor sees")
+st = {}
+m = mm.ArrisHTML(cfg, st)
+try:
+    body = m._page("status")
+    print("  page %s, %d bytes, login page: %s, token reused: no" % (st.get("html_pages", {}).get("status"), len(body), m._is_login(body)))
+    tables, text = mm.html_tables(body)
+    print("  %d tables" % len(tables))
+    for n, tb in enumerate(tables):
+        print("  table %d: %d rows" % (n, len(tb)))
+        for row in tb[:3]:
+            print("    %s" % clean(" | ".join(c[:22] for c in row))[:150])
+    if not tables:
+        print("  text: %s" % clean(text)[:300])
+        print("  has <table: %s, <tr: %d, <td: %d" % ("<table" in body.lower(), body.lower().count("<tr"), body.lower().count("<td")))
+        k = body.lower().find("downstream")
+        print("  around 'downstream': %s" % clean(body[max(0, k - 100):k + 400]) if k >= 0 else "  no 'downstream' in page")
+    S = m.status()
+    print("  parsed: %d downstream, %d upstream" % (len(S["ds"]), len(S["us"])))
+except Exception as e:
+    print("  error: %s" % clean(repr(e)))
