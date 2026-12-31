@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.6
+- **Fixed SB8200 still showing 0 channels.** After a login the modem can show a one-time "Product Registration" page instead of the page that was asked for. The monitor read it as an empty status page. It now recognizes that page and asks again.
+- The CI test modem shows the registration page once, like the real modem.
+
 ## 1.11.5
 - **Fixed SB8200 showing 0 channels after logging in.** On this firmware a login token works for one page only, so the second page came back as the login page. That login page builds its form in script, so it wasn't recognized as a login page and was read as an empty status page. Login pages are now recognized by their title, and the monitor logs in again when a token stops working.
 - SB8200 event log messages no longer show quote marks around them.

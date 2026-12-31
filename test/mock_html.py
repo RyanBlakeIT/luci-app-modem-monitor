@@ -120,6 +120,10 @@ class Hd(BaseHTTPRequestHandler):
                     and "sessionId=%s" % S.get("sid") in ck):
                 return self.out(login, sid="%08x" % random.getrandbits(32))
             S["token"] = None  # a token works for one page only
+            if not S.get("nagged"):  # once, after the first login: like the real modem
+                S["nagged"] = True
+                return self.out("<html><head><title>SURFboard</title></head><body><table><tr><td>Product Registration</td></tr>"
+                                "<tr><td>Thank you for purchasing a SURFboard product.</td></tr></table></body></html>")
         return self.out(pages[path]())
 
 

@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.5"
+VERSION = "1.11.6"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1194,7 +1194,22 @@ class ArrisHTML(_HttpModem):
             return True
         return "password" in low and "login" in low and "channel" not in low
 
+    @staticmethod
+    def _is_interstitial(body):
+        # SB8200: after a login it may show "Product Registration - Thank you for
+        # purchasing..." once instead of the page that was asked for
+        low = body.lower()
+        return "product registration" in low and "thank you for purchas" in low
+
     def _authed(self, path):
+        for _ in range(3):
+            body = self._authed_once(path)
+            if not self._is_interstitial(body):
+                return body
+            log("modem showed its product registration page; asking again")
+        return body
+
+    def _authed_once(self, path):
         tok = self.st.get("html_token")
         if tok:
             body = self._get("%s?ct_%s" % (path, tok), {"Cookie": self._cookie(tok)})
