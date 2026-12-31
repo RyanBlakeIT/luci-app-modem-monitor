@@ -251,7 +251,7 @@ def i18n_page(html, msgids_from=None):
                       separators=(",", ":")).replace("</", "<\\/")
     return page.replace("/*__I18N__*/null", blob)
 
-VERSION = "1.11.4"
+VERSION = "1.11.5"
 HNAP_NS = "http://purenetworks.com/HNAP1/"
 
 DEFAULTS = {
@@ -1187,19 +1187,25 @@ class ArrisHTML(_HttpModem):
         sid = self.st.get("html_sid")
         return ("sessionId=%s; credential=%s" % (sid, tok)) if sid else "credential=%s" % tok
 
+    @staticmethod
+    def _is_login(body):
+        low = body.lower()
+        if re.search(r"<title>\s*login\s*</title>", low[:3000]):
+            return True
+        return "password" in low and "login" in low and "channel" not in low
+
     def _authed(self, path):
         tok = self.st.get("html_token")
         if tok:
             body = self._get("%s?ct_%s" % (path, tok), {"Cookie": self._cookie(tok)})
-            if "login" not in body.lower()[:3000] or "channel" in body.lower():
+            if not self._is_login(body):
                 return body
-            self.st.pop("html_token", None)
+            self.st.pop("html_token", None)  # token expired or single-use: log in again
         try:
             body = self._get(path)
         except AuthError:
             body = ""
-        low = body.lower()
-        if body and not ("password" in low and "login" in low and "channel" not in low):
+        if body and not self._is_login(body):
             return body
         if not self.password:
             raise AuthError("this modem needs its password (set it in Settings)")
@@ -1213,8 +1219,7 @@ class ArrisHTML(_HttpModem):
             raise AuthError("modem refused the login - check the modem password")
         self.st["html_token"] = tok
         body = self._get("%s?ct_%s" % (path, tok), {"Cookie": self._cookie(tok)})
-        low = body.lower()
-        if "<title>login</title>" in low[:600] and "channel" not in low:
+        if self._is_login(body):
             self.st.pop("html_token", None)
             raise AuthError("the modem accepted the password but still shows its login page")
         return body
@@ -1276,7 +1281,7 @@ class ArrisHTML(_HttpModem):
                 continue
             d, t = _norm_event_time(r[ct] if ct is not None and ct < len(r) else "")
             out.append({"date": d, "time": t, "prio": "".join(ch for ch in (r[cl] if cl is not None and cl < len(r) else "") if ch.isdigit())[:1],
-                        "msg": r[cd]})
+                        "msg": r[cd].strip().strip('"').strip()})
         return list(reversed(out)) if len(out) > 1 and _try_ts(out[0]) > _try_ts(out[-1]) else out
 
     def info(self):

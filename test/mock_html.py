@@ -108,7 +108,8 @@ class Hd(BaseHTTPRequestHandler):
             # like SB8200 firmware AB01.02.053: login answers a token and a session
             # cookie; the status page needs ?ct_<token> plus both cookies
             ck = self.headers.get("Cookie") or ""
-            login = "<!DOCTYPE html><html><head><title>Login</title></head><body><form>Username Password</form></body></html>"
+            # the real login page builds its form in script: no "password" in the HTML
+            login = "<!DOCTYPE html><html><head><title>Login</title></head><body><div id=\"htmlheader\"></div><script src=\"login.js\"></script></body></html>"
             if q.startswith("login_"):
                 if base64.b64decode(q[6:]).decode() != "admin:%s" % PASSWORD:
                     return self.out(login, sid="%08x" % random.getrandbits(32))
@@ -118,6 +119,7 @@ class Hd(BaseHTTPRequestHandler):
             if not (S.get("token") and q == "ct_%s" % S["token"] and "credential=%s" % S["token"] in ck
                     and "sessionId=%s" % S.get("sid") in ck):
                 return self.out(login, sid="%08x" % random.getrandbits(32))
+            S["token"] = None  # a token works for one page only
         return self.out(pages[path]())
 
 

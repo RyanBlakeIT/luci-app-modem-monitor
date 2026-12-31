@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.5
+- **Fixed SB8200 showing 0 channels after logging in.** On this firmware a login token works for one page only, so the second page came back as the login page. That login page builds its form in script, so it wasn't recognized as a login page and was read as an empty status page. Login pages are now recognized by their title, and the monitor logs in again when a token stops working.
+- SB8200 event log messages no longer show quote marks around them.
+- The CI test modem now uses single-use tokens and a script-built login page, like the real firmware.
+
 ## 1.11.4
 - **Fixed the SB8200 login on newer firmware.** The modem answered the password with a login token, but then showed its login page again, so the monitor saw no channels. The modem also hands out a session cookie at login and expects it back with the token; the monitor now sends both, the same way the modem's own web page does.
 - If the modem accepts the password but still shows its login page, Test connection now says so instead of reporting 0 channels.
